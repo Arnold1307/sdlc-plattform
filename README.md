@@ -10,10 +10,10 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 
 ## Arbeitsbereiche
 
-| Nr. | Arbeitsbereich | Spec | Aufgaben | Phase | Hängt ab von |
+| Nr. | Arbeitsbereich | Spec | Aufgaben | Phase / Status | Hängt ab von |
 |---|---|---|---|---|---|
-| 01 | Gemeinsames Vertragspaket (`sdlc-contracts`) | [Spec](specs/01-vertragspaket.md) | [Plan](tasks/01-vertragspaket.md) | 1 | – |
-| 02 | Trace-ID und Observability | [Spec](specs/02-trace-und-observability.md) | [Aufgaben](tasks/02-trace-und-observability.md) | 1 | 01 |
+| 01 | Gemeinsames Vertragspaket (`sdlc-contracts`) | [Spec](specs/01-vertragspaket.md) | [Plan](tasks/01-vertragspaket.md) | **1 (Abgeschlossen, v1.0.0)** | – |
+| 02 | Trace-ID und Observability | [Spec](specs/02-trace-und-observability.md) | [Aufgaben](tasks/02-trace-und-observability.md) | 1 (In Vorbereitung) | 01 |
 | 03 | KI-Gateway in company-mcp | [Spec](specs/03-ki-gateway.md) | [Aufgaben](tasks/03-ki-gateway.md) | 1 | 02 |
 | 04 | Einheitliche Anmeldung (Entra ID) | [Spec](specs/04-einheitliche-anmeldung.md) | [Aufgaben](tasks/04-einheitliche-anmeldung.md) | 1 | – |
 | 05 | Golden Path Ende-zu-Ende | [Spec](specs/05-golden-path.md) | [Aufgaben](tasks/05-golden-path.md) | 2 | 01, 02 (03, 04 optional) |
@@ -32,26 +32,26 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 Phase 1 (Fundament, 2–4 Wochen)
   12 Betriebsreife: Sofortmaßnahmen ──┐
   08 Entscheidungen (ADR-001…004) ────┤
-  01 Vertragspaket ──► 02 Trace ──► 03 KI-Gateway
+  01 Vertragspaket (✓ ERLEDIGT) ─────► 02 Trace ─────► 03 KI-Gateway
   04 Anmeldung (parallel)
 Phase 2 (Golden Path als Produkt, 4–6 Wochen)
-  05 Golden Path ──► 06 Nachweis pro Release
+  05 Golden Path ─────► 06 Nachweis pro Release
   09 Spec-Abdeckung (parallel)    07 Wirkungsmessung
 Phase 3 (Ausbau)
   08 Umsetzung · 10 Rückkanal · 11 Regression · 13 Frontend
 ```
 
-## Offene Entscheidungen (blockieren Aufgaben)
+## Entscheidungen
 
-| Nr. | Entscheidung | Vorschlag | Blockiert |
+| Nr. | Entscheidung | Status / Beschluss | Blockiert |
 |---|---|---|---|
 | E1 | Quelle der Wahrheit für Skills | KANON führt, company-mcp liefert aus, company-skill-path wird Regel-Workflow auf KANON | 08, 10, 11 |
 | E2 | Umsetzungssystem: ACTOR oder Pontix | ACTOR für Teams ohne Jira, Pontix als Jira-Sidecar; nur **ein** Golden Path (ACTOR) | 05, 08 |
 | E3 | Rolle von contextchat, company-brain, openwiki | openwiki = Wissen aus Code, company-brain = Abweichungsprüfung zwischen Doku und Code, contextchat = Chat-Oberfläche auf beiden | 08 |
 | E4 | Ort des Nachweis-Moduls | company-mcp (hat Run-Ledger und Kosten) | 06 |
 | E5 | Identitätsanbieter | Entra ID für alle Dienste; lokales Login nur im Profil `dev` | 04 |
-| E6 | Verteilung der Bibliotheken | Maven- und PyPI-Pakete über GitHub Packages (Konto `Arnold1307`) | 01 |
-| E7 | Dieser Ordner als Git-Repo | Ja; `PROJEKTSTATUS.md`, `VERBESSERUNGSPLAN.md`, `Projektuebersicht.docx` hierher verschieben | 12 |
+| E6 | Verteilung der Bibliotheken | **Beschlossen & Umgesetzt:** Git-Repository `Arnold1307/sdlc-contracts` mit Release-Tag `v1.0.0`; Maven & Python-Parser lokal & CI-fähig | – |
+| E7 | Dieser Ordner als Git-Repo | **Beschlossen & Umgesetzt:** Eigenes Repository `Arnold1307/sdlc-plattform` auf GitHub | – |
 
 ## Wie die Dokumente gelesen werden
 
