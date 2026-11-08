@@ -1,0 +1,60 @@
+# SDLC-Plattform: Specs und Aufgaben
+
+Stand: 08.11.2026. Dieser Ordner enthält die Specs (was und warum) und Aufgabenlisten (wie, in welcher Reihenfolge) für alle Arbeitsbereiche aus der Portfolio-Analyse. Er ersetzt keine Projekt-Doku, sondern beschreibt die Arbeit **über** die elf Repos hinweg.
+
+## Zielbild
+
+> **Jede KI-Änderung im Code lässt sich bis zur freigegebenen Anforderung zurückverfolgen – mit Beleg, Modell, Kosten und dem Menschen, der freigegeben hat.**
+
+Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis pro Release** (WS-06).
+
+## Arbeitsbereiche
+
+| Nr. | Arbeitsbereich | Spec | Aufgaben | Phase | Hängt ab von |
+|---|---|---|---|---|---|
+| 01 | Gemeinsames Vertragspaket (`sdlc-contracts`) | [Spec](specs/01-vertragspaket.md) | [Plan](tasks/01-vertragspaket.md) | 1 | – |
+| 02 | Trace-ID und Observability | [Spec](specs/02-trace-und-observability.md) | [Aufgaben](tasks/02-trace-und-observability.md) | 1 | 01 |
+| 03 | KI-Gateway in company-mcp | [Spec](specs/03-ki-gateway.md) | [Aufgaben](tasks/03-ki-gateway.md) | 1 | 02 |
+| 04 | Einheitliche Anmeldung (Entra ID) | [Spec](specs/04-einheitliche-anmeldung.md) | [Aufgaben](tasks/04-einheitliche-anmeldung.md) | 1 | – |
+| 05 | Golden Path Ende-zu-Ende | [Spec](specs/05-golden-path.md) | [Aufgaben](tasks/05-golden-path.md) | 2 | 01, 02 (03, 04 optional) |
+| 06 | Nachweis pro Release (USP) | [Spec](specs/06-nachweis-pro-release.md) | [Aufgaben](tasks/06-nachweis-pro-release.md) | 2 | 01, 02, 03, 05 |
+| 07 | Wirkungsmessung | [Spec](specs/07-wirkungsmessung.md) | [Aufgaben](tasks/07-wirkungsmessung.md) | 2 | 02, 05 |
+| 08 | Portfolio-Bereinigung und Produktgrenzen | [Spec](specs/08-portfolio-bereinigung.md) | [Aufgaben](tasks/08-portfolio-bereinigung.md) | 1 (Entscheidungen), 3 (Umsetzung) | – |
+| 09 | Spec-Abdeckung im Prüfstand | [Spec](specs/09-spec-abdeckung.md) | [Aufgaben](tasks/09-spec-abdeckung.md) | 2 | 01 |
+| 10 | Rückkanal aus dem Betrieb | [Spec](specs/10-betriebsrueckkanal.md) | [Aufgaben](tasks/10-betriebsrueckkanal.md) | 3 | 01, 08 |
+| 11 | Regression für Modelle und Skills | [Spec](specs/11-regression-modelle-skills.md) | [Aufgaben](tasks/11-regression-modelle-skills.md) | 3 | 03, 08 |
+| 12 | Betriebsreife (Release, Rollback, Scans, CI) | [Spec](specs/12-betriebsreife.md) | [Aufgaben](tasks/12-betriebsreife.md) | 1 (sofort) | – |
+| 13 | Frontend-Vereinheitlichung | [Spec](specs/13-frontend.md) | [Aufgaben](tasks/13-frontend.md) | 3 | 08 |
+
+## Reihenfolge
+
+```
+Phase 1 (Fundament, 2–4 Wochen)
+  12 Betriebsreife: Sofortmaßnahmen ──┐
+  08 Entscheidungen (ADR-001…004) ────┤
+  01 Vertragspaket ──► 02 Trace ──► 03 KI-Gateway
+  04 Anmeldung (parallel)
+Phase 2 (Golden Path als Produkt, 4–6 Wochen)
+  05 Golden Path ──► 06 Nachweis pro Release
+  09 Spec-Abdeckung (parallel)    07 Wirkungsmessung
+Phase 3 (Ausbau)
+  08 Umsetzung · 10 Rückkanal · 11 Regression · 13 Frontend
+```
+
+## Offene Entscheidungen (blockieren Aufgaben)
+
+| Nr. | Entscheidung | Vorschlag | Blockiert |
+|---|---|---|---|
+| E1 | Quelle der Wahrheit für Skills | KANON führt, company-mcp liefert aus, company-skill-path wird Regel-Workflow auf KANON | 08, 10, 11 |
+| E2 | Umsetzungssystem: ACTOR oder Pontix | ACTOR für Teams ohne Jira, Pontix als Jira-Sidecar; nur **ein** Golden Path (ACTOR) | 05, 08 |
+| E3 | Rolle von contextchat, company-brain, openwiki | openwiki = Wissen aus Code, company-brain = Abweichungsprüfung zwischen Doku und Code, contextchat = Chat-Oberfläche auf beiden | 08 |
+| E4 | Ort des Nachweis-Moduls | company-mcp (hat Run-Ledger und Kosten) | 06 |
+| E5 | Identitätsanbieter | Entra ID für alle Dienste; lokales Login nur im Profil `dev` | 04 |
+| E6 | Verteilung der Bibliotheken | Maven- und PyPI-Pakete über GitHub Packages (Konto `Arnold1307`) | 01 |
+| E7 | Dieser Ordner als Git-Repo | Ja; `PROJEKTSTATUS.md`, `VERBESSERUNGSPLAN.md`, `Projektuebersicht.docx` hierher verschieben | 12 |
+
+## Wie die Dokumente gelesen werden
+
+- **Specs** beschreiben Problem, Ziel, Anforderungen (`A-n`), Akzeptanzkriterien (`AK-n`, Gegeben/Wenn/Dann), Nicht-Ziele und Risiken.
+- **Aufgaben** sind so geschnitten, dass jede eine eigene Prüfung und einen eigenen Commit hat. WS-01 ist als ausführbarer TDD-Plan ausgearbeitet, weil es als Erstes läuft und alle anderen davon abhängen. Für die übrigen Arbeitsbereiche gilt: **Vor dem Start wird die Aufgabenliste mit dem Skill `superpowers:writing-plans` zu einem TDD-Plan verfeinert**, weil Dateipfade und Signaturen erst nach den vorherigen Arbeitsbereichen feststehen.
+- Befunde aus dem Code, auf denen die Specs aufbauen, stehen im Abschnitt „Ausgangslage“ jeder Spec.
