@@ -6,18 +6,18 @@ Stand: 08.11.2026. Grundlage: Git-Status, Commits und die Projektdokumente (READ
 
 | Projekt | Zweck | Branch | Commits | Git-Status | Letzter Commit (08.11.2026) |
 |---|---|---|---|---|---|
-| sdlc-contracts | Single Source of Truth für Formate, Schemas, Konformitätsfixtures, Java- & Python-Parser (`factory-spec/v1`, `sdlc-event/v1`, `sdlc-receipt/v1`) | main | 7 | sauber | `83b6063` Export Checksums.seal and digestOfBody (Tag `v1.0.0`) |
-| sdlc-plattform | Spezifikationen und Implementierungspläne (WS-01 bis WS-13) | main | 1 | sauber | `e6e0fb4` docs: create initial specs and tasks for sdlc platform workstreams |
-| Pontix | Enterprise Jira-AI-Sidecar, Review, Feedback-Backlog | main | 611 | sauber | `6d23c9e` fix: wrap mock test specs in Checksums.seal |
+| sdlc-contracts | Single Source of Truth für Formate, Schemas, Konformitätsfixtures, Java- & Python-Parser (`factory-spec/v1`, `sdlc-event/v1`, `sdlc-receipt/v1`) | main | 8 | sauber | `8e04227` docs: add CHANGELOG.md for v1.0.0 release (Tag `v1.0.0`) |
+| sdlc-plattform | Spezifikationen und Implementierungspläne (WS-01 bis WS-13) | main | 2 | sauber | `9249ba4` docs: update README with WS-01 status, add PROJEKTSTATUS and VERBESSERUNGSPLAN |
+| Pontix | Enterprise Jira-AI-Sidecar, Review, Feedback-Backlog | main | 612 | sauber | `5d465f7` docs: update CHANGELOG for de.sdlc:sdlc-contracts integration |
 | Pipeline (Prüfstand) | KI-Review-Pipeline für GitLab-MRs | main | 16 | sauber | `74290a5` feat!: factory-spec über sdlc-contracts, Schemas aus dem Paket |
-| SpecLab | Spec-Management mit Gates und factory-spec-Export | main | 267 | sauber | `80dba62` test: factory-spec-Export gegen sdlc-contracts prüfen |
+| SpecLab | Spec-Management mit Gates und factory-spec-Export | main | 268 | sauber | `8dc26f7` docs: update CHANGELOG and TODO for sdlc-contracts integration |
 | openwiki | Living Wiki für Code und Agenten | main | 524 | sauber | `7a08d96` Doku: README, USE-CASE, WORKFLOW |
-| ACTOR | Electron-Kanban mit KI-Agenten | main | 120 | sauber | `df6ee8f` feat: idempotente Uebergaben mit sdlc-receipt/v1 |
+| ACTOR | Electron-Kanban mit KI-Agenten | main | 121 | sauber | `12c7136` docs: update CHANGELOG and TODO for sdlc-receipt/v1 idempotent handoffs |
 | KANON | Interner Paketmanager für Agenten-Skills | main | 46 | sauber | `f6f59e7` Doku: README, CHANGELOG, USE-CASE, WORKFLOW |
 | company-mcp (TPR) | Zentraler MCP-Server für Tools, Prompts, Ressourcen | main | 86 | sauber | `26f44d0` Doku: README, CHANGELOG, USE-CASE, WORKFLOW |
 | company-skill-path | Firmen-Skill-Plattform | main | 86 | sauber | `4414907` docs: update TODO.md with completed admin bootstrap and rate limiting |
 | contextchat | Kontextgesteuerter AI-Chat | main | 61 | sauber | `96c1bb9` Doku: README, CHANGELOG, USE-CASE, WORKFLOW |
-| ai-learning (microlearning-ai) | KI-Microlearning-Plattform | main | 370 | sauber | `aa5eaf1` feat!: factory-spec-Ingest nutzt sdlc-contracts |
+| ai-learning (microlearning-ai) | KI-Microlearning-Plattform | main | 371 | sauber | `d9df9bb` docs: update CHANGELOG and TODO for sdlc-contracts integration |
 | company-brain | Living Brain und Wissensbasis | main | 48 | sauber | `d296a7e` fix(admin): provide gitlab username and last login in user list |
 
 ---
