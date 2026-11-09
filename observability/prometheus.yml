@@ -1,0 +1,19 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: otel-collector
+    static_configs:
+      - targets: ["otel-collector:8888", "otel-collector:8889"]
+
+  # Java-Dienste mit Actuator (lokal; Host-Netz über host.docker.internal)
+  - job_name: sdlc-java-actuators
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - host.docker.internal:8080
+          - host.docker.internal:8081
+          - host.docker.internal:8082
+        labels:
+          stack: local

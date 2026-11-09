@@ -1,0 +1,108 @@
+# OpenTelemetry Collector – WS-02 (A-8, A-9, AK-4)
+# OTLP rein → Tempo (Traces), Prometheus (Metriken), Loki (Logs)
+# Datenschutz (AK-4): Werte >256 Zeichen werden gekürzt; Werte mit '@' werden redigiert.
+# Tail-Sampling: Spans mit Attribut sdlc.spec_ref werden immer behalten.
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 5s
+    send_batch_size: 512
+
+  # A-9 / AK-4: lange Werte kürzen (kein Spec-/Prompt-Volltext in Spans)
+  transform/sanitize:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - truncate_all(attributes, 256)
+          - truncate_all(resource.attributes, 256)
+      - context: resource
+        statements:
+          - truncate_all(attributes, 256)
+    metric_statements:
+      - context: resource
+        statements:
+          - truncate_all(attributes, 256)
+    log_statements:
+      - context: log
+        statements:
+          - truncate_all(attributes, 256)
+      - context: resource
+        statements:
+          - truncate_all(attributes, 256)
+
+  # AK-4: lange Werte und E-Mail-ähnliche Muster redigieren.
+  # Nicht jedes '@' sperren: Baggage/Attribut sdlc.spec_ref nutzt ref@version.
+  redaction:
+    allow_all_keys: true
+    blocked_values:
+      - ".{257,}"
+      - "[^\\s]+@[^\\s]+\\.[A-Za-z]{2,}"
+    summary: info
+
+  # Spans mit Spec-Referenz immer behalten; Rest 10 % (Dev-Fallback)
+  tail_sampling:
+    decision_wait: 10s
+    num_traces: 50000
+    expected_new_traces_per_sec: 20
+    policies:
+      - name: keep-sdlc-spec-ref
+        type: string_attribute
+        string_attribute:
+          key: sdlc.spec_ref
+          values:
+            - ".*"
+          enabled_regex_matching: true
+      - name: probabilistic-fallback
+        type: probabilistic
+        probabilistic:
+          sampling_percentage: 10
+
+exporters:
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    namespace: sdlc
+    const_labels:
+      stack: local
+
+  # Loki 3.x nimmt OTLP-Logs entgegen
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+    tls:
+      insecure: true
+
+  debug:
+    verbosity: basic
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [transform/sanitize, redaction, tail_sampling, batch]
+      exporters: [otlp/tempo, debug]
+    metrics:
+      receivers: [otlp]
+      processors: [transform/sanitize, redaction, batch]
+      exporters: [prometheus, debug]
+    logs:
+      receivers: [otlp]
+      processors: [transform/sanitize, redaction, batch]
+      exporters: [otlphttp/loki, debug]
