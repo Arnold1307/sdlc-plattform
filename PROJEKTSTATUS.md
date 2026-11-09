@@ -7,7 +7,7 @@ Stand: 09.11.2026. Grundlage: Git-Status, Commits und die Projektdokumente (READ
 | Projekt | Zweck | Branch | Commits | Git-Status | Letzter Commit (09.11.2026) |
 |---|---|---|---|---|---|
 | sdlc-contracts | Single Source of Truth für Formate, Schemas, Konformitätsfixtures, Java- & Python-Parser (`factory-spec/v1`, `sdlc-event/v1`, `sdlc-receipt/v1`) | main | 10 | sauber | `cbce98e` docs: align observability-java.md with Spring Boot 4.1 OTel starter |
-| sdlc-plattform | Spezifikationen und Implementierungspläne (WS-01 bis WS-13) | main | 5 | sauber | `b0ae049` docs: mark WS-02 T1-T3 done (vor Status-Sync) |
+| sdlc-plattform | Spezifikationen und Implementierungspläne (WS-01 bis WS-13) | main | 6 | sauber | `00e592c` docs: sync PROJEKTSTATUS and VERBESSERUNGSPLAN after WS-02 T1-T3 |
 | Pontix | Enterprise Jira-AI-Sidecar, Review, Feedback-Backlog | main | 612 | sauber | `5d465f7` docs: update CHANGELOG for de.sdlc:sdlc-contracts integration |
 | Pipeline (Prüfstand) | KI-Review-Pipeline für GitLab-MRs | main | 69 | sauber | `74290a5` feat!: factory-spec über sdlc-contracts, Schemas aus dem Paket |
 | SpecLab | Spec-Management mit Gates und factory-spec-Export | main | 269 | sauber | `18c62a9` feat(observability): add Micrometer OTel tracing (WS-02 T3) |
