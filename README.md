@@ -13,7 +13,7 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 | Nr. | Arbeitsbereich | Spec | Aufgaben | Phase / Status | Hängt ab von |
 |---|---|---|---|---|---|
 | 01 | Gemeinsames Vertragspaket (`sdlc-contracts`) | [Spec](specs/01-vertragspaket.md) | [Plan](tasks/01-vertragspaket.md) | **1 (Abgeschlossen, v1.0.0)** | – |
-| 02 | Trace-ID und Observability | [Spec](specs/02-trace-und-observability.md) | [Aufgaben](tasks/02-trace-und-observability.md) | 1 (In Arbeit: T1 Stack + T2 Java-Muster) | 01 |
+| 02 | Trace-ID und Observability | [Spec](specs/02-trace-und-observability.md) | [Aufgaben](tasks/02-trace-und-observability.md) | 1 (In Arbeit: T1–T3 erledigt; offen T4–T9) | 01 |
 | 03 | KI-Gateway in company-mcp | [Spec](specs/03-ki-gateway.md) | [Aufgaben](tasks/03-ki-gateway.md) | 1 | 02 |
 | 04 | Einheitliche Anmeldung (Entra ID) | [Spec](specs/04-einheitliche-anmeldung.md) | [Aufgaben](tasks/04-einheitliche-anmeldung.md) | 1 | – |
 | 05 | Golden Path Ende-zu-Ende | [Spec](specs/05-golden-path.md) | [Aufgaben](tasks/05-golden-path.md) | 2 | 01, 02 (03, 04 optional) |
