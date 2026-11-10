@@ -9,7 +9,8 @@ Ende-zu-Ende-Lauf SpecLab → ACTOR → Prüfstand → openwiki.
 | T1 Demo-Daten / Demo-Repo | erledigt |
 | T2 Compose mit getrennten DBs | erledigt (`up --wait` healthy) |
 | T3 SpecLab KI-Schalter | erledigt (Profil `golden-path` → ScriptedLlm; mit `prod` abgelehnt) |
-| T4–T8 `run.py` Schritte | Scaffold: Health + `--import-demo` + Protokoll + `--pause` |
+| T4 SpecLab→ACTOR | erledigt (`python run.py --steps-1-2`) |
+| T5–T8 `run.py` Schritte | offen (Review, Wiki, Protokoll-Schema) |
 | T9 Trace-Check | offen |
 | T10 CI | offen |
 | T11 Vorführung | offen |
