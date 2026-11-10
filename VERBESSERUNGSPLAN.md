@@ -25,10 +25,9 @@ Stand: 09.11.2026. Grundlage: Auswertung aller Projekte (Git-Stand, TODO-Dateien
 
 ## Nächste Schritte (WS-18 angenommen, 10.11.2026)
 
-1. **WS-08 T1–T4:** ADR-001…004 und Produktkarte annehmen und ablegen.
-2. **WS-02 T6–T9** (Trace nur für den Golden Path): openwiki, Pipeline, ACTOR-Ereignis-`trace_id`, Nachweisakte. T4/T5 warten.
-3. **Parallel:** WS-14 Offline-Replay und WS-15 Ticket-Plan im Vertrag.
-4. **Danach:** WS-05 Golden Path → WS-03 Gateway (inkl. Euro-Budget) → WS-06 Nachweis.
+1. **WS-05 Golden Path** – T1 Demo-Daten und T2 Compose-Scaffold liegen unter `golden-path/`. Offen: Image-Build/`up --wait`, T3 KI-Schalter, T4–T11 Laufschritte.
+2. **Danach:** WS-03 Gateway (inkl. Euro-Budget) → WS-06 Nachweis.
+3. **Zurueckgestellt laut WS-18:** WS-02 T4/T5, WS-16 vor Skill-Umschaltung, WS-17 vor Real-Eval.
 
 ## Specs aus der Prüfung vom 10.11.2026
 

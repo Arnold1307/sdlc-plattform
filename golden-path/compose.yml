@@ -1,0 +1,146 @@
+# Golden Path – Dienste fuer den Ende-zu-Ende-Lauf (WS-05).
+# Build-Kontexte zeigen auf die Geschwister-Repos unter C:\Develop\SDLC.
+#
+# Start:  docker compose --env-file .env up -d --build --wait
+# Obs:    docker compose --profile obs --env-file .env up -d --build --wait
+
+name: sdlc-golden-path
+
+services:
+  postgres-speclab:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${SPECLAB_DB_NAME:-speclab}
+      POSTGRES_USER: ${SPECLAB_DB_USER:-speclab}
+      POSTGRES_PASSWORD: ${SPECLAB_DB_PASSWORD:-speclab}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - gp-speclab-pg:/var/lib/postgresql/data
+
+  postgres-actor:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${ACTOR_DB_NAME:-actor}
+      POSTGRES_USER: ${ACTOR_DB_USER:-actor}
+      POSTGRES_PASSWORD: ${ACTOR_DB_PASSWORD:-changeme}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - gp-actor-pg:/var/lib/postgresql/data
+
+  speclab:
+    build:
+      context: ../../SpecLab/backend
+      dockerfile: Dockerfile
+    depends_on:
+      postgres-speclab:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres-speclab
+      SPECLAB_DB_NAME: ${SPECLAB_DB_NAME:-speclab}
+      SPECLAB_DB_USER: ${SPECLAB_DB_USER:-speclab}
+      SPECLAB_DB_PASSWORD: ${SPECLAB_DB_PASSWORD:-speclab}
+      SPECLAB_BOOTSTRAP_ADMIN_USERNAME: ${SPECLAB_BOOTSTRAP_ADMIN_USERNAME:-gp-admin}
+      SPECLAB_BOOTSTRAP_ADMIN_PASSWORD: ${SPECLAB_BOOTSTRAP_ADMIN_PASSWORD:-golden-path-admin}
+      SPECLAB_BOOTSTRAP_ADMIN_PERSONA: ${SPECLAB_BOOTSTRAP_ADMIN_PERSONA:-1}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-missing}
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+    ports:
+      - "8081:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+
+  actor:
+    build:
+      context: ../../ACTOR/backend
+      dockerfile: Dockerfile
+    depends_on:
+      postgres-actor:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://postgres-actor:5432/${ACTOR_DB_NAME:-actor}
+      DB_USER: ${ACTOR_DB_USER:-actor}
+      DB_PASSWORD: ${ACTOR_DB_PASSWORD:-changeme}
+      ACTOR_HANDOFF_TOKEN: ${ACTOR_HANDOFF_TOKEN:-golden-path-handoff-token}
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+    ports:
+      - "8082:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+
+  openwiki:
+    build:
+      context: ../../openwiki
+      dockerfile: hub/Dockerfile
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8080"
+      GITLAB_BASE_URL: ${GITLAB_BASE_URL:-https://gitlab.example.invalid}
+      GITLAB_TOKEN: ${GITLAB_TOKEN:-glpat-golden-path-placeholder}
+      OPENWIKI_HUB_WEBHOOK_TOKEN: ${OPENWIKI_HUB_WEBHOOK_TOKEN:-golden-path-webhook}
+      OPENWIKI_HUB_DATA_DIR: /data
+      SDLC_OTEL_ENABLED: ${SDLC_OTEL_ENABLED:-false}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+    ports:
+      - "8083:8080"
+    volumes:
+      - gp-openwiki-data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  # Observability: bestehender Stack aus ../observability, nur mit Profil obs
+  otel-collector:
+    profiles: ["obs"]
+    image: otel/opentelemetry-collector-contrib:0.114.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ../observability/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    depends_on:
+      - tempo
+
+  tempo:
+    profiles: ["obs"]
+    image: grafana/tempo:2.6.1
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ../observability/tempo.yaml:/etc/tempo.yaml:ro
+      - gp-tempo-data:/var/tempo
+    ports:
+      - "3200:3200"
+
+volumes:
+  gp-speclab-pg:
+  gp-actor-pg:
+  gp-openwiki-data:
+  gp-tempo-data:

@@ -1,0 +1,62 @@
+{
+  "ref": "SPEC-GP-PASSWD",
+  "title": "Passwort zurücksetzen",
+  "goal": "Registrierte Nutzer können ihr Passwort per E-Mail-Link selbst zurücksetzen, ohne Support zu kontaktieren.",
+  "non_goals": [
+    "Keine SMS- oder App-basierte Verifikation in dieser Version",
+    "Keine Änderung der Anmelde- oder Session-Verwaltung",
+    "Kein Admin-Reset durch Support-Mitarbeiter"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AK-1",
+      "given": "ein registrierter Nutzer mit bekannter E-Mail-Adresse",
+      "when": "er die Funktion „Passwort vergessen“ mit seiner E-Mail auslöst",
+      "then": "erhält er innerhalb von fünf Minuten einen einmaligen Reset-Link",
+      "critical": true
+    },
+    {
+      "id": "AK-2",
+      "given": "ein gültiger, noch nicht abgelaufener Reset-Token",
+      "when": "der Nutzer den Link öffnet und ein neues Passwort setzt",
+      "then": "wird das Passwort aktualisiert und der Token ungültig",
+      "critical": false
+    },
+    {
+      "id": "AK-3",
+      "given": "ein abgelaufener oder bereits verwendeter Reset-Link",
+      "when": "der Nutzer den Link öffnet",
+      "then": "sieht er eine Fehlermeldung und erhält keinen Zugriff auf das Formular",
+      "critical": false
+    }
+  ],
+  "ticket_plan": [
+    {
+      "id": "TP-1",
+      "title": "Reset-Link anfordern und versenden",
+      "requirement": "REQ-GP-1",
+      "action": "create",
+      "scenarios": ["AK-1"],
+      "blocked_by": [],
+      "ticket": ""
+    },
+    {
+      "id": "TP-2",
+      "title": "Passwort mit gültigem Token setzen",
+      "requirement": "REQ-GP-1",
+      "action": "create",
+      "scenarios": ["AK-2"],
+      "blocked_by": ["TP-1"],
+      "ticket": ""
+    },
+    {
+      "id": "TP-3",
+      "title": "Abgelaufenen Link ablehnen",
+      "requirement": "REQ-GP-1",
+      "action": "create",
+      "scenarios": ["AK-3"],
+      "blocked_by": ["TP-1"],
+      "ticket": ""
+    }
+  ]
+}
