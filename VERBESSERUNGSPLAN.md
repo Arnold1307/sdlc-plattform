@@ -25,7 +25,7 @@ Stand: 09.11.2026. Grundlage: Auswertung aller Projekte (Git-Stand, TODO-Dateien
 
 ## Nächste Schritte (WS-18 angenommen, 10.11.2026)
 
-1. **WS-05 Golden Path** – T1–T4 erledigt (`up --wait` healthy, `--steps-1-2` SpecLab→ACTOR). Offen: T5–T11 (Review, Wiki, Trace, CI, Vorführung).
+1. **WS-05 Golden Path** – T1–T11 erledigt (Unit-Tests `golden-path/tests`, Vitest `local-spec-ref`, ACTOR Flush-Fix, Workflow, Vorführung). Nächster Fokus: Push/CI-Grün und weitere WS laut Reihenfolge.
 2. **Danach:** WS-03 Gateway (inkl. Euro-Budget) → WS-06 Nachweis.
 3. **Zurueckgestellt laut WS-18:** WS-02 T4/T5, WS-16 vor Skill-Umschaltung, WS-17 vor Real-Eval.
 

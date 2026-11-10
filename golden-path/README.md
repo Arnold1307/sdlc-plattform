@@ -10,10 +10,13 @@ Ende-zu-Ende-Lauf SpecLab → ACTOR → Prüfstand → openwiki.
 | T2 Compose mit getrennten DBs | erledigt (`up --wait` healthy) |
 | T3 SpecLab KI-Schalter | erledigt (Profil `golden-path` → ScriptedLlm; mit `prod` abgelehnt) |
 | T4 SpecLab→ACTOR | erledigt (`python run.py --steps-1-2`) |
-| T5–T8 `run.py` Schritte | offen (Review, Wiki, Protokoll-Schema) |
-| T9 Trace-Check | offen |
-| T10 CI | offen |
-| T11 Vorführung | offen |
+| T5 Diff/Handoff/Review | erledigt (`python run.py --steps-3-5`, optional mit `--task-id`) |
+| T6 Merge + openwiki `spec_ref` | erledigt (`python run.py --steps-6-7`) |
+| T7 Release + Protokoll-Schema | erledigt (`python run.py --steps-8`, Schema `schema/lauf.schema.json`) |
+| T8 Wiederholung | erledigt (eindeutige `ref` …-gp-<stamp>; zwei Läufe hintereinander grün) |
+| T9 Trace-Check | erledigt (`--check-trace` mit Profil `obs`; Prüfstand optional ohne lokalen OTel-Export) |
+| T10 CI | Workflow angelegt (`.github/workflows/golden-path.yml`; erster grüner CI-Lauf nach Push der Repo-Patches) |
+| T11 Vorführung | erledigt (`VORFUEHRUNG.md`) |
 
 ## Schnellstart
 
@@ -23,6 +26,19 @@ docker compose --env-file .env up -d --build --wait
 python run.py --check-only
 # Zwischenstufe ohne SpecLab-API:
 python run.py --import-demo
+# Schritte 3–5 (Diff, pruefstand-change/handoff, Review-Feedback):
+python run.py --import-demo --steps-3-5
+# oder mit bestehender Task-UUID:
+python run.py --steps-3-5 --task-id <uuid>
+# Schritte 6–7 (Merge + openwiki mit spec_ref):
+python run.py --steps-6-7
+# Schritt 8 + Schema-Check (mit Merge):
+python run.py --steps-6-7 --steps-8
+# Trace-Prüfung (Profil obs, Tempo :3200):
+$env:OTEL_EXPORTER_OTLP_ENDPOINT = "http://otel-collector:4318/v1/traces"
+$env:SDLC_OTEL_ENABLED = "true"
+docker compose --profile obs --env-file .env up -d --wait
+python run.py --check-trace
 ```
 
 Mit Observability-Profil:
@@ -34,9 +50,22 @@ docker compose --profile obs --env-file .env up -d --build --wait
 
 Ports: SpecLab `8081`, ACTOR `8082`, openwiki `8083`, Tempo (obs) `3200`.
 
+## Tests (ohne Docker)
+
+```powershell
+cd golden-path
+python -m unittest discover -s tests -v
+```
+
+Abdeckung: Protokoll-Schema, `ref`-Stamp (T8), Wiki-Frontmatter, Tempo-Service-Matching (T9).
+
+openwiki Hub: `cd ../../openwiki/hub/server; pnpm exec vitest run test/local-spec-ref.test.ts`  
+ACTOR Flush-Fix: `cd ../../ACTOR/backend; mvn "-Dtest=ReviewFeedbackServiceTest" test`
+
 ## Hinweise
 
 - Build-Kontexte zeigen auf `../../SpecLab/backend`, `../../ACTOR/backend`, `../../openwiki`.
 - SpecLab/ACTOR-Images nutzen `docker/Dockerfile.*` und installieren `sdlc-contracts` aus dem lokalen Java-Modul (nicht Maven Central).
 - openwiki braucht GitLab-Variablen beim Start; die Defaults in `.env.example` sind Platzhalter ohne Live-GitLab.
-- Der volle fachliche Lauf (Spec anlegen, Import, Review, Wiki) kommt mit T4–T7.
+- Vorführung: [VORFUEHRUNG.md](VORFUEHRUNG.md). CI: [`.github/workflows/golden-path.yml`](../.github/workflows/golden-path.yml).
+- OTLP-Endpunkt in Compose: `http://otel-collector:4318/v1/traces`. Collector-Config `otel-collector.yaml` sampelt im Demo 100 %.

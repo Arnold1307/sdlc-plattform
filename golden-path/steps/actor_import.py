@@ -61,3 +61,39 @@ def import_factory_spec(
 def load_demo_markdown(root: Path) -> str:
     path = root / "demo" / "password-reset.factory-spec.md"
     return path.read_text(encoding="utf-8")
+
+
+def stamp_factory_spec_ref(markdown: str, suffix: str) -> str:
+    """Haengt einen Zeitstempel-Suffix an die Frontmatter-ref (A-6 / T8)."""
+    import re
+
+    clean = suffix.strip().replace(" ", "")
+    if not clean:
+        raise ValueError("suffix must not be empty")
+
+    def repl(match: re.Match[str]) -> str:
+        prefix = match.group(1)
+        open_q = match.group(2) or ""
+        current = match.group(3)
+        close_q = match.group(4) or open_q
+        # Idempotent: vorhandenen -gp- Suffix ersetzen
+        base = re.sub(r"-gp-[0-9a-zA-Z]+$", "", current)
+        return f"{prefix}{open_q}{base}-gp-{clean}{close_q}"
+
+    updated, count = re.subn(
+        r"^(ref:\s*)(['\"]?)([^'\"\n]+)(['\"]?)\s*$",
+        repl,
+        markdown,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    if count != 1:
+        raise RuntimeError("factory-spec Frontmatter ref nicht gefunden")
+    return updated
+
+
+def persist_stamped_markdown(out_dir: Path, markdown: str) -> Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "latest-factory-spec.md"
+    path.write_text(markdown, encoding="utf-8")
+    return path

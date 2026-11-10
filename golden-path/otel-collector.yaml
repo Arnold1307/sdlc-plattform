@@ -1,0 +1,52 @@
+# Golden-Path Collector: immer samplen (Demo/CI), sonst wie WS-02.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 2s
+    send_batch_size: 256
+  transform/sanitize:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - truncate_all(attributes, 256)
+          - truncate_all(resource.attributes, 256)
+      - context: resource
+        statements:
+          - truncate_all(attributes, 256)
+  redaction:
+    allow_all_keys: true
+    blocked_values:
+      - ".{257,}"
+      - "[^\\s]+@[^\\s]+\\.[A-Za-z]{2,}"
+    summary: info
+  # Demo: 100 % behalten, damit --check-trace deterministisch ist
+  tail_sampling:
+    decision_wait: 5s
+    num_traces: 50000
+    expected_new_traces_per_sec: 50
+    policies:
+      - name: always-sample
+        type: always_sample
+
+exporters:
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [transform/sanitize, redaction, tail_sampling, batch]
+      exporters: [otlp/tempo, debug]
