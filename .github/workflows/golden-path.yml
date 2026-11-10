@@ -1,0 +1,96 @@
+# WS-05 T10: nächtlicher Golden-Path-Lauf (< 15 min)
+name: golden-path
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # 02:00 UTC
+  workflow_dispatch:
+  push:
+    paths:
+      - "golden-path/**"
+      - ".github/workflows/golden-path.yml"
+
+concurrency:
+  group: golden-path-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+      SDLC_OTEL_ENABLED: "true"
+    steps:
+      - name: Checkout workspace root layout
+        uses: actions/checkout@v4
+        with:
+          path: repo/sdlc-plattform
+
+      - name: Checkout SpecLab
+        uses: actions/checkout@v4
+        with:
+          repository: Arnold1307/SpecLab
+          path: repo/SpecLab
+          token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
+
+      - name: Checkout ACTOR
+        uses: actions/checkout@v4
+        with:
+          repository: Arnold1307/ACTOR
+          path: repo/ACTOR
+          token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
+
+      - name: Checkout openwiki
+        uses: actions/checkout@v4
+        with:
+          repository: Arnold1307/openwiki
+          path: repo/openwiki
+          token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
+
+      - name: Checkout Pipeline (Pruefstand)
+        uses: actions/checkout@v4
+        with:
+          repository: Arnold1307/Pruefstand
+          path: repo/Pipeline
+          token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
+
+      - name: Checkout sdlc-contracts
+        uses: actions/checkout@v4
+        with:
+          repository: Arnold1307/sdlc-contracts
+          path: repo/sdlc-contracts
+          token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Prepare env
+        working-directory: repo/sdlc-plattform/golden-path
+        run: |
+          cp .env.example .env
+          python --version
+
+      - name: Compose up (obs)
+        working-directory: repo/sdlc-plattform/golden-path
+        run: docker compose --profile obs --env-file .env up -d --build --wait
+
+      - name: Golden Path Lauf
+        working-directory: repo/sdlc-plattform/golden-path
+        run: |
+          python run.py --import-demo --steps-3-5 --steps-6-7 --steps-8 --check-trace
+
+      - name: Upload Laufprotokoll
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-path-out
+          path: repo/sdlc-plattform/golden-path/out/
+          if-no-files-found: warn
+
+      - name: Compose down
+        if: always()
+        working-directory: repo/sdlc-plattform/golden-path
+        run: docker compose --profile obs --env-file .env down -v

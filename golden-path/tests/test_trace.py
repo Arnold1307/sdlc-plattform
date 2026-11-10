@@ -1,0 +1,94 @@
+"""Unit tests for Tempo service matching (T9)."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from steps.trace import (  # noqa: E402
+    check_trace,
+    collect_service_names,
+    match_expected_services,
+)
+
+
+class TraceMatchTests(unittest.TestCase):
+    def test_collect_service_names_from_batches(self) -> None:
+        payload = {
+            "batches": [
+                {
+                    "resource": {
+                        "attributes": [
+                            {"key": "service.name", "value": {"stringValue": "speclab"}},
+                        ]
+                    },
+                    "scopeSpans": [],
+                },
+                {
+                    "resource": {
+                        "attributes": [
+                            {"key": "service.name", "value": {"stringValue": "openwiki-hub"}},
+                        ]
+                    },
+                    "scopeSpans": [],
+                },
+            ]
+        }
+        names = collect_service_names(payload)
+        self.assertEqual(names, {"speclab", "openwiki-hub"})
+
+    def test_match_expected_allows_openwiki_hub_alias(self) -> None:
+        result = match_expected_services({"speclab", "actor", "openwiki-hub"})
+        self.assertEqual(result["matched"]["openwiki"], "openwiki-hub")
+        self.assertEqual(result["matched"]["speclab"], "speclab")
+        self.assertEqual(result["matched"]["actor"], "actor")
+        # pruefstand bleibt missing, bis check_trace es optional macht
+        self.assertEqual(result["missing"], ["pruefstand"])
+        self.assertFalse(result["ok"])
+
+    def test_check_trace_pruefstand_optional(self) -> None:
+        payload = {
+            "batches": [
+                {
+                    "resource": {
+                        "attributes": [
+                            {"key": "service.name", "value": {"stringValue": "speclab"}},
+                        ]
+                    }
+                },
+                {
+                    "resource": {
+                        "attributes": [
+                            {"key": "service.name", "value": {"stringValue": "actor"}},
+                        ]
+                    }
+                },
+                {
+                    "resource": {
+                        "attributes": [
+                            {"key": "service.name", "value": {"stringValue": "openwiki-hub"}},
+                        ]
+                    }
+                },
+            ]
+        }
+        with mock.patch("steps.trace.fetch_trace", return_value=payload):
+            checked = check_trace(
+                tempo_url="http://localhost:3200",
+                trace_id="a" * 32,
+                require_pruefstand=False,
+                attempts=1,
+                delay_seconds=0,
+            )
+        self.assertTrue(checked["ok"])
+        self.assertEqual(checked["missing"], [])
+        self.assertTrue(checked.get("pruefstand_optional"))
+
+
+if __name__ == "__main__":
+    unittest.main()

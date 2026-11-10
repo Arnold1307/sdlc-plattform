@@ -55,7 +55,10 @@ def step_health(name: str, url: str, trace_id: str) -> dict:
     started = time.perf_counter()
     status, payload = _get_json(
         url,
-        headers={"traceparent": f"00-{trace_id}-{uuid.uuid4().hex[:16]}-01"},
+        headers={
+            "traceparent": f"00-{trace_id}-{uuid.uuid4().hex[:16]}-01",
+            "baggage": "sdlc.spec_ref=SPEC-GP-PASSWD@1",
+        },
     )
     ok = status == 200
     return {
@@ -78,6 +81,21 @@ def pause_if_requested(enabled: bool, label: str, url: str) -> None:
     input("Enter fuer naechsten Schritt… ")
 
 
+def _task_id_from_latest() -> str | None:
+    latest = OUT_DIR / "latest-lauf.json"
+    if not latest.is_file():
+        return None
+    try:
+        payload = json.loads(latest.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    for step in reversed(payload.get("steps") or []):
+        detail = step.get("detail") or {}
+        if isinstance(detail, dict) and detail.get("taskId"):
+            return str(detail["taskId"])
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="SDLC Golden Path Lauf")
     parser.add_argument("--pause", action="store_true", help="Nach jedem Schritt warten")
@@ -96,11 +114,37 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="SpecLab anlegen/freigeben/exportieren und ACTOR-Import (WS-05 T4)",
     )
+    parser.add_argument(
+        "--steps-3-5",
+        action="store_true",
+        help="Diff, pruefstand-scan/change/handoff und Review-Feedback (WS-05 T5)",
+    )
+    parser.add_argument(
+        "--steps-6-7",
+        action="store_true",
+        help="Merge Demo-Repo und openwiki-Aktualisierung mit spec_ref (WS-05 T6)",
+    )
+    parser.add_argument(
+        "--steps-8",
+        action="store_true",
+        help="Simuliertes release.deployed und Protokoll-Validierung (WS-05 T7)",
+    )
+    parser.add_argument(
+        "--check-trace",
+        action="store_true",
+        help="Nach dem Lauf Tempo nach Spans der Dienste fragen (WS-05 T9, Profil obs)",
+    )
+    parser.add_argument(
+        "--task-id",
+        help="ACTOR-Task-UUID fuer Schritte 3–5 (sonst Import, ACTOR_TASK_ID oder latest-lauf.json)",
+    )
     args = parser.parse_args(argv)
 
     speclab = _env("SPECLAB_URL", "http://localhost:8081")
     actor = _env("ACTOR_URL", "http://localhost:8082")
     openwiki = _env("OPENWIKI_URL", "http://localhost:8083")
+    tempo = _env("TEMPO_URL", "http://localhost:3200")
+    handoff_token = _env("ACTOR_HANDOFF_TOKEN", "golden-path-handoff-token")
     trace_id = _trace_id()
     run_id = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H%M%SZ") + "-" + trace_id[:8]
 
@@ -113,7 +157,17 @@ def main(argv: list[str] | None = None) -> int:
         ("health.actor", f"{actor}/actuator/health", f"{actor}"),
         ("health.openwiki", f"{openwiki}/healthz", f"{openwiki}"),
     ]
-    if args.import_demo and not args.steps_1_2:
+    only_actor = (args.import_demo or args.steps_3_5) and not args.check_trace
+    only_openwiki = (
+        args.steps_6_7
+        and not args.steps_1_2
+        and not args.import_demo
+        and not args.steps_3_5
+        and not args.check_trace
+    )
+    if only_openwiki:
+        checks = [c for c in checks if c[0] == "health.openwiki"]
+    elif only_actor and not args.steps_1_2 and not args.steps_6_7:
         checks = [c for c in checks if c[0] == "health.actor"]
 
     for name, health_url, ui_url in checks:
@@ -130,12 +184,21 @@ def main(argv: list[str] | None = None) -> int:
             _write_out(run_id, trace_id, results)
             return 1
 
-    if args.check_only and not args.import_demo and not args.steps_1_2:
+    if (
+        args.check_only
+        and not args.import_demo
+        and not args.steps_1_2
+        and not args.steps_3_5
+        and not args.steps_6_7
+        and not args.steps_8
+    ):
         _write_out(run_id, trace_id, results)
         print("Health-Check ok. Volle Schritte 1–8 folgen in T4+.")
         return 0
 
     markdown: str | None = None
+    imported_task_id: str | None = None
+
     if args.steps_1_2:
         from steps.speclab import create_approve_export
 
@@ -184,17 +247,31 @@ def main(argv: list[str] | None = None) -> int:
             _write_out(run_id, trace_id, results)
             return 1
 
+    stamped_ref: str | None = None
     if args.import_demo or args.steps_1_2:
-        from steps.actor_import import import_factory_spec, load_demo_markdown
+        from steps.actor_import import (
+            import_factory_spec,
+            load_demo_markdown,
+            persist_stamped_markdown,
+            stamp_factory_spec_ref,
+        )
 
         pause_if_requested(args.pause, "actor.import", actor)
         started = time.perf_counter()
         try:
             body_md = markdown if markdown is not None else load_demo_markdown(ROOT)
+            # T8 / A-6: eindeutige ref je Lauf (Zeitstempel-Suffix)
+            stamp = run_id.replace(":", "").replace("-", "")[-16:]
+            body_md = stamp_factory_spec_ref(body_md, stamp)
+            persist_stamped_markdown(OUT_DIR, body_md)
+            for line in body_md.splitlines():
+                if line.startswith("ref:"):
+                    stamped_ref = line.split(":", 1)[1].strip().strip("'\"")
+                    break
             imported = import_factory_spec(
                 actor,
                 body_md,
-                handoff_token=_env("ACTOR_HANDOFF_TOKEN", "golden-path-handoff-token"),
+                handoff_token=handoff_token,
                 team_id=_env("ACTOR_TEAM_ID", "b1000000-0000-0000-0000-000000000001"),
                 trace_id=trace_id,
             )
@@ -203,6 +280,8 @@ def main(argv: list[str] | None = None) -> int:
             status_norm = status.lower() if isinstance(status, str) else status
             ok = imported["http_status"] in (200, 201) and status_norm in (None, "accepted", "duplicate")
             step_name = "actor.import" if args.steps_1_2 else "actor.import_demo"
+            body = imported.get("body") or {}
+            imported_task_id = body.get("taskId")
             results.append(
                 {
                     "step": step_name,
@@ -210,18 +289,28 @@ def main(argv: list[str] | None = None) -> int:
                     "http_status": imported["http_status"],
                     "duration_ms": int((time.perf_counter() - started) * 1000),
                     "detail": {
-                        "taskId": (imported.get("body") or {}).get("taskId"),
-                        "subtaskCount": (imported.get("body") or {}).get("subtaskCount"),
-                        "duplicate": (imported.get("body") or {}).get("duplicate"),
+                        "taskId": imported_task_id,
+                        "subtaskCount": body.get("subtaskCount"),
+                        "duplicate": body.get("duplicate"),
+                        "specRef": stamped_ref,
                     },
                     "event_id": imported.get("event_id"),
                     "receipt": receipt,
                     "at": _now(),
                 }
             )
-            print(f"  {step_name}: {'accepted' if ok else 'failed'}")
-            _write_out(run_id, trace_id, results)
-            return 0 if ok else 1
+            print(f"  {step_name}: {'accepted' if ok else 'failed'} (ref={stamped_ref})")
+            if not ok:
+                _write_out(run_id, trace_id, results)
+                return 1
+            if (
+                not args.steps_3_5
+                and not args.steps_6_7
+                and not args.steps_8
+                and not args.check_trace
+            ):
+                _write_out(run_id, trace_id, results)
+                return 0
         except RuntimeError as exc:
             results.append(
                 {
@@ -239,24 +328,298 @@ def main(argv: list[str] | None = None) -> int:
             _write_out(run_id, trace_id, results)
             return 1
 
+    if args.steps_3_5:
+        from steps.review import run_steps_3_to_5
+
+        task_id = (
+            args.task_id
+            or imported_task_id
+            or os.environ.get("ACTOR_TASK_ID")
+            or _task_id_from_latest()
+        )
+        if not task_id:
+            print(
+                "Schritt 3–5: task_id fehlt (--task-id, ACTOR_TASK_ID, Import oder latest-lauf.json)",
+                file=sys.stderr,
+            )
+            _write_out(run_id, trace_id, results)
+            return 1
+
+        pause_if_requested(args.pause, "review.diff_scan_change_handoff_feedback", actor)
+        started = time.perf_counter()
+        try:
+            review = run_steps_3_to_5(
+                ROOT,
+                actor_url=actor,
+                task_id=str(task_id),
+                handoff_token=handoff_token,
+                trace_id=trace_id,
+                out_dir=OUT_DIR,
+            )
+            handoff = review.get("handoff") or {}
+            delivery = handoff.get("delivery") or {}
+            feedback = review.get("feedback") or {}
+            feedback_body = feedback.get("body") or {}
+            handoff_disp = (
+                (delivery.get("response") or {}).get("disposition")
+                if isinstance(delivery.get("response"), dict)
+                else None
+            )
+            # deliver_handoff setzt status=delivered nur bei disposition=accepted
+            handoff_ok = delivery.get("status") == "delivered"
+            feedback_disp = feedback_body.get("disposition") or feedback_body.get("status")
+            if isinstance(feedback_disp, str):
+                feedback_disp = feedback_disp.lower()
+            feedback_ok = feedback.get("http_status") in (200, 201) and feedback_disp in (
+                None,
+                "accepted",
+                "duplicate",
+            )
+            ok = handoff_ok and feedback_ok
+            results.append(
+                {
+                    "step": "review.diff_scan_change",
+                    "status": "accepted",
+                    "http_status": 200,
+                    "duration_ms": int((time.perf_counter() - started) * 1000),
+                    "detail": {
+                        "taskId": task_id,
+                        "commit": review.get("commit"),
+                        "findings": review.get("findings"),
+                        "artifacts": review.get("artifacts"),
+                        "change_md": review.get("change_md"),
+                    },
+                    "event_id": None,
+                    "receipt": None,
+                    "at": _now(),
+                }
+            )
+            results.append(
+                {
+                    "step": "review.handoff",
+                    "status": "accepted" if handoff_ok else "failed",
+                    "http_status": delivery.get("status_code") or (200 if handoff_ok else 0),
+                    "duration_ms": 0,
+                    "detail": {
+                        "taskId": task_id,
+                        "deliveryStatus": delivery.get("status"),
+                        "handoffId": handoff.get("handoff_id"),
+                        "disposition": handoff_disp,
+                    },
+                    "event_id": None,
+                    "receipt": delivery.get("response") if isinstance(delivery.get("response"), dict) else delivery,
+                    "at": _now(),
+                }
+            )
+            results.append(
+                {
+                    "step": "review.feedback",
+                    "status": "accepted" if feedback_ok else "failed",
+                    "http_status": feedback.get("http_status"),
+                    "duration_ms": 0,
+                    "detail": {
+                        "taskId": task_id,
+                        "disposition": feedback_disp,
+                        "duplicate": feedback_body.get("duplicate"),
+                    },
+                    "event_id": feedback.get("event_id"),
+                    "receipt": feedback_body,
+                    "at": _now(),
+                }
+            )
+            print(f"  review.diff_scan_change: accepted (findings={review.get('findings')})")
+            print(f"  review.handoff: {'accepted' if handoff_ok else 'failed'} ({delivery.get('status')})")
+            print(f"  review.feedback: {'accepted' if feedback_ok else 'failed'} ({feedback_disp})")
+            if not ok:
+                _write_out(run_id, trace_id, results)
+                return 1
+            if not args.steps_6_7 and not args.steps_8 and not args.check_trace:
+                _write_out(run_id, trace_id, results)
+                return 0
+        except RuntimeError as exc:
+            results.append(
+                {
+                    "step": "review.steps_3_to_5",
+                    "status": "failed",
+                    "http_status": 0,
+                    "duration_ms": int((time.perf_counter() - started) * 1000),
+                    "detail": str(exc),
+                    "event_id": None,
+                    "receipt": None,
+                    "at": _now(),
+                }
+            )
+            print(str(exc), file=sys.stderr)
+            _write_out(run_id, trace_id, results)
+            return 1
+
+    if args.steps_6_7:
+        from steps.wiki import run_steps_6_to_7
+
+        pause_if_requested(args.pause, "wiki.merge_and_update", openwiki)
+        started = time.perf_counter()
+        try:
+            wiki_result = run_steps_6_to_7(
+                ROOT,
+                openwiki_url=openwiki,
+                trace_id=trace_id,
+                out_dir=OUT_DIR,
+            )
+            wiki = wiki_result.get("wiki") or {}
+            spec_meta = wiki_result.get("spec_meta") or {}
+            stored = wiki.get("spec_ref") or {}
+            match = (
+                stored.get("ref") == spec_meta.get("ref")
+                and str(stored.get("version")) == str(spec_meta.get("version"))
+                and stored.get("checksum") == spec_meta.get("checksum")
+            )
+            results.append(
+                {
+                    "step": "wiki.merge",
+                    "status": "accepted",
+                    "http_status": 200,
+                    "duration_ms": int((time.perf_counter() - started) * 1000),
+                    "detail": {
+                        "baseSha": wiki_result.get("base_sha"),
+                        "mergeSha": wiki_result.get("merge_sha"),
+                        "workdir": wiki_result.get("workdir"),
+                    },
+                    "event_id": None,
+                    "receipt": None,
+                    "at": _now(),
+                }
+            )
+            results.append(
+                {
+                    "step": "wiki.openwiki_update",
+                    "status": "accepted" if match else "failed",
+                    "http_status": wiki.get("http_status"),
+                    "duration_ms": 0,
+                    "detail": {
+                        "projectId": wiki.get("project_id"),
+                        "path": wiki.get("path"),
+                        "sha": wiki.get("sha"),
+                        "changedSince": wiki.get("changedSince"),
+                        "spec_ref": stored,
+                        "expected": spec_meta,
+                    },
+                    "event_id": wiki.get("event_id"),
+                    "receipt": wiki.get("receipt"),
+                    "at": _now(),
+                }
+            )
+            print(f"  wiki.merge: accepted ({wiki_result.get('merge_sha')})")
+            print(
+                f"  wiki.openwiki_update: {'accepted' if match else 'failed'} "
+                f"(changedSince={wiki.get('changedSince')})"
+            )
+            if not match:
+                _write_out(run_id, trace_id, results)
+                return 1
+            if not args.steps_8 and not args.check_trace:
+                _write_out(run_id, trace_id, results)
+                return 0
+            merge_sha_for_release = wiki_result.get("merge_sha")
+        except RuntimeError as exc:
+            results.append(
+                {
+                    "step": "wiki.steps_6_to_7",
+                    "status": "failed",
+                    "http_status": 0,
+                    "duration_ms": int((time.perf_counter() - started) * 1000),
+                    "detail": str(exc),
+                    "event_id": None,
+                    "receipt": None,
+                    "at": _now(),
+                }
+            )
+            print(str(exc), file=sys.stderr)
+            _write_out(run_id, trace_id, results)
+            return 1
+    else:
+        merge_sha_for_release = None
+
+    if args.steps_8:
+        from steps.protocol import simulate_release_deployed
+
+        pause_if_requested(args.pause, "release.deployed", actor)
+        if merge_sha_for_release is None:
+            for step in reversed(results):
+                detail = step.get("detail") or {}
+                if isinstance(detail, dict) and detail.get("mergeSha"):
+                    merge_sha_for_release = detail["mergeSha"]
+                    break
+        results.append(
+            simulate_release_deployed(trace_id=trace_id, merge_sha=merge_sha_for_release)
+        )
+        print("  release.deployed: accepted (simulated)")
+        if not args.check_trace:
+            path = _write_out(run_id, trace_id, results, validate=True)
+            return 0 if path is not None else 1
+
+    if args.check_trace:
+        # Mindestens Health der Dienste erzeugt Spans, wenn OTel aktiv ist.
+        if not _append_trace_check(results, tempo_url=tempo, trace_id=trace_id):
+            _write_out(run_id, trace_id, results)
+            return 1
+        path = _write_out(run_id, trace_id, results, validate=True)
+        return 0 if path is not None else 1
+
     results.append(
         {
-            "step": "pending.steps_3_to_8",
+            "step": "pending.further",
             "status": "skipped",
             "http_status": None,
             "duration_ms": 0,
-            "detail": "T4 mit --steps-1-2; T5–T7 folgen",
+            "detail": "T9 mit --check-trace; T10 CI folgt",
             "event_id": None,
             "receipt": None,
             "at": _now(),
         }
     )
     _write_out(run_id, trace_id, results)
-    print("Health ok. Naechster Ausbau: python run.py --steps-1-2 (T4) bzw. T5 Review.")
+    print("Health ok. Naechster Ausbau: python run.py --check-trace (T9, Profil obs).")
     return 0
 
 
-def _write_out(run_id: str, trace_id: str, results: list[dict]) -> Path:
+def _append_trace_check(results: list[dict], *, tempo_url: str, trace_id: str) -> bool:
+    from steps.trace import check_trace
+
+    started = time.perf_counter()
+    checked = check_trace(tempo_url=tempo_url, trace_id=trace_id, require_pruefstand=False)
+    ok = bool(checked.get("ok"))
+    results.append(
+        {
+            "step": "trace.tempo",
+            "status": "accepted" if ok else "failed",
+            "http_status": 200 if ok else 404,
+            "duration_ms": int((time.perf_counter() - started) * 1000),
+            "detail": checked,
+            "event_id": None,
+            "receipt": {
+                "status": "accepted" if ok else "rejected",
+                "services": checked.get("matched"),
+                "missing": checked.get("missing"),
+            },
+            "at": _now(),
+        }
+    )
+    print(
+        f"  trace.tempo: {'accepted' if ok else 'failed'} "
+        f"(services={checked.get('found')}, missing={checked.get('missing')})"
+    )
+    return ok
+
+
+def _write_out(
+    run_id: str,
+    trace_id: str,
+    results: list[dict],
+    *,
+    validate: bool = False,
+) -> Path | None:
+    from steps.protocol import validate_lauf
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / f"{run_id}-lauf.json"
     payload = {
@@ -265,10 +628,20 @@ def _write_out(run_id: str, trace_id: str, results: list[dict]) -> Path:
         "finished_at": _now(),
         "steps": results,
     }
+    if validate:
+        errors = validate_lauf(payload)
+        if errors:
+            print("Protokoll-Schema verletzt:", file=sys.stderr)
+            for err in errors:
+                print(f"  - {err}", file=sys.stderr)
+            path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            return None
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     latest = OUT_DIR / "latest-lauf.json"
     latest.write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
     print(f"Protokoll: {path}")
+    if validate:
+        print("Protokoll: Schema ok")
     return path
 
 

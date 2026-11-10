@@ -16,7 +16,7 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 | 02 | Trace-ID und Observability | [Spec](specs/02-trace-und-observability.md) | [Aufgaben](tasks/02-trace-und-observability.md) | 1 (T1–T3, T6–T8 erledigt; T9 teilweise; T4/T5 warten laut WS-18) | 01 |
 | 03 | KI-Gateway in company-mcp | [Spec](specs/03-ki-gateway.md) | [Aufgaben](tasks/03-ki-gateway.md) | 1 | 02 |
 | 04 | Einheitliche Anmeldung (Entra ID) | [Spec](specs/04-einheitliche-anmeldung.md) | [Aufgaben](tasks/04-einheitliche-anmeldung.md) | 1 | – |
-| 05 | Golden Path Ende-zu-Ende | [Spec](specs/05-golden-path.md) | [Aufgaben](tasks/05-golden-path.md) | 2 (T1–T2 Scaffold; T4+ offen) | 01, 02 (03, 04 optional) |
+| 05 | Golden Path Ende-zu-Ende | [Spec](specs/05-golden-path.md) | [Aufgaben](tasks/05-golden-path.md) | 2 (T1–T11 lokal; CI-Workflow vorhanden) | 01, 02 (03, 04 optional) |
 | 06 | Nachweis pro Release (USP) | [Spec](specs/06-nachweis-pro-release.md) | [Aufgaben](tasks/06-nachweis-pro-release.md) | 2 | 01, 02, 03, 05 |
 | 07 | Wirkungsmessung | [Spec](specs/07-wirkungsmessung.md) | [Aufgaben](tasks/07-wirkungsmessung.md) | 2 | 02, 05 |
 | 08 | Portfolio-Bereinigung und Produktgrenzen | [Spec](specs/08-portfolio-bereinigung.md) | [Aufgaben](tasks/08-portfolio-bereinigung.md) | 1 (ADRs T1–T4 erledigt), 3 (Umsetzung offen) | – |
