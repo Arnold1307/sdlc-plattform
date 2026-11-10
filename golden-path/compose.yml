@@ -37,8 +37,11 @@ services:
 
   speclab:
     build:
-      context: ../../SpecLab/backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: docker/Dockerfile.speclab
+      additional_contexts:
+        speclab_src: ../../SpecLab/backend
+        contracts: ../../sdlc-contracts/java
     depends_on:
       postgres-speclab:
         condition: service_healthy
@@ -64,8 +67,11 @@ services:
 
   actor:
     build:
-      context: ../../ACTOR/backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: docker/Dockerfile.actor
+      additional_contexts:
+        actor_src: ../../ACTOR/backend
+        contracts: ../../sdlc-contracts/java
     depends_on:
       postgres-actor:
         condition: service_healthy
