@@ -89,7 +89,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--import-demo",
         action="store_true",
-        help="Nach Health: Demo-factory-spec direkt nach ACTOR importieren (Zwischenstufe vor SpecLab T4)",
+        help="Nach Health: Demo-factory-spec direkt nach ACTOR importieren (ohne SpecLab-API)",
+    )
+    parser.add_argument(
+        "--steps-1-2",
+        action="store_true",
+        help="SpecLab anlegen/freigeben/exportieren und ACTOR-Import (WS-05 T4)",
     )
     args = parser.parse_args(argv)
 
@@ -108,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
         ("health.actor", f"{actor}/actuator/health", f"{actor}"),
         ("health.openwiki", f"{openwiki}/healthz", f"{openwiki}"),
     ]
-    if args.import_demo:
+    if args.import_demo and not args.steps_1_2:
         checks = [c for c in checks if c[0] == "health.actor"]
 
     for name, health_url, ui_url in checks:
@@ -125,20 +130,70 @@ def main(argv: list[str] | None = None) -> int:
             _write_out(run_id, trace_id, results)
             return 1
 
-    if args.check_only and not args.import_demo:
+    if args.check_only and not args.import_demo and not args.steps_1_2:
         _write_out(run_id, trace_id, results)
         print("Health-Check ok. Volle Schritte 1–8 folgen in T4+.")
         return 0
 
-    if args.import_demo:
+    markdown: str | None = None
+    if args.steps_1_2:
+        from steps.speclab import create_approve_export
+
+        pause_if_requested(args.pause, "speclab.create_approve_export", speclab)
+        started = time.perf_counter()
+        try:
+            exported = create_approve_export(
+                speclab,
+                admin_user=_env("SPECLAB_BOOTSTRAP_ADMIN_USERNAME", "gp-admin"),
+                admin_password=_env("SPECLAB_BOOTSTRAP_ADMIN_PASSWORD", "golden-path-admin"),
+                demo_password=_env("SPECLAB_GOLDEN_PATH_DEMO_PASSWORD", "golden-path-demo"),
+                trace_id=trace_id,
+            )
+            markdown = exported["markdown"]
+            results.append(
+                {
+                    "step": "speclab.create_approve_export",
+                    "status": "accepted",
+                    "http_status": 200,
+                    "duration_ms": int((time.perf_counter() - started) * 1000),
+                    "detail": {
+                        "ticketKey": exported["ticket_key"],
+                        "featureId": exported["feature_id"],
+                        "specVersionId": exported["spec_version_id"],
+                    },
+                    "event_id": None,
+                    "receipt": None,
+                    "at": _now(),
+                }
+            )
+            print(f"  speclab.create_approve_export: accepted ({exported['ticket_key']})")
+        except RuntimeError as exc:
+            results.append(
+                {
+                    "step": "speclab.create_approve_export",
+                    "status": "failed",
+                    "http_status": 0,
+                    "duration_ms": int((time.perf_counter() - started) * 1000),
+                    "detail": str(exc),
+                    "event_id": None,
+                    "receipt": None,
+                    "at": _now(),
+                }
+            )
+            print(f"Schritt 1 (SpecLab): {exc}", file=sys.stderr)
+            _write_out(run_id, trace_id, results)
+            return 1
+
+    if args.import_demo or args.steps_1_2:
         from steps.actor_import import import_factory_spec, load_demo_markdown
 
         pause_if_requested(args.pause, "actor.import", actor)
         started = time.perf_counter()
         try:
+            body_md = markdown if markdown is not None else load_demo_markdown(ROOT)
             imported = import_factory_spec(
                 actor,
-                load_demo_markdown(ROOT),
+                body_md,
                 handoff_token=_env("ACTOR_HANDOFF_TOKEN", "golden-path-handoff-token"),
                 team_id=_env("ACTOR_TEAM_ID", "b1000000-0000-0000-0000-000000000001"),
                 trace_id=trace_id,
@@ -147,9 +202,10 @@ def main(argv: list[str] | None = None) -> int:
             status = receipt.get("status") if isinstance(receipt, dict) else None
             status_norm = status.lower() if isinstance(status, str) else status
             ok = imported["http_status"] in (200, 201) and status_norm in (None, "accepted", "duplicate")
+            step_name = "actor.import" if args.steps_1_2 else "actor.import_demo"
             results.append(
                 {
-                    "step": "actor.import_demo",
+                    "step": step_name,
                     "status": "accepted" if ok else "failed",
                     "http_status": imported["http_status"],
                     "duration_ms": int((time.perf_counter() - started) * 1000),
@@ -163,13 +219,13 @@ def main(argv: list[str] | None = None) -> int:
                     "at": _now(),
                 }
             )
-            print(f"  actor.import_demo: {'accepted' if ok else 'failed'}")
+            print(f"  {step_name}: {'accepted' if ok else 'failed'}")
             _write_out(run_id, trace_id, results)
             return 0 if ok else 1
         except RuntimeError as exc:
             results.append(
                 {
-                    "step": "actor.import_demo",
+                    "step": "actor.import",
                     "status": "failed",
                     "http_status": 0,
                     "duration_ms": int((time.perf_counter() - started) * 1000),
@@ -185,18 +241,18 @@ def main(argv: list[str] | None = None) -> int:
 
     results.append(
         {
-            "step": "pending.steps_1_to_8",
+            "step": "pending.steps_3_to_8",
             "status": "skipped",
             "http_status": None,
             "duration_ms": 0,
-            "detail": "Implementierung in tasks/05 T4–T7",
+            "detail": "T4 mit --steps-1-2; T5–T7 folgen",
             "event_id": None,
             "receipt": None,
             "at": _now(),
         }
     )
     _write_out(run_id, trace_id, results)
-    print("Scaffold-Lauf beendet. Naechster Ausbau: SpecLab anlegen/freigeben/exportieren (T4).")
+    print("Health ok. Naechster Ausbau: python run.py --steps-1-2 (T4) bzw. T5 Review.")
     return 0
 
 

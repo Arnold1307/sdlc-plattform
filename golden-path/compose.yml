@@ -54,6 +54,9 @@ services:
       SPECLAB_BOOTSTRAP_ADMIN_USERNAME: ${SPECLAB_BOOTSTRAP_ADMIN_USERNAME:-gp-admin}
       SPECLAB_BOOTSTRAP_ADMIN_PASSWORD: ${SPECLAB_BOOTSTRAP_ADMIN_PASSWORD:-golden-path-admin}
       SPECLAB_BOOTSTRAP_ADMIN_PERSONA: ${SPECLAB_BOOTSTRAP_ADMIN_PERSONA:-1}
+      SPECLAB_GOLDEN_PATH_DEMO_PASSWORD: ${SPECLAB_GOLDEN_PATH_DEMO_PASSWORD:-golden-path-demo}
+      # Submit: draft → proposal; Freigaben kommen von Demo-Konten tom/paul
+      SPECLAB_WORKFLOW_AUTO_APPROVE: "true"
       # Mit Profil golden-path greifen vorbereitete Antworten; kein echter API-Schlüssel nötig.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
