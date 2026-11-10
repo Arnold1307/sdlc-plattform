@@ -1,0 +1,4 @@
+﻿out/*
+!.gitkeep
+.env
+demo-repo/.git/

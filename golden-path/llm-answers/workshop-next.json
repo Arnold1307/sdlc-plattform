@@ -1,0 +1,17 @@
+{
+  "hint": "WS-05 T3 baut den Schalter für vorbereitete SpecLab-Antworten (Gateway-Alias test oder Profil golden-path).",
+  "prompt_id": "workshop-next",
+  "response": {
+    "suggested_title": "Passwort zurücksetzen",
+    "suggested_goal": "Registrierte Nutzer können ihr Passwort per E-Mail-Link selbst zurücksetzen.",
+    "suggested_non_goals": [
+      "Keine SMS-Verifikation",
+      "Kein Admin-Reset"
+    ],
+    "acceptance_criteria_draft": [
+      "AK-1: Reset-Link wird versendet",
+      "AK-2: Gültiger Token setzt Passwort",
+      "AK-3: Abgelaufener Link wird abgelehnt"
+    ]
+  }
+}

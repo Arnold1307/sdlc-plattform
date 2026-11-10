@@ -1,0 +1,9 @@
+{
+  "hint": "WS-05 T3 baut den Schalter für vorbereitete SpecLab-Antworten. Bis dahin nur Platzhalter.",
+  "prompt_id": "gate1-review",
+  "response": {
+    "verdict": "approve",
+    "summary": "Drei klare AKs, eines kritisch; Ticket-Plan deckt AK-1..AK-3 ab.",
+    "findings": []
+  }
+}

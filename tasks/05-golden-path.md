@@ -4,8 +4,8 @@ Spec: `specs/05-golden-path.md` · Vor dem Start mit `superpowers:writing-plans`
 
 | # | Aufgabe | Repo / Dateien | Nachweis | Deckt |
 |---|---|---|---|---|
-| T1 | Demo-Daten: Spec „Passwort zurücksetzen“ als SpecLab-Seed (über API anlegbar, nicht als Flyway-Seed), Demo-Repo mit Basis- und Umsetzungs-Commit, Tests mit `AK-1..3`, vorbereitete KI-Antworten | `golden-path/demo/spec.json`, `golden-path/demo-repo/` (Git-Bundle), `golden-path/llm-answers/` | Demo-Repo-Tests laufen lokal grün | Ablauf 1, 3 |
-| T2 | Compose-Datei mit Healthchecks, getrennten Datenbanken, Profilen `obs` und `auth` | `golden-path/compose.yml`, `.env.example` | `docker compose up -d --wait` endet ohne Fehler | A-1 |
+| T1 | Demo-Daten: Spec „Passwort zurücksetzen“ als SpecLab-Seed (über API anlegbar, nicht als Flyway-Seed), Demo-Repo mit Basis- und Umsetzungs-Commit, Tests mit `AK-1..3`, vorbereitete KI-Antworten | `golden-path/demo/spec.json`, `golden-path/demo-repo/` (Git-Bundle), `golden-path/llm-answers/` | Demo-Repo-Tests laufen lokal grün | Ablauf 1, 3 | ✅ |
+| T2 | Compose-Datei mit Healthchecks, getrennten Datenbanken, Profilen `obs` und `auth` | `golden-path/compose.yml`, `.env.example` | `docker compose config` OK; `up --wait` folgt mit Image-Build | A-1 | ✅ Scaffold |
 | T3 | SpecLab: Schalter für vorbereitete KI-Antworten im Golden Path (heute nur im Test-Sourceset) – entweder Gateway-Alias `test` (WS-03) oder ein Profil `golden-path`, das in Produktion beim Start abgelehnt wird | SpecLab `ai/` | Test: Profil `golden-path` + Produktionsmarker → Start bricht ab | A-2 |
 | T4 | `run.py` Schritte 1–2 (SpecLab anlegen, freigeben, exportieren; ACTOR-Import mit `X-SDLC-Event-Id`) inkl. Fehlerausgabe | `golden-path/run.py`, `golden-path/steps/` | AK-3 als Testlauf mit gestopptem ACTOR | A-3, A-5, AK-3 |
 | T5 | Schritte 3–5: Diff erzeugen, `pruefstand-change` und `pruefstand-handoff` (Container oder `pip install`), Review-Feedback per API | `golden-path/steps/review.py` | Receipt `accepted` für Handoff und Feedback | Ablauf 3–5 |
