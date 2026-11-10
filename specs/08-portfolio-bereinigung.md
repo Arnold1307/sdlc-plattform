@@ -1,6 +1,6 @@
 # WS-08: Portfolio-Bereinigung und Produktgrenzen
 
-Status: Entwurf · Phase 1 (Entscheidungen) und Phase 3 (Umsetzung) · Abhängigkeiten: keine
+Status: Phase 1 Entscheidungen angenommen (ADR-001…004, 10.11.2026) · Phase 3 Umsetzung offen · Abhängigkeiten: keine
 
 ## Problem
 

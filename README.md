@@ -1,6 +1,6 @@
 # SDLC-Plattform: Specs und Aufgaben
 
-Stand: 08.11.2026. Dieser Ordner enthält die Specs (was und warum) und Aufgabenlisten (wie, in welcher Reihenfolge) für alle Arbeitsbereiche aus der Portfolio-Analyse. Er ersetzt keine Projekt-Doku, sondern beschreibt die Arbeit **über** die elf Repos hinweg.
+Stand: 10.11.2026. Dieser Ordner enthält die Specs (was und warum) und Aufgabenlisten (wie, in welcher Reihenfolge) für alle Arbeitsbereiche aus der Portfolio-Analyse. Er ersetzt keine Projekt-Doku, sondern beschreibt die Arbeit **über** die Repos hinweg.
 
 ## Zielbild
 
@@ -13,18 +13,23 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 | Nr. | Arbeitsbereich | Spec | Aufgaben | Phase / Status | Hängt ab von |
 |---|---|---|---|---|---|
 | 01 | Gemeinsames Vertragspaket (`sdlc-contracts`) | [Spec](specs/01-vertragspaket.md) | [Plan](tasks/01-vertragspaket.md) | **1 (Abgeschlossen, v1.0.0)** | – |
-| 02 | Trace-ID und Observability | [Spec](specs/02-trace-und-observability.md) | [Aufgaben](tasks/02-trace-und-observability.md) | 1 (In Arbeit: T1–T3 erledigt; offen T4–T9) | 01 |
+| 02 | Trace-ID und Observability | [Spec](specs/02-trace-und-observability.md) | [Aufgaben](tasks/02-trace-und-observability.md) | 1 (T1–T3, T6–T8 erledigt; T9 teilweise; T4/T5 warten laut WS-18) | 01 |
 | 03 | KI-Gateway in company-mcp | [Spec](specs/03-ki-gateway.md) | [Aufgaben](tasks/03-ki-gateway.md) | 1 | 02 |
 | 04 | Einheitliche Anmeldung (Entra ID) | [Spec](specs/04-einheitliche-anmeldung.md) | [Aufgaben](tasks/04-einheitliche-anmeldung.md) | 1 | – |
 | 05 | Golden Path Ende-zu-Ende | [Spec](specs/05-golden-path.md) | [Aufgaben](tasks/05-golden-path.md) | 2 | 01, 02 (03, 04 optional) |
 | 06 | Nachweis pro Release (USP) | [Spec](specs/06-nachweis-pro-release.md) | [Aufgaben](tasks/06-nachweis-pro-release.md) | 2 | 01, 02, 03, 05 |
 | 07 | Wirkungsmessung | [Spec](specs/07-wirkungsmessung.md) | [Aufgaben](tasks/07-wirkungsmessung.md) | 2 | 02, 05 |
-| 08 | Portfolio-Bereinigung und Produktgrenzen | [Spec](specs/08-portfolio-bereinigung.md) | [Aufgaben](tasks/08-portfolio-bereinigung.md) | 1 (Entscheidungen), 3 (Umsetzung) | – |
+| 08 | Portfolio-Bereinigung und Produktgrenzen | [Spec](specs/08-portfolio-bereinigung.md) | [Aufgaben](tasks/08-portfolio-bereinigung.md) | 1 (ADRs T1–T4 erledigt), 3 (Umsetzung offen) | – |
 | 09 | Spec-Abdeckung im Prüfstand | [Spec](specs/09-spec-abdeckung.md) | [Aufgaben](tasks/09-spec-abdeckung.md) | 2 | 01 |
 | 10 | Rückkanal aus dem Betrieb | [Spec](specs/10-betriebsrueckkanal.md) | [Aufgaben](tasks/10-betriebsrueckkanal.md) | 3 | 01, 08 |
 | 11 | Regression für Modelle und Skills | [Spec](specs/11-regression-modelle-skills.md) | [Aufgaben](tasks/11-regression-modelle-skills.md) | 3 | 03, 08 |
 | 12 | Betriebsreife (Release, Rollback, Scans, CI) | [Spec](specs/12-betriebsreife.md) | [Aufgaben](tasks/12-betriebsreife.md) | 1 (sofort) | – |
 | 13 | Frontend-Vereinheitlichung | [Spec](specs/13-frontend.md) | [Aufgaben](tasks/13-frontend.md) | 3 | 08 |
+| 14 | Prüfstand-Replay bekannter Fehler | [Spec](specs/14-mr-replay.md) | [Aufgaben](tasks/14-mr-replay.md) | 2 (Entwurf) | – |
+| 15 | Ticket-Plan im Vertrag | [Spec](specs/15-ticketplan.md) | [Aufgaben](tasks/15-ticketplan.md) | 1 (Entwurf, vor 05) | 01 |
+| 16 | Herkunft importierter Skills | [Spec](specs/16-skill-herkunft.md) | [Aufgaben](tasks/16-skill-herkunft.md) | 1 (Entwurf, vor 08-Umsetzung) | – |
+| 17 | Freigabe der Eval-Exporte | [Spec](specs/17-eval-datenschutz.md) | [Aufgaben](tasks/17-eval-datenschutz.md) | 1 (Entscheidung), 3 (Nutzung) | blockiert 11 für Realdaten |
+| 18 | Schnitt und Reihenfolge | [Spec](specs/18-schnitt-und-reihenfolge.md) | [Aufgaben](tasks/18-schnitt-und-reihenfolge.md) | **Angenommen** 10.11.2026 | steuert Reihenfolge |
 
 ## Reihenfolge
 
@@ -40,6 +45,8 @@ Phase 2 (Golden Path als Produkt, 4–6 Wochen)
 Phase 3 (Ausbau)
   08 Umsetzung · 10 Rückkanal · 11 Regression · 13 Frontend
 ```
+
+[WS-18](specs/18-schnitt-und-reihenfolge.md) ist seit 10.11.2026 angenommen. Vor dem Golden Path laufen die ADRs aus WS-08, die Trace-Aufgaben T6–T9, der Offline-Replay (WS-14) und der Ticket-Plan (WS-15).
 
 ## Entscheidungen
 

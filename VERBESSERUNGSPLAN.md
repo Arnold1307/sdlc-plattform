@@ -23,8 +23,19 @@ Stand: 09.11.2026. Grundlage: Auswertung aller Projekte (Git-Stand, TODO-Dateien
 - **company-brain:** Stand 08.11.2026. 48 Commits auf GitHub synchronisiert.
 - **Zentralisierung der Branches:** Alle 13 Repositories im SDLC-Workspace nutzen nun einheitlich den Standard-Branch `main`.
 
-## Vorschlag für die nächsten Schritte
+## Nächste Schritte (WS-18 angenommen, 10.11.2026)
 
-1. **WS-02 fortsetzen:** T4 (weitere Java-Dienste), T6 openwiki, T7 Pipeline, T8 Event-`trace_id`, T9 Nachweis.
-2. **WS-08: Architekturentscheidungen E1–E5 (ADR-001…005)** formalisieren (Quelle der Wahrheit für Skills, Rolle von contextchat/brain/openwiki).
-3. **WS-05: Golden Path Ende-zu-Ende** nach Abschluss von WS-02.
+1. **WS-08 T1–T4:** ADR-001…004 und Produktkarte annehmen und ablegen.
+2. **WS-02 T6–T9** (Trace nur für den Golden Path): openwiki, Pipeline, ACTOR-Ereignis-`trace_id`, Nachweisakte. T4/T5 warten.
+3. **Parallel:** WS-14 Offline-Replay und WS-15 Ticket-Plan im Vertrag.
+4. **Danach:** WS-05 Golden Path → WS-03 Gateway (inkl. Euro-Budget) → WS-06 Nachweis.
+
+## Specs aus der Prüfung vom 10.11.2026
+
+| Spec | Inhalt | Status |
+|---|---|---|
+| [WS-14](specs/14-mr-replay.md) | Offline-Replay bekannter Fehler. Live-GitLab bleibt optional. | Umsetzung gestartet |
+| [WS-15](specs/15-ticketplan.md) | Ticket-Plan als geprüfter Abschnitt. | Umsetzung gestartet |
+| [WS-16](specs/16-skill-herkunft.md) | Herkunftsprüfung vor KANON als einziger Schreibstelle. | wartet auf WS-08-Umsetzung |
+| [WS-17](specs/17-eval-datenschutz.md) | Eval-Export gesperrt bis Datenschutzbeschluss. | Entscheidung offen |
+| [WS-18](specs/18-schnitt-und-reihenfolge.md) | Engerer Schnitt und Reihenfolge. | **Angenommen** |
