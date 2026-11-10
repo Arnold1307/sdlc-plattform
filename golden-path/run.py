@@ -145,7 +145,8 @@ def main(argv: list[str] | None = None) -> int:
             )
             receipt = imported.get("receipt") or {}
             status = receipt.get("status") if isinstance(receipt, dict) else None
-            ok = imported["http_status"] in (200, 201) and status in (None, "accepted", "duplicate")
+            status_norm = status.lower() if isinstance(status, str) else status
+            ok = imported["http_status"] in (200, 201) and status_norm in (None, "accepted", "duplicate")
             results.append(
                 {
                     "step": "actor.import_demo",
