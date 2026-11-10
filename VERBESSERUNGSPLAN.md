@@ -25,7 +25,7 @@ Stand: 09.11.2026. Grundlage: Auswertung aller Projekte (Git-Stand, TODO-Dateien
 
 ## Nächste Schritte (WS-18 angenommen, 10.11.2026)
 
-1. **WS-05 Golden Path** – T1 Demo-Daten und T2 Compose-Scaffold liegen unter `golden-path/`. Offen: Image-Build/`up --wait`, T3 KI-Schalter, T4–T11 Laufschritte.
+1. **WS-05 Golden Path** – T1–T3 erledigt (`golden-path/` Compose healthy, SpecLab-Profil `golden-path`, `--import-demo` akzeptiert). Offen: T4–T11 Laufschritte.
 2. **Danach:** WS-03 Gateway (inkl. Euro-Budget) → WS-06 Nachweis.
 3. **Zurueckgestellt laut WS-18:** WS-02 T4/T5, WS-16 vor Skill-Umschaltung, WS-17 vor Real-Eval.
 
