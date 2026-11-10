@@ -1,0 +1,22 @@
+# Kontext: golden-path/. Zusaetzlich: speclab_src=SpecLab/backend, contracts=sdlc-contracts/java
+FROM eclipse-temurin:21-jdk-alpine AS build
+RUN apk add --no-cache maven
+WORKDIR /contracts
+COPY --from=contracts . .
+RUN mvn -q -DskipTests install
+
+WORKDIR /app
+COPY --from=speclab_src . .
+RUN chmod +x mvnw && ./mvnw -q -DskipTests package -B
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+RUN addgroup -g 10001 -S appgroup && \
+    adduser -u 10001 -S appuser -G appgroup && \
+    apk add --no-cache wget
+COPY --from=build --chown=appuser:appgroup /app/target/speclab-0.1.1.jar app.jar
+USER appuser:appgroup
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=5s --retries=3 --start-period=30s \
+  CMD wget -qO- http://localhost:8080/actuator/health || exit 1
+ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/urandom", "-jar", "app.jar"]

@@ -36,5 +36,6 @@ Ports: SpecLab `8081`, ACTOR `8082`, openwiki `8083`, Tempo (obs) `3200`.
 ## Hinweise
 
 - Build-Kontexte zeigen auf `../../SpecLab/backend`, `../../ACTOR/backend`, `../../openwiki`.
+- SpecLab/ACTOR-Images nutzen `docker/Dockerfile.*` und installieren `sdlc-contracts` aus dem lokalen Java-Modul (nicht Maven Central).
 - openwiki braucht GitLab-Variablen beim Start; die Defaults in `.env.example` sind Platzhalter ohne Live-GitLab.
 - Der volle fachliche Lauf (Spec anlegen, Import, Review, Wiki) kommt mit T4–T7.
