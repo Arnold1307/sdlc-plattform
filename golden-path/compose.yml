@@ -60,7 +60,7 @@ services:
       # Mit Profil golden-path greifen vorbereitete Antworten; kein echter API-Schlüssel nötig.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
-      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318/v1/traces}
     ports:
       - "8081:8080"
     healthcheck:
@@ -89,7 +89,7 @@ services:
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
       ACTOR_HANDOFF_TOKEN: ${ACTOR_HANDOFF_TOKEN:-golden-path-handoff-token}
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
-      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318/v1/traces}
     ports:
       - "8082:8080"
     healthcheck:
@@ -111,7 +111,7 @@ services:
       OPENWIKI_HUB_WEBHOOK_TOKEN: ${OPENWIKI_HUB_WEBHOOK_TOKEN:-golden-path-webhook}
       OPENWIKI_HUB_DATA_DIR: /data
       SDLC_OTEL_ENABLED: ${SDLC_OTEL_ENABLED:-false}
-      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318/v1/traces}
     ports:
       - "8083:8080"
     volumes:
@@ -135,7 +135,8 @@ services:
     image: otel/opentelemetry-collector-contrib:0.114.0
     command: ["--config=/etc/otelcol/config.yaml"]
     volumes:
-      - ../observability/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+      # 100%-Sampling fuer deterministisches --check-trace (WS-05 T9)
+      - ./otel-collector.yaml:/etc/otelcol/config.yaml:ro
     ports:
       - "4317:4317"
       - "4318:4318"
