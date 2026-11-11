@@ -26,7 +26,7 @@ Stand: 09.11.2026. Grundlage: Auswertung aller Projekte (Git-Stand, TODO-Dateien
 ## Nächste Schritte (WS-18 angenommen, 10.11.2026)
 
 1. **WS-05 Golden Path** – T1–T11 erledigt (Unit-Tests `golden-path/tests`, Vitest `local-spec-ref`, ACTOR Flush-Fix, Workflow, Vorführung). Auf `main` gepusht.
-2. **WS-03 Gateway (laufend):** TDD-Plan `company-mcp/docs/superpowers/plans/2026-11-10-ws03-ki-gateway.md`. **T1–T3 erledigt** (Alias-Registry V16, Chat Completions inkl. SSE-Streaming und Tool-Calls, AK-2). Nächste Scheibe: T4 Ledger/`llm.run` → T5 Euro-Budget → T6–T8. Dann Consumer-Cutover T11–T14. Euro-Budget nur im Gateway (kein zweites Budget in company-skill-path).
+2. **WS-03 Gateway (laufend):** TDD-Plan `company-mcp/docs/superpowers/plans/2026-11-10-ws03-ki-gateway.md`. **T1–T5 erledigt** (Alias-Registry V16, Chat Completions inkl. SSE/Tools, Run-Ledger V17 + `llm.run`, Euro-Budget V18 + `BudgetGuard`, AK-1–AK-3). Nächste Scheibe: T6 Rate-Limit → T7 Fallback → T8. Dann Consumer-Cutover T11–T14. Euro-Budget nur im Gateway (kein zweites Budget in company-skill-path).
 3. **Danach:** WS-06 Nachweis.
 3. **Zurueckgestellt laut WS-18:** WS-02 T4/T5, WS-16 vor Skill-Umschaltung, WS-17 vor Real-Eval.
 
