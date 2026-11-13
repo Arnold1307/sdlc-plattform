@@ -1,5 +1,13 @@
 # Projektübersicht SDLC-Workspace
 
+## Ergänzung 13.11.2026: Rollen, Status und Ereignisse
+
+Die fachliche Bestandsaufnahme ist in `specs/20-rollenkontrollen-status-und-ereignisse.md` dokumentiert. Sie schlägt vor, Arbeitsstatus, fachliche Entscheidung und technischen Nachweis getrennt zu führen und die Rollen aus SpecLab, ACTOR, Pontix, company-mcp und Pipeline auf gemeinsame Verantwortungen abzubilden. Die Spec ist ein Vorschlag, keine organisationsweit freigegebene Policy.
+
+Für den Pilotfluss gilt als Ziel: SpecLab `APPROVED` → Versand `task.handoff` → bestätigte Annahme durch den Empfänger → Umsetzung, Review und Test → echtes Deployment- oder Rollback-Ereignis. Versand ist keine Annahme; Review und CI sind keine fachliche Freigabe; Demo-/Healthcheck-Daten belegen kein Produktionsdeployment. Die Ereignishülle `sdlc-event/v1` enthält bereits Idempotenz-ID und Trace-ID, aber die vollständige Statuswechsel- und Empfangsbestätigungskette muss noch integriert und nachgewiesen werden.
+
+**Offen:** Pflichtfreigaben für Security, Datenschutz, QA und Release Manager risikobasiert festlegen; Status-Mapping versionieren; Spec-Handoff mit idempotentem Receipt verdrahten; reale Deploy-/Rollback-Ereignisse und Betriebsnachweise integrieren. Bis dahin sind diese Punkte als geplant/offen zu behandeln.
+
 Stand: 13.11.2026 · Ersetzt `C:\Develop\SDLC\Projektuebersicht.docx` vom 05.11.2026 (dort noch mit `ki` und Flightdeck, ohne `sdlc-contracts` und `sdlc-plattform`).
 Word-Fassung: `Projektuebersicht.docx` im Workspace, erzeugt mit `node scripts/build-projektuebersicht.js PROJEKTUEBERSICHT.md ../Projektuebersicht.docx` (benötigt das npm-Paket `docx`).
 Grundlage: Doku und Code aller Repos, ADR-001 bis ADR-004, Specs WS-01 bis WS-23, lokale Testläufe vom 13.11.2026. Detailstände: [`PROJEKTSTATUS.md`](PROJEKTSTATUS.md), Produktgrenzen: [`PRODUKTKARTE.md`](PRODUKTKARTE.md).

@@ -1,5 +1,11 @@
 # Projektstatus SDLC-Workspace
 
+## Ergänzung 13.11.2026 – Rollen-, Status- und Ereignismodell
+
+Die fachliche Bestandsaufnahme ist in [Spec 20](specs/20-rollenkontrollen-status-und-ereignisse.md) festgehalten und in [der Projektübersicht](PROJEKTUEBERSICHT.md) zusammengefasst. Das Modell trennt Arbeitsstatus, fachliche Entscheidung und Ausführungsnachweis. Es bleibt ein Vorschlag zur fachlichen Freigabe; organisationsweite Pflichtfreigaben und Ausnahmeregeln sind offen.
+
+Vorhandene `sdlc-event/v1`-Hülle unterstützt Event-ID und Trace-ID, bildet aber allein noch keine vollständige Statuswechselkette ab. Insbesondere ist Versand (`task.handoff`) nicht gleich Empfängerannahme. SpecLab→Empfänger-Receipt sowie echte Deployment-/Rollback-Ereignisse bleiben Integrationsaufgaben und sind nicht als abgeschlossen zu melden.
+
 Stand: 09.11.2026. Grundlage: Git-Status, Commits und die Projektdokumente (README, CLAUDE.md, TODO.md, CHANGELOG.md, ROADMAP.md) aller Repos unter `C:\Develop\SDLC`. Alle Änderungen dieses Standes sind **vollständig committet und auf GitHub (Arnold1307) synchronisiert**.
 
 ## Übersicht
