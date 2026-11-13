@@ -1,0 +1,68 @@
+# Generiert durch observability/scripts/slo-rules.py aus slo.yaml. Nicht von Hand aendern.
+groups:
+  - name: slo-company-mcp
+    rules:
+      - alert: SLO_company_mcp_availability_fast
+        expr: "(sum(rate(http_server_requests_seconds_count{service=\"company-mcp\", status=~\"5..\"}[1h])) / sum(rate(http_server_requests_seconds_count{service=\"company-mcp\"}[1h])) > 14.4 * 0.005) and (sum(rate(http_server_requests_seconds_count{service=\"company-mcp\", status=~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{service=\"company-mcp\"}[5m])) > 14.4 * 0.005)"
+        labels:
+          service: "company-mcp"
+          objective: "availability"
+          speed: "fast"
+          severity: "critical"
+          kind: "burn"
+        annotations:
+          summary: "company-mcp: Fehlerbudget (availability) verbraucht sich 14.4-fach (schnell)"
+          description: "Burn-Rate 14.4 ueber 1h und 5m. Ziel 0.995 im Fenster 28d. Runbook: observability/runbooks/company-mcp.md"
+      - alert: SLO_company_mcp_availability_slow
+        expr: "(sum(rate(http_server_requests_seconds_count{service=\"company-mcp\", status=~\"5..\"}[6h])) / sum(rate(http_server_requests_seconds_count{service=\"company-mcp\"}[6h])) > 6 * 0.005) and (sum(rate(http_server_requests_seconds_count{service=\"company-mcp\", status=~\"5..\"}[30m])) / sum(rate(http_server_requests_seconds_count{service=\"company-mcp\"}[30m])) > 6 * 0.005)"
+        labels:
+          service: "company-mcp"
+          objective: "availability"
+          speed: "slow"
+          severity: "warning"
+          kind: "burn"
+        annotations:
+          summary: "company-mcp: Fehlerbudget (availability) verbraucht sich 6-fach (langsam)"
+          description: "Burn-Rate 6 ueber 6h und 30m. Ziel 0.995 im Fenster 28d. Runbook: observability/runbooks/company-mcp.md"
+      - alert: SLO_company_mcp_latency_fast
+        expr: "(1 - (sum(rate(http_server_requests_seconds_bucket{service=\"company-mcp\", le=\"0.5\"}[1h])) / sum(rate(http_server_requests_seconds_count{service=\"company-mcp\"}[1h]))) > 14.4 * 0.05) and (1 - (sum(rate(http_server_requests_seconds_bucket{service=\"company-mcp\", le=\"0.5\"}[5m])) / sum(rate(http_server_requests_seconds_count{service=\"company-mcp\"}[5m]))) > 14.4 * 0.05)"
+        labels:
+          service: "company-mcp"
+          objective: "latency"
+          speed: "fast"
+          severity: "critical"
+          kind: "burn"
+        annotations:
+          summary: "company-mcp: Fehlerbudget (latency) verbraucht sich 14.4-fach (schnell)"
+          description: "Burn-Rate 14.4 ueber 1h und 5m. Ziel 0.95 im Fenster 28d. Runbook: observability/runbooks/company-mcp.md"
+      - alert: SLO_company_mcp_latency_slow
+        expr: "(1 - (sum(rate(http_server_requests_seconds_bucket{service=\"company-mcp\", le=\"0.5\"}[6h])) / sum(rate(http_server_requests_seconds_count{service=\"company-mcp\"}[6h]))) > 6 * 0.05) and (1 - (sum(rate(http_server_requests_seconds_bucket{service=\"company-mcp\", le=\"0.5\"}[30m])) / sum(rate(http_server_requests_seconds_count{service=\"company-mcp\"}[30m]))) > 6 * 0.05)"
+        labels:
+          service: "company-mcp"
+          objective: "latency"
+          speed: "slow"
+          severity: "warning"
+          kind: "burn"
+        annotations:
+          summary: "company-mcp: Fehlerbudget (latency) verbraucht sich 6-fach (langsam)"
+          description: "Burn-Rate 6 ueber 6h und 30m. Ziel 0.95 im Fenster 28d. Runbook: observability/runbooks/company-mcp.md"
+      - alert: SLO_company_mcp_nicht_erreichbar
+        expr: "up{service=\"company-mcp\"} == 0"
+        for: 1m
+        labels:
+          service: "company-mcp"
+          severity: "critical"
+          kind: "erreichbarkeit"
+        annotations:
+          summary: "company-mcp ist nicht erreichbar"
+          description: "Scrape schlaegt seit 1 Minute fehl. Runbook: observability/runbooks/company-mcp.md"
+      - alert: SLO_company_mcp_fehlerquote
+        expr: "sum(rate(http_server_requests_seconds_count{service=\"company-mcp\", status=~\"5..\"}[10m])) / sum(rate(http_server_requests_seconds_count{service=\"company-mcp\"}[10m])) > 0.05"
+        for: 5m
+        labels:
+          service: "company-mcp"
+          severity: "info"
+          kind: "fehlerquote"
+        annotations:
+          summary: "company-mcp: 5xx-Anteil ueber 5%"
+          description: "Nur Dashboard, keine Benachrichtigung (siehe Spec WS-23, Risiko Alarmflut)."

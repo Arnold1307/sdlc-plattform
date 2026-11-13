@@ -1,0 +1,272 @@
+# Dienstkatalog SDLC-Workspace (PROJEKTUEBERSICHT.md, Abschnitt 7.2).
+# Pruefung: python scripts/catalog-check.py (aus sdlc-plattform).
+#
+# Quellen: PROJEKTUEBERSICHT.md Abschnitte 2, 3.2, 3.3 und 5; Remotes aus der Git-Konfiguration;
+# Stack geprueft gegen pom.xml, package.json und pyproject.toml; Pfade gegen observability/ und deploy/.
+#
+# Regeln:
+# - owner ist ueberall "zu benennen" (offen, kein Fehler).
+# - repo_remote ist "unbekannt", wenn das Repo mehrere Remotes hat (nicht eindeutig).
+# - status: aktiv = Teststand in Abschnitt 2 belegt; lokal = in dieser Runde nicht neu geprueft;
+#   entwurf = Spec-Freigabe oder Umsetzung steht noch aus.
+# - Ereignisse: nur Namen aus sdlc-contracts/fixtures/events/valid, nur wenn im Code oder in den
+#   Workflows des Repos belegt. Geplante Ereignisse stehen als Kommentar, nicht in der Liste.
+#
+# Umgebungen (deploy/environments/*.yaml) sind nicht pro Dienst verknuepft; sie gelten fuer alle.
+
+projekte:
+
+  sdlc-contracts:
+    name: "sdlc-contracts"
+    ordner: "sdlc-contracts"
+    rolle_in_kette: "klammer"
+    stack:
+      - "Java 21"
+      - "Python"
+    repo_remote: "https://github.com/Arnold1307/sdlc-contracts.git"
+    vertraege:
+      - "factory-spec/v1"
+      - "sdlc-event/v1"
+      - "sdlc-receipt/v1"
+      - "sdlc-evidence/v1"
+    produziert_ereignisse: []
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "aktiv"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  sdlc-plattform:
+    name: "sdlc-plattform"
+    ordner: "sdlc-plattform"
+    rolle_in_kette: "klammer"
+    stack:
+      - "Markdown"
+      - "Python"
+      - "Compose"
+    repo_remote: "https://github.com/Arnold1307/sdlc-plattform.git"
+    vertraege:
+      - "sdlc-event/v1"
+      - "sdlc-evidence/v1"
+    # Workflows .github/workflows/test-stages.yml und deploy.yml senden diese Ereignisse.
+    # Angelegt, nicht ausgefuehrt (WS-21, WS-22).
+    produziert_ereignisse:
+      - "release.deployed"
+      - "release.rolled_back"
+      - "test.completed"
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "aktiv"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  speclab:
+    name: "SpecLab"
+    ordner: "SpecLab"
+    rolle_in_kette: "liefern"
+    stack:
+      - "Spring Boot 4.1"
+      - "Modulith"
+      - "React 19"
+    repo_remote: "https://github.com/Arnold1307/SpecLab.git"
+    vertraege:
+      - "factory-spec/v1"
+    # spec.approved ist fuer SpecLab geplant ("kuenftig"), noch nicht im Code belegt.
+    produziert_ereignisse: []
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "aktiv"
+    slo: "observability/slo/speclab.yaml"
+    runbook: "observability/runbooks/speclab.md"
+    dashboard: "observability/dashboards/sdlc-slo-speclab.json"
+
+  actor:
+    name: "ACTOR"
+    ordner: "ACTOR"
+    rolle_in_kette: "liefern"
+    stack:
+      - "Electron 45"
+      - "React 19"
+      - "Spring Boot 4.1"
+    repo_remote: "https://github.com/Arnold1307/ACTOR.git"
+    vertraege:
+      - "factory-spec/v1"
+      - "sdlc-receipt/v1"
+    produziert_ereignisse: []
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "aktiv"
+    slo: "observability/slo/actor.yaml"
+    runbook: "observability/runbooks/actor.md"
+    dashboard: "observability/dashboards/sdlc-slo-actor.json"
+
+  pontix:
+    name: "Pontix"
+    ordner: "Pontix"
+    rolle_in_kette: "liefern"
+    stack:
+      - "Java 25"
+      - "Spring Boot 4.1"
+      - "React 19"
+      - "Node-MCP"
+    # Die Remote heisst "veritas" (Arnold1307/veritas), der Ordner "Pontix". Bitte bestaetigen.
+    repo_remote: "https://github.com/Arnold1307/veritas.git"
+    vertraege:
+      - "factory-spec/v1"
+      - "sdlc-receipt/v1"
+    produziert_ereignisse: []
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "aktiv"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  pruefstand:
+    name: "Prüfstand"
+    ordner: "Pipeline"
+    rolle_in_kette: "liefern"
+    stack:
+      - "Python"
+    repo_remote: "https://github.com/Arnold1307/Pruefstand.git"
+    vertraege:
+      - "factory-spec/v1"
+    produziert_ereignisse: []
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "aktiv"
+    slo: "observability/slo/pruefstand.yaml"
+    runbook: "observability/runbooks/pruefstand.md"
+    dashboard: "observability/dashboards/sdlc-slo-pruefstand.json"
+
+  openwiki:
+    name: "openwiki"
+    ordner: "openwiki"
+    rolle_in_kette: "wissen"
+    stack:
+      - "TypeScript"
+      - "Node"
+      - "React"
+    # Zwei Remotes: origin (langchain-ai/openwiki) und fork (Arnold1307/openwiki). Nicht eindeutig.
+    repo_remote: "unbekannt"
+    vertraege: []
+    produziert_ereignisse: []
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "aktiv"
+    slo: "observability/slo/openwiki-hub.yaml"
+    runbook: "observability/runbooks/openwiki-hub.md"
+    dashboard: "observability/dashboards/sdlc-slo-openwiki-hub.json"
+
+  company-brain:
+    name: "company-brain"
+    ordner: "company-brain"
+    rolle_in_kette: "wissen"
+    stack:
+      - "Java 25"
+      - "Spring Boot 4.1"
+      - "React 19"
+    repo_remote: "https://github.com/Arnold1307/company-brain.git"
+    vertraege: []
+    produziert_ereignisse: []
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "entwurf"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  contextchat:
+    name: "contextchat"
+    ordner: "contextchat"
+    rolle_in_kette: "wissen"
+    stack:
+      - "Spring Boot 4.1"
+      - "React 19"
+    repo_remote: "https://github.com/Arnold1307/contextchat.git"
+    vertraege: []
+    produziert_ereignisse: []
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "lokal"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  company-skill-path:
+    name: "company-skill-path"
+    ordner: "company-skill-path"
+    rolle_in_kette: "regel-modell"
+    stack:
+      - "Spring Boot 4.1"
+      - "Angular 22"
+    repo_remote: "https://github.com/Arnold1307/company-skill-path.git"
+    vertraege: []
+    produziert_ereignisse: []
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "lokal"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  kanon:
+    name: "KANON"
+    ordner: "KANON"
+    rolle_in_kette: "regel-modell"
+    stack:
+      - "Spring Boot 4.1"
+      - "React 19"
+    repo_remote: "https://github.com/Arnold1307/KANON.git"
+    vertraege: []
+    produziert_ereignisse: []
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "lokal"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  company-mcp:
+    name: "company-mcp"
+    ordner: "company-mcp"
+    rolle_in_kette: "regel-modell"
+    stack:
+      - "Spring Boot 4.1"
+      - "Angular 22"
+    repo_remote: "https://github.com/Arnold1307/company-mcp.git"
+    vertraege:
+      - "sdlc-event/v1"
+      - "sdlc-evidence/v1"
+    produziert_ereignisse: []
+    # spec.approved und release.deployed sind im Code belegt (EvidenceBuilder, EvidenceService).
+    # test.completed und release.rolled_back sind geplant, nicht im Code.
+    konsumiert_ereignisse:
+      - "release.deployed"
+      - "spec.approved"
+    owner: "zu benennen"
+    status: "aktiv"
+    slo: "observability/slo/company-mcp.yaml"
+    runbook: "observability/runbooks/company-mcp.md"
+    dashboard: "observability/dashboards/sdlc-slo-company-mcp.json"
+
+  ai-learning:
+    name: "ai-learning"
+    ordner: "ai-learning"
+    rolle_in_kette: "befaehigung"
+    stack:
+      - "Spring Boot 3.5"
+      - "Angular 22"
+    # Benutzerangabe aus der lokalen Remote-URL entfernt; die Adresse ist sonst unveraendert.
+    repo_remote: "https://github.com/Arnold1307/ai-learning"
+    vertraege:
+      - "factory-spec/v1"
+    produziert_ereignisse: []
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "aktiv"
+    slo: ""
+    runbook: ""
+    dashboard: ""

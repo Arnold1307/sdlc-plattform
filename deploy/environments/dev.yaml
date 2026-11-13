@@ -1,0 +1,10 @@
+# WS-22 A-1: Umgebung dev. Ohne Geheimnisse; Werte kommen aus dem Secret-Speicher der CI bzw. der Zielplattform.
+name: dev
+zieladresse: "PLATZHALTER-dev"            # Zielplattform offen (WS-22 Risiko)
+health_url: "PLATZHALTER-dev/health"      # Zielplattform offen
+freigabe_erforderlich: false
+freigabe_gate: null
+freigabe_variable: null
+secret_namen:                             # nur Namen, keine Werte
+  - COSIGN_PRIVATE_KEY
+  - COSIGN_PASSWORD

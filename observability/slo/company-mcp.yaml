@@ -1,0 +1,19 @@
+# SLO-Ziele company-mcp (WS-23 T1, A-1). VORSCHLAG: Zielwerte sind nicht vereinbart.
+# Zentral in observability/slo/ statt im Repo des Dienstes (Abweichung, siehe observability/README.md).
+# Actuator bei company-mcp ist nicht bestaetigt; Health-URL ist eine Annahme (offen).
+service: company-mcp
+window: 28d
+metrics:
+  requests_total: http_server_requests_seconds_count
+  requests_bucket: http_server_requests_seconds_bucket
+  error_selector: 'status=~"5.."'
+objectives:
+  availability:
+    target: 0.995          # Startwert laut Spec A-1
+  latency:
+    target: 0.95
+    threshold_seconds: 0.5 # VORSCHLAG
+probe:
+  health_url: http://localhost:8080/actuator/health
+  functional_url: http://localhost:8080/api/v1/analytics/stats
+  functional_expect: 401   # authentifiziert; 401 zeigt Routing und Security an

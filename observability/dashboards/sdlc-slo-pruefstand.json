@@ -1,0 +1,57 @@
+{
+  "uid": "sdlc-slo-pruefstand",
+  "title": "SDLC SLO – pruefstand",
+  "tags": [
+    "sdlc",
+    "slo",
+    "pruefstand"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "annotations": {
+    "list": [
+      {
+        "name": "Deploy (staging)",
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "iconColor": "rgba(255, 96, 96, 1)",
+        "target": {
+          "type": "tags",
+          "tags": [
+            "release.deployed"
+          ],
+          "matchAny": true
+        },
+        "_hinweis": "PLATZHALTER: Der Deploy-Hook muss Annotationen mit Tag release.deployed und Dienst-Tag setzen (offen, WS-22/WS-06)."
+      }
+    ]
+  },
+  "description": "Pruefstand ist ein CLI ohne HTTP-Endpunkt; keine RED-Metriken. Panels folgen, sobald eine Messung besteht (offen).",
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Keine Metriken",
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Der Pruefstand hat keinen HTTP-Endpunkt und keine Request-Metriken. Service-Ziele sind in `slo/pruefstand.yaml` als Vorschlag hinterlegt. Offen: Messung ueber Laufzeitereignisse."
+      }
+    }
+  ]
+}

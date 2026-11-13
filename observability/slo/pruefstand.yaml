@@ -1,0 +1,8 @@
+# SLO-Ziele Pruefstand (WS-23 T1, A-1). VORSCHLAG: Zielwerte sind nicht vereinbart.
+# Der Pruefstand ist ein CLI ohne HTTP-Endpunkt und ohne Request-Metriken.
+# Deshalb keine Metrik-Angaben, keine Regeln und keine Probe. Offen: Messung ueber Laufzeitereignisse.
+service: pruefstand
+window: 28d
+objectives:
+  availability:
+    target: 0.995          # VORSCHLAG; Messung noch nicht moeglich
