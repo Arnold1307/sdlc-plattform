@@ -305,6 +305,25 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 
 ---
 
+## 8a Analyse nach dem Commit-Lauf (13.11.2026, Nachtrag)
+
+**Stand:** Pipeline sendet `review.completed`, openwiki `wiki.updated` (je mit Datei-Fallback). SpecLab und ACTOR senden nichts. Das Ereignisregister zählt 18 Typen: 5 umgesetzt lokal, 9 Entwurf, 4 geplant. Alle Repos sind committet, außer dem Pipeline-Stash mit früheren Änderungen.
+
+**Was fehlt, nach Gewicht:**
+1. **Kein End-to-End-Nachweis.** Der Nachweis-Builder hat echte Ereignisse aus Pipeline und openwiki nie empfangen. Die Tests arbeiten mit Fixtures.
+2. **SpecLab und ACTOR sind nicht angebunden.** `spec.approved`, `task.*` und `merge.approved` fehlen im Nachweis. Entscheidung offen: Outbox-Baustein als Java-Abhängigkeit (Tag oder lokaler Pfad).
+3. **Rollen und Gates widersprechen sich.** Gate-3-Rolle fehlt im Code, Gate-1-Freigebende weichen ab, AUDITOR fehlt im Enum. Das sind die fünf Blocker in `docs/entscheidungsvorlage.md`.
+4. **Zwei Nachweislogiken.** SpecLab (zehn Lückencodes, eigene Hash-Kette) und company-mcp (vier Codes).
+5. **Keine Besitzer.** Alle 13 Dienste im Katalog sind „zu benennen“. Keine Bereitschaft, keine Rotation.
+6. **Keine CI-Läufe.** Workflows, Vertragstags und Zusammenbauten sind nur lokal geprüft.
+
+**Risiken:**
+- ACTOR: Umnummerierung V3→V7 bricht Datenbanken, die V3 bereits angewendet haben.
+- Alertmanager sendet keine Header, kein Alarm erreicht den Webhook.
+- Pipeline und openwiki ohne Token und Mandanten-ID landen still als Datei und nie im Nachweis.
+
+**Verbesserungen:** End-to-End-Test mit beiden Quellen gegen company-mcp; Warnung, wenn Ereignisse nur als Datei landen; die fünf Blocker entscheiden, damit viele Konflikte aus dem Glossar wegfallen.
+
 ## 9 Änderungen gegenüber der Übersicht vom 05.11.2026
 
 - **Entfernt:** `ki` (Spring-AI-Demo) und Flightdeck – beide nicht im Workspace; Flightdeck steuert keinen Golden Path (Produktkarte).
