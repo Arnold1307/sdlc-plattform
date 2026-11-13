@@ -1,0 +1,23 @@
+# WS-23 Betrieb – Service-Ziele, Alarmierung und Bereitschaft – Aufgaben
+
+Spec: `specs/23-betrieb-slo-und-alarmierung.md` · Status: T1, T3 bis T7 umgesetzt (lokal, 30 Tests grün); T2 offen. Zentrale Ablage unter `sdlc-plattform/observability/` statt je Repo (Abweichung von A-1 und A-6).
+
+**Stand 13.11.2026:**
+- T1: `observability/slo/{speclab,actor,openwiki-hub,company-mcp,pruefstand}.yaml` (Zielwerte sind Vorschläge).
+- T3: `scripts/slo-rules.py` mit engem YAML-Parser (kein PyYAML), erzeugt 24 Burn-Rate- und Erreichbarkeitsregeln in `alerting/rules/`.
+- T4: `alertmanager/alertmanager.yml`, `compose.alerting.yml`. `docker compose … config -q` läuft durch. Webhook `/api/v1/incidents/webhook` existiert in company-mcp noch nicht.
+- T5: fünf Dashboards unter `dashboards/`. T6: `runbooks/RUNBOOK-TEMPLATE.md` plus Dienstdateien (Besitzer sind Platzhalter). T7: `scripts/probe.py`.
+- Nicht verifiziert: AK-2 (Alarm im laufenden Stack), AK-3 (Deploy-Annotation), `promtool`/`amtool` (nicht installiert).
+- **T4-Endpunkt umgesetzt (lokal):** `POST /api/v1/incidents/webhook` in company-mcp (`de.papplic.ccr.incidents`). Übersetzt Alertmanager-Alarme in `sdlc-event/v1` (`alert.firing`, `alert.resolved`), idempotent über den Fingerprint, Auth über `ServiceTokenGuard`. 5 Integrationstests grün.
+- **Offen für AK-2:** `alertmanager.yml` sendet die Header `X-Company-Mcp-Token` und `X-SDLC-Tenant-Id` noch nicht. Der Token darf nicht im Klartext in der Datei stehen; der Weg dafür ist eine Entscheidung. Außerdem: `resolved` nutzt `startsAt` statt `endsAt` als Zeitstempel (Entscheidung offen).
+- Offen: T2 (Metriken openwiki und Prüfstand), Gateway-Budget-Alarm (Metrik fehlt), Bereitschaftszuordnung (WS-10 T1).
+
+| # | Aufgabe | Repo / Dateien | Nachweis | Deckt |
+|---|---|---|---|---|
+| T1 | `slo.yaml` je Golden-Path-Dienst (SpecLab, ACTOR, openwiki-hub, company-mcp, Prüfstand) | jeweilige Repos | Review | A-1 |
+| T2 | RED-Metriken einheitlich benennen, fehlende Metriken ergänzen | `sdlc-contracts/docs/observability-java.md`, Dienste | Prometheus-Abfrage je Dienst | A-2 |
+| T3 | Generator `slo.yaml` → Prometheus-Regeln (Burn-Rate schnell/langsam) | `sdlc-plattform/observability/scripts/slo-rules.py` | pytest; AK-1 | A-3, AK-1 |
+| T4 | Alertmanager im Observability-Stack, Weiterleitung an Webhook in company-mcp (offener Incident) | `sdlc-plattform/observability/compose.yml`, company-mcp | AK-2 im lokalen Stack | A-4, AK-2 |
+| T5 | Grafana-Standard-Dashboard mit Deploy-Markierungen | `sdlc-plattform/observability/dashboards/` | AK-3 | A-5, AK-3 |
+| T6 | `RUNBOOK.md` je Dienst | jeweilige Repos | Review | A-6 |
+| T7 | Synthetischer Prober (Health und ein fachlicher Endpunkt) | `sdlc-plattform/observability/` | Ausfall wird ohne Last erkannt | A-7 |

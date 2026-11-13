@@ -80,3 +80,161 @@ Alle 11 Implementierungs-Tasks von Workstream 01 sind vollständig umgesetzt, ge
    - Die Feature-Branches (`feature/sdlc-contracts-*`) in den Repos liegen sauber committet vor und können in die jeweiligen Hauptbranches gemergt werden.
 3. **Nächste Workstreams (WS-02 bis WS-13):**
    - Gemäß Roadmap stehen die nächsten Pakete (z. B. WS-02 Prüfstand-Härtung, WS-03 Multi-Tenant-Isolation etc.) zur Umsetzung bereit.
+## Arbeitsstand 13.11.2026
+
+- **WS-19 T1 (Migrationen):** Die lokalen Umnummerierungen sind im Checkout vorhanden (SpecLab `V16` → `V27`, ACTOR `V3` → `V7`) und uncommittet. In beiden CI-Workflows ist eine Prüfung auf doppelte Flyway-Versionen ergänzt. In den Repositories wurden keine repräsentativen DB-Snapshots gefunden; Upgrade-Abnahme und CI-Lauf sind offen. Die lokalen Migrationen wurden nicht verändert.
+- *(Historischer Befund vom 13.11.2026, überholt durch den Nachtrag „Trace-Abnahme“ weiter unten.)* **WS-19 T2 / WS-02 T9 (Trace-Export):** Golden Path und Observability verwenden nun den Compose-Netznamen `sdlc-observability_default`; OpenWiki-Telemetrie ist im Golden-Path-Compose standardmäßig aktiviert. `docker compose config -q` war für beide Compose-Dateien erfolgreich. Live-DNS, Export und Tempo-Abfrage sind offen, da der Docker-Daemon in dieser Sitzung nicht erreichbar war.
+- **WS-15 T5 (Ticket-Plan):** Vertragsprüfungen in ai-learning und Pontix gegen die neuen Fixtures ergänzt; Maven-Läufe stehen aus. Details: [WS-15](tasks/15-ticketplan.md).
+- **WS-19 T6 (Gateway):** Der bestehende Gateway-Integrationstest konnte nicht ausgeführt werden. `mvnw.cmd` scheiterte im Wrapper-PowerShell-Skript; der direkte Maven-Aufruf scheiterte an fehlender Schreibberechtigung für `C:\.m2\repository`. Im aktuellen `TestResponseCatalog` ist keine injizierte `ObjectMapper`-Abhängigkeit vorhanden; der frühere Fehlerbericht ist daher für diesen Quellstand nicht bestätigt.
+
+Diese Punkte sind Teilergebnisse, keine E2E- oder Releasefreigabe. Details und Grenzen: [`observability/NACHWEIS.md`](observability/NACHWEIS.md) sowie [WS-19 Aufgaben](tasks/19-abnahme-und-bedienqualitaet.md).
+- *(Historisch, überholt durch den Nachtrag „Gateway T6“ weiter unten.)* **WS-19 T6 Nachprüfung:** `mvn -B -Dtest=GatewayEndpointsTest test` erreichte die Testausführung, brach aber in `BaseIntegrationTest` vor dem Spring-Kontext ab, weil Testcontainers keine Docker-Umgebung findet. Der Mapper-Befund bleibt unbestätigt; Kontextstart und Endpunktfälle sind weiterhin offen.
+
+
+### Checkout-Abgleich 13.11.2026
+
+- Pipeline steht lokal auf eature/sdlc-contracts-spec; WS-02 T7 (src/pruefstand/telemetry.py, 	ests/test_telemetry.py) ist im lokalen main vorhanden, aber nicht in diesem Checkout-Branch.
+- Pontix steht lokal auf ix/main-build-ticket-plan, nicht auf main. Statusaussagen zum veröffentlichten main sind daher nicht automatisch Belege für diese beiden Arbeitsbäume.
+
+- **WS-02 T6 Nachprüfung:** `openwiki/hub/server`: `npm test -- test/telemetry.test.ts` nach `npm rebuild better-sqlite3` erfolgreich, 9/9 Tests. Dies belegt die lokale Node-Telemetrie, nicht den OTLP-Liveexport.
+
+## Arbeitsstand 13.11.2026, Trace-Abnahme (Nachtrag)
+
+- **WS-02 T9 / WS-05 T9 (lokal belegt):** Golden-Path-Lauf `2026-11-13T185042Z-45b09a3f` mit `--check-trace`: Tempo liefert `speclab`, `actor`, `openwiki-hub`, `pruefstand` (Exit 0). Ursache des fehlenden Prüfstand-Spans war ein doppelter OTLP-Pfad (`/v1/traces/v1/traces`, HTTP 404); behoben in `golden-path/steps/review.py`, Regressionstest ergänzt. Details: [Nachweis](observability/NACHWEIS.md).
+- **Golden-Path-Unit-Tests:** 20 grün (`python -m unittest discover -s tests`).
+- **Offen vor CI-Abnahme:** `Pipeline/src/pruefstand/telemetry.py` und die Änderungen in `handoff_cli.py` sind im lokalen Checkout nicht committet; der CI-Workflow holt das Repo frisch. Loki-Nachweis (AK-3) fehlt. Der Lauf meldet `release.deployed: simulated`; ein Deployment-Nachweis ist damit nicht erbracht.
+- Nicht gecommittet: alle Änderungen dieses Standes liegen im Arbeitsbaum; es wurde nichts gepusht.
+
+## Nachtrag 13.11.2026 (Gateway T6, company-mcp)
+
+- **Frühere Blockade überholt:** Mit laufendem Docker-Daemon startet `GatewayEndpointsTest` den Spring-Kontext und besteht 6/6 (`target/surefire-reports`, 19:52). Die frühere Meldung „kein qualifizierender ObjectMapper-Bean“ tritt im aktuellen Quellstand nicht mehr auf.
+- **Gesamte Gateway-Suite:** `mvn -B "-Dtest=de.papplic.ccr.gateway.**.*Test" test` → 58 Tests, 0 Fehler, BUILD SUCCESS. Die SSE-Fälle aus WS-19 Task 2 (Usage, Abbruch, Fehler nach Payload ohne Fallback-Replay, Fallback vor Payload, UTF-8 über Puffergrenzen, vorzeitiges Complete) sind darin enthalten.
+- **Demo-Alias `test`:** Produktionsprofile (`prod`, `production`, `kubernetes`) sperren ihn auch bei explizitem Schalter (`TestResponseCatalogTest`). Offen: weitere nicht standardisierte Profile wie `staging` sind nur durch den expliziten Schalter `gateway.test-mode.enabled` geschützt.
+- **Nicht gecommittet:** Die Änderungen in `company-mcp/backend` (Gateway, Migration `V19`, neue Controller) sind untracked bzw. modifiziert. Nicht gepusht.
+- **Weiter offen:** Consumer-Umstellung (WS-03 T7), Lastmessung, Registry-Ereignis, Schlüsselabbau.
+
+## Nachtrag 13.11.2026, Pontix Task 3 (Navigation und Rollen)
+
+- Pontix `platform-frontend` (Branch `fix/main-build-ticket-plan`, uncommitted): `vitest run` → 74 Dateien, 533 Tests grün; `npm run build` → Exit 0.
+- Die Teständerungen (`App.test.tsx`, `Navbar.test.tsx`, `roles.test.ts`) ergänzen den Reiter „Feedback & Backlog“ und die Rollenmatrix. Die Matrix stimmt mit `SecurityConfig.java` (`/api/platform/backlog-feedback/**`) überein; Erwartungen wurden nicht gelockert, nur um den neuen Reiter erweitert.
+- Offen: Änderungen sind nicht committet; Branch weicht von `main` ab.
+
+## Nachtrag 13.11.2026, WS-19 T5 (SpecLab responsive)
+
+- Auf HEAD (ohne die uncommitteten Änderungen in `SpecLab/frontend/src/app`) scheitern die neuen Tests `e2e/responsive.spec.ts`: Seite 705 px breit bei 390 px Viewport, Navigation sichtbar. Mit den Änderungen: grün.
+- Änderungen (uncommitted): Drawer-Navigation unter 768 px (`Sheet`), Header umbrechend, Hauptinhalt `min-w-0`, `h-dvh`.
+- Belege: `npm run build` 0; `vitest run` 63 Dateien, 238 Tests grün; Playwright gesamt 18/18 grün; Kontrast-Skript grün.
+- Offen: 200 
+## Nachtrag 13.11.2026, WS-19 T5 (SpecLab responsive)
+
+- Auf HEAD (ohne die uncommitteten Änderungen in `SpecLab/frontend/src/app`) scheitern die neuen Tests `e2e/responsive.spec.ts`: Seite 705 px breit bei 390 px Viewport, Navigation sichtbar. Mit den Änderungen: grün.
+- Änderungen (uncommitted): Drawer-Navigation unter 768 px (`Sheet`), umbrechender Header, Hauptinhalt `min-w-0`, `h-dvh`.
+- Belege: `npm run build` Exit 0; `vitest run` 63 Dateien, 238 Tests grün; Playwright gesamt 18/18 grün; Kontrast-Skript grün.
+- Ergänzt: Reflow bei 320 CSS-px (deckt 200 %-Zoom ab) und Escape-Fokusrückgabe im Drawer; 5/5 Responsive-Tests grün. Offen: Screenshots, Rollen-Breitenprüfung.
+
+## Nachtrag 13.11.2026, Pipeline-Telemetrie (korrigiert)
+
+- `origin/main` der Pipeline (`aa48a87`) enthält Telemetrie, `cli_span` im Handoff-CLI und den Extra `otel`. Die CI holt diesen Stand; der Blocker aus dem Feature-Checkout ist damit für die CI aufgehoben.
+- Ein lokal angelegter Commit `f9896c7` war redundant und wurde verworfen (Reset auf `aff3d6f`, Arbeitsbaum unverändert). Nichts gepusht.
+- Geprüft aus Archiv von `origin/main`: Telemetrie-Tests 9/9, Handoff-Tests 27/27.
+- Offen: echter CI-Lauf von `golden-path` auf GitHub; `sdlc-contracts`-Versionsfrage (`>=1,<2` auf main, Integrationsplan verlangt `>=2`); Loki-Nachweis.
+
+## Arbeitsstand 13.11.2026, Abend: Gesamtprüfung und Umsetzung
+
+Dieser Abschnitt ersetzt die Einzelstände dieses Tages, soweit sie unten widersprechen. Alle Angaben sind lokal ausgeführte Läufe, keine CI-Läufe.
+
+### Testergebnisse (lokal, Stand 13.11. ca. 20:30)
+
+| Komponente | Suite | Ergebnis |
+|---|---|---|
+| sdlc-contracts | Python `pytest` | 79 bestanden (davon 16 neu: Evidence-Schema) |
+| sdlc-contracts | Java `mvn verify` | Exit 0 |
+| Pipeline (`main` lokal, `ed18fc9`) | Python `pytest` | 325 bestanden (`SDLC_CONTRACTS_FIXTURES` gesetzt) |
+| sdlc-plattform/golden-path | `unittest discover` | 20 bestanden |
+| SpecLab | Frontend Vitest | 63 Dateien, 238 Tests bestanden |
+| SpecLab | Backend Maven | 743 bestanden, 0 Fehler (Lauf nach den Korrekturen; erster Lauf: 2 Fehlschläge durch globale Log-Assertions, siehe unten) |
+| ACTOR | Backend Maven | 167 bestanden |
+| ai-learning | Backend Maven | 907 bestanden, 19 übersprungen |
+| Pontix | Frontend Vitest | 74 Dateien, 533 Tests bestanden |
+| Pontix | Backend Maven (JDK 25 nötig) | 1441 bestanden, 1 übersprungen |
+| company-mcp | Backend Maven | 367 bestanden, 0 Fehler (nach Phase 1, Mandantenprüfung) |
+
+### Änderungen dieses Tages
+
+- **company-mcp, WS-06 T2 (Ereignisspeicher):** Migration `V20__sdlc_event_store.sql` (append-only, RLS, Trigger gegen UPDATE/DELETE/TRUNCATE), `EventStoreService`, `EventController` (`POST /api/v1/events`), Freigabe in `SecurityConfig`, Abhängigkeit `de.sdlc:sdlc-contracts:1.0.0`, CI-Checkout des Tags `v1.0.0`, Integrationstest mit 8 Fällen (grün). Nur lokal, nicht committet.
+- **sdlc-contracts, WS-06 T1 (Schema):** `sdlc-evidence-v1.schema.json`, Fixtures `valid/` (vollständig, mit Lücken, Hash-Kette) und `invalid/` (6 Fälle), Tests `test_evidence.py`. Nur lokal, nicht committet.
+- **Merges (lokal):** Pontix `main` per Fast-Forward auf `949b644`; Pipeline `main` mit Merge-Commit `ed18fc9` aus `feature/sdlc-contracts-spec`.
+- **SpecLab:** `ProjectService` per `@NamedInterface` für das Modul `identity` freigegeben (`ModularityTest` grün). `WorkflowEventListenerTest`: Die Prüfung `doesNotContain("ERROR")` las die gemeinsame Ausgabe und fing in der vollen Suite Exporter-Fehler anderer Kontexte und den absichtlichen ERROR-Fall eines Nachbartests ein. Die Assertions prüfen jetzt nur die Ids des eigenen Szenarios; zusätzlich `management.tracing.enabled=false` für diese Klasse. Volle Suite danach 743/0.
+- **Worktrees:** Temporäre Merge-Worktrees entfernt. Verwaister Eintrag `openwiki-upstream` mit `git worktree prune` entfernt; sein Commit `305599f` ist von `main` erreichbar.
+
+### Stand nach dem zweiten Subagent-Durchlauf (13.11.2026, spät)
+
+| Aufgabe | Stand | Nachweis |
+|---|---|---|
+| WS-06 T7, Endpunkte JSON, HTML, PDF, `:build`, Revisionen (V21) | lokal fertig | 36 Tests in den Nachweis- und Webhook-Klassen grün |
+| WS-06 T7, PDF-Renderer | Korrektur läuft | Renderer liefert kein wohlgeformtes XHTML; Umgehung `toXhtml()` im Controller |
+| WS-06 T10, Golden-Path-Schritt 8 | lokal fertig | 8 neue Tests, Golden-Path-Suite 36/36; nur Modus `staging` |
+| WS-23 T4, Alertmanager-Webhook | Endpunkt fertig | 5 Tests; Alertmanager sendet keine Header, AK-2 offen |
+| WS-06 T11, Muster-PDF | läuft im Subagent | — |
+| WS-22 T8 und WS-07, DORA-Kennzahlen | läuft im Subagent | — |
+
+**Neue Befunde**
+- `alertmanager.yml` braucht einen Weg für das Token. Eine Entscheidung ist nötig, ohne Klartext-Geheimnis in der Datei.
+- Rolle `AUDITOR` fehlt im Enum `iam.Role`. Ohne sie braucht der Golden-Path-Schritt ein ADMIN-PAT.
+- `resolved`-Alarme nutzen `startsAt` als Zeitstempel, `endsAt` wäre passender.
+- `EvidenceHtmlRenderer` muss wohlgeformtes XHTML liefern. Die Umgehung im Controller ist technische Schuld.
+
+### Subagent-Läufe und Branch-Aufräumen (13.11.2026, Nachtrag)
+
+Alle Ergebnisse lokal, nichts committet, nichts gepusht. Jede Aufgabe wurde zuerst rot getestet, soweit Tests existieren.
+
+| Bereich | Ergebnis | Tests / Nachweis |
+|---|---|---|
+| WS-06 T3, JDBC-Outbox (`sdlc-contracts/java-outbox`) | Tabelle `sdlc_outbox`, Relay gegen Postgres | 16 grün (mvn verify, Testcontainers) |
+| WS-06 T6, EvidenceBuilder (`company-mcp`) | AK-1, AK-2, AK-4, Lückenregeln, Hash | 11 grün; Hash gleich `complete.json` |
+| WS-06 T8, CLI `sdlc-evidence verify` | Hash, Kette, Status | 8 grün |
+| WS-20 T6, ADR-Register | `adr/REGISTER.md`, 4 ADRs | 11 grün |
+| WS-21 T1/T8, Teststufen und Flaky-Erkennung | `test-stages.yml`, `flaky-detect.py` | 8 grün |
+| WS-21 T5, Fixture-Scan | `scripts/check-fixtures.py`, echte Adresse ersetzt | 4 grün |
+| WS-22 T1/T2/T7, Umgebungen, Deploy, Rollback-Vorlage | `deploy.yml` mit Gate-3-Abfrage, nicht ausgeführt | YAML geparst |
+| WS-23 T1/T3–T7, Observability | SLO-Dateien, Regeln, Alertmanager, Dashboards, Runbooks, Prober | 30 grün; `compose config` ok |
+
+**Branches und Worktrees**
+- Worktrees: keine zusätzlichen offen.
+- Pontix: `fix/main-build-ticket-plan` war identisch mit `main` (`949b644`) und ist gelöscht. Die vier uncommitteten Dateien sind unverändert.
+- Pipeline: `feature/sdlc-contracts-spec` war vollständig in `main` enthalten, aber ausgecheckt, mit uncommitteten Änderungen, die sich mit `main` überschnitten. Vorgehen: Patch (210 Zeilen) und Archiv aller 10 unversionierten Dateien in den Scratchpad gesichert, dann `git stash push -u` (Stash `stash@{0}`: 5 geänderte und 10 unversionierte Dateien), Wechsel auf `main` (`ed18fc9`), `git branch -d` (gelöscht, war `aff3d6f`). Die Arbeit ist **im Stash**, nicht im Arbeitsbaum. Wiederherstellen: `git stash show -p stash@{0}` prüfen, dann gezielt anwenden (`git stash pop` kann mit den in `main` neueren Dateien konflikten). Entscheidung offen: committen oder verwerfen.
+
+**Offene Entscheidungen**
+1. Merge-Lücke: subject `TASK-x / <commit>` (Fixture) oder nur Commit (Spec)?
+2. Belegquelle für `with-gaps.json` klären (Belege ohne Review).
+3. ADR-Format: „Spec WS-08“ auf `specs/NN-…md` abbilden?
+4. Gate 3 auch für `staging`?
+5. Gate-3-Route in SpecLab mit SpecLab abstimmen.
+6. Outbox: `FOR UPDATE SKIP LOCKED` für parallele Relays.
+7. Pipeline-Branch: Commit der uncommitteten Dateien oder gezielter Stash.
+8. Webhook `/api/v1/incidents/webhook` in company-mcp (AK-2 WS-23).
+
+### Schnelle Punkte (13.11.2026, spät)
+
+- `sdlc-evidence verify` (WS-06 T8) mit 8 Tests; sdlc-contracts-Python-Suite jetzt gegen den Quellstand: 87/87.
+- Prüfskript `sdlc-plattform/scripts/check-fixtures.py` (WS-21 T5); echte E-Mail-Adresse in `sdlc-contracts/fixtures/events/valid/spec-approved.json` durch `freigabe@example.org` ersetzt; Vertragstests Java und Python grün.
+- `company-brain/README.md` neu; Teststand in `company-mcp/README.md` aktualisiert.
+- WS-06 T3 teilweise: Outbox-Modul `sdlc-contracts/java-outbox` (Relay, Backoff, Dead-Letter, In-Memory-Speicher), 5 Tests grün. JDBC-Speicher und Absender-Anbindung offen.
+- Korrektur: KANON und company-brain haben ein Remote (`Arnold1307/...`); WS-12 A-1 ist in diesem Punkt veraltet.
+
+### Blocker
+
+1. **Keine Pushes möglich.** `Arnold1307/Pruefstand`, `Arnold1307/veritas` und `Arnold1307/sdlc-contracts` sind mit dem angemeldeten GitHub-Konto (`Arnold-Papplic`) nicht erreichbar. Ursache offen: Konto oder Remote-URL. Keine Änderung an Remotes vorgenommen.
+2. **`sdlc-contracts 2.0.0` nur lokal.** Konsumenten (ACTOR, SpecLab, ai-learning, Pontix, Pipeline) deklarieren 2.0.0; der Commit `9bf158a` fehlt auf GitHub. Pontix-`main` ist davon abhängig und baut auf GitHub erst nach dem Push. Pipeline-CI pinnt weiter `9bf158a`.
+3. **Uncommittete Arbeit** in fast allen Repos (SpecLab 9, company-mcp 25 plus neue Dateien, sdlc-plattform 20, sdlc-contracts 3, ACTOR 5, ai-learning 5, Pontix 4, Pipeline 10, contextchat 10). Keine Commits ohne Freigabe.
+4. **SpecLab-Migration:** Im Commit ist `V16` doppelt vorhanden; Flyway bricht den Kontext ab. Im Arbeitsbaum als `V27` umbenannt. Das muss committet werden, sonst scheitern alle Backend-Tests auf HEAD.
+
+### Offen (technisch)
+
+- WS-06 T2: Fall „gleiche `event_id` in fremdem Mandanten“ getestet (409, keine zweite Zeile). Mandantenprüfung umgesetzt (Phase 1 des Plans): Fremdschlüssel `sdlc_event.tenant_id → tenant(id)`, unbekannter Mandant liefert 400 `TENANT_UNKNOWN` ohne gespeicherte Zeile. `EventStoreIntegrationTest` 10/10, company-mcp gesamt 367/0. Offen: CI-Lauf mit Checkout des Tags `sdlc-contracts@v1.0.0`.
+- WS-06 T3–T11 nicht begonnen (Outbox, Absender, Zusammenbau, Endpunkte JSON/HTML/PDF, CLI `sdlc-evidence verify`, Oberfläche, Golden-Path-Schritt, Muster-Nachweis).
+- company-mcp-CI: Checkout von `sdlc-contracts@v1.0.0` nicht in GitHub Actions ausprobiert.
+- Golden Path: Loki-Nachweis (AK-3) und realer CI-Lauf fehlen; `release.deployed` ist simuliert.
+- WS-19 T1: Upgrade-Nachweis für Flyway mit DB-Snapshot fehlt. T5 (SpecLab responsive): Screenshots und Rollenbreiten-Prüfung fehlen.
+- WS-03 Gateway: Tarif- und Auth-Abgleich mit Spec ungeprüft; Consumer-Umstellung T11–T14, Euro-Budget, Embeddings/Messages offen.
+- Außerhalb des technischen Scopes: company-brain Spec-Freigabe, WS-17 Datenschutz, ADR E1 (WS-08), WS-14 Replay (GitLab-Testinstanz und Modell-Schlüssel).
