@@ -72,3 +72,37 @@ Der Collector:
 3. behält Traces mit Span-Attribut `sdlc.spec_ref` immer (`tail_sampling`), alle anderen mit 10 %.
 
 Keine Prompt-Inhalte, Spec-Texte oder personenbezogenen Daten in Span-Attributen setzen.
+
+## WS-23 Betrieb: Service-Ziele, Alarmierung, Bereitschaft
+
+| Datei | Zweck |
+|---|---|
+| `slo/<dienst>.yaml` | Service-Ziele je Golden-Path-Dienst (Vorschlag, nicht vereinbart) |
+| `scripts/slo-rules.py` | erzeugt `alerting/rules/slo-<dienst>.yml` (Burn-Rate schnell und langsam, Erreichbarkeit, Fehlerquote) |
+| `alertmanager/alertmanager.yml` | Weiterleitung nach Schwere an Webhook in company-mcp (Platzhalter, noch nicht implementiert) |
+| `compose.alerting.yml` | Overlay: Alertmanager, Prometheus mit Regeln, Grafana-Dashboards |
+| `dashboards/sdlc-slo-<dienst>.json` | Grafana-Standard-Dashboard je Dienst (RED, Service-Ziel, Fehlerbudget, Deploy-Annotation) |
+| `runbooks/` | `RUNBOOK-TEMPLATE.md` und je Dienst eine Seite (Besitzer als Platzhalter) |
+| `scripts/probe.py` | synthetischer Prober (Health und fachlicher Endpunkt), `--once` für einen Lauf |
+
+Regeln erzeugen und Tests ausführen (aus `sdlc-plattform/observability`):
+
+```bash
+python scripts/slo-rules.py
+python -m unittest discover -s scripts/tests -v
+```
+
+Stack mit Alerting (Konfiguration prüfen, ohne Start):
+
+```bash
+docker compose -f observability/compose.yml -f observability/compose.alerting.yml config -q
+```
+
+**Abweichungen von `specs/23-betrieb-slo-und-alarmierung.md`:**
+
+- A-1: `slo.yaml` liegt zentral in `observability/slo/` und nicht im Repo jedes Dienstes. Damit bleiben die uncommitteten Repos unberührt. Die Dateien lassen sich bei Bedarf in die Repos verschieben.
+- A-6: `RUNBOOK.md` liegt zentral unter `observability/runbooks/` und nicht im Repo jedes Dienstes. Dasselbe Vorgehen wie bei A-1.
+- `slo-rules.py` liest die YAML-Dateien mit einem engen Parser (`scripts/slo_yaml.py`), weil PyYAML nicht installiert ist. Der Parser kann nur Mappings und Skalare. Listen und Flow-Syntax werden abgelehnt.
+- Die bestehende `prometheus.yml` bleibt unverändert. Das Overlay bindet `alerting/prometheus.alerting.yml` ein, eine Kopie mit `rule_files`, `alerting` und `service`-Labels. Bei Änderungen an `prometheus.yml` diese Kopie mitziehen.
+
+**Offen:** Zielwerte und Schwellen sind Vorschläge. Metriknamen und Labels für openwiki sind ungeprüft (WS-23 T2). Der Webhook in company-mcp fehlt. Der Alarm für das Gateway-Budget (WS-03) ist nicht erzeugt, weil dessen Metrik noch nicht existiert. Der Prüfstand hat keinen Endpunkt und daher keine Metriken oder Probe.

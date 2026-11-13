@@ -7,7 +7,7 @@ Stand: 09.11.2026. Grundlage: Auswertung aller Projekte (Git-Stand, TODO-Dateien
 | # | Punkt | Projekte | Status | Blocker / Nächster Schritt |
 |---|---|---|---|---|
 | 1 | Prüfstand an echten MRs anschließen (Replay vergangener MRs mit bekannten Fehlern) | Pipeline | offen | GitLab-Testinstanz, Modell-API-Schlüssel, Anbieterfreigabe (`MVP_DECISION.md`) |
-| 2 | Golden-Path-Lauf: Demo-Spec durch SpecLab → ACTOR → Prüfstand → OpenWiki | SpecLab, ACTOR, Pipeline, openwiki | in Vorbereitung (WS-05) | **WS-02 T1–T3 erledigt** (Observability-Stack, Java-Muster, SpecLab/ACTOR Tracing). Offen: T4–T9, dann WS-05 Golden Path |
+| 2 | Golden-Path-Lauf: Demo-Spec durch SpecLab → ACTOR → Prüfstand → OpenWiki | SpecLab, ACTOR, Pipeline, openwiki | lokal weitgehend belegt (WS-05 T1–T9); CI-Lauf offen | Lokaler Trace-Nachweis 13.11.2026: Tempo liefert speclab, actor, openwiki-hub und pruefstand für einen Lauf ([Nachweis](observability/NACHWEIS.md)). Offen: Pipeline-Modul `telemetry.py` committen (sonst scheitert die CI), Loki-Nachweis, realer CI-Lauf, echte menschliche Freigabe, Deployment nur simuliert |
 | 3 | company-skill-path rollout-fähig machen | company-skill-path | weitgehend erledigt | Admin-Bootstrap, LoginRateLimiter und AiRateLimitInterceptor umgesetzt und committet. Offen: Euro-Budgetierung vor Live-Rollout |
 | 4 | company-brain verkleinern (Phase 1 zuerst) | company-brain | offen | Freigabe der Spec (Status "Entwurf") |
 | 5 | Drei Skill-Speicher klären (company-mcp, company-skill-path, KANON) | alle drei | Entscheidung vorbereitet (ADR E1 in WS-08) | KANON führt, company-mcp liefert aus, company-skill-path wird Regel-Workflow auf KANON |
@@ -39,3 +39,7 @@ Stand: 09.11.2026. Grundlage: Auswertung aller Projekte (Git-Stand, TODO-Dateien
 | [WS-16](specs/16-skill-herkunft.md) | Herkunftsprüfung vor KANON als einziger Schreibstelle. | wartet auf WS-08-Umsetzung |
 | [WS-17](specs/17-eval-datenschutz.md) | Eval-Export gesperrt bis Datenschutzbeschluss. | Entscheidung offen |
 | [WS-18](specs/18-schnitt-und-reihenfolge.md) | Engerer Schnitt und Reihenfolge. | **Angenommen** |
+
+## Nachweisstand 13.11.2026
+
+Die älteren Aussagen im Abschnitt „Nächste Schritte“ sind durch die aktuellen Prüfergebnisse zu präzisieren: WS-05 T9 ist nicht abgenommen; der Trace-Lauf scheitert an der Laufzeit-Exportkette. WS-19 P0 T1 ist teilweise umgesetzt (Dublettenprüfungen in SpecLab und ACTOR laufen lokal), aber ohne repräsentative Flyway-Historien ist kein Upgrade-Nachweis erbracht. WS-19 T2 ist nur statisch geprüft (`docker compose config -q`); der Docker-Daemon war nicht erreichbar. T3 bleibt deshalb offen. WS-19 T6 startete mit direktem Maven-Aufruf, Testcontainers brach jedoch vor dem Spring-Kontext wegen fehlendem Docker ab. Der Mapper-Befund ist damit unbestätigt. Die Aufgabennachweise stehen in `PROJEKTSTATUS.md` und `tasks/19-abnahme-und-bedienqualitaet.md`.

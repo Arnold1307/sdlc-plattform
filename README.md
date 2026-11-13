@@ -1,6 +1,6 @@
 # SDLC-Plattform: Specs und Aufgaben
 
-Stand: 10.11.2026. Dieser Ordner enthält die Specs (was und warum) und Aufgabenlisten (wie, in welcher Reihenfolge) für alle Arbeitsbereiche aus der Portfolio-Analyse. Er ersetzt keine Projekt-Doku, sondern beschreibt die Arbeit **über** die Repos hinweg.
+Stand: 13.11.2026. Dieser Ordner enthält die Specs (was und warum) und Aufgabenlisten (wie, in welcher Reihenfolge) für alle Arbeitsbereiche aus der Portfolio-Analyse. Er ersetzt keine Projekt-Doku, sondern beschreibt die Arbeit **über** die Repos hinweg.
 
 ## Zielbild
 
@@ -16,7 +16,7 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 | 02 | Trace-ID und Observability | [Spec](specs/02-trace-und-observability.md) | [Aufgaben](tasks/02-trace-und-observability.md) | 1 (T1–T3, T6–T8 erledigt; T9 teilweise; T4/T5 warten laut WS-18) | 01 |
 | 03 | KI-Gateway in company-mcp | [Spec](specs/03-ki-gateway.md) | [Aufgaben](tasks/03-ki-gateway.md) | 1 | 02 |
 | 04 | Einheitliche Anmeldung (Entra ID) | [Spec](specs/04-einheitliche-anmeldung.md) | [Aufgaben](tasks/04-einheitliche-anmeldung.md) | 1 | – |
-| 05 | Golden Path Ende-zu-Ende | [Spec](specs/05-golden-path.md) | [Aufgaben](tasks/05-golden-path.md) | 2 (T1–T11 lokal; CI-Workflow vorhanden) | 01, 02 (03, 04 optional) |
+| 05 | Golden Path Ende-zu-Ende | [Spec](specs/05-golden-path.md) | [Aufgaben](tasks/05-golden-path.md) | 2 (T1–T11 lokal; T9 Trace lokal belegt 13.11.2026; CI-Lauf auf GitHub offen) | 01, 02 (03, 04 optional) |
 | 06 | Nachweis pro Release (USP) | [Spec](specs/06-nachweis-pro-release.md) | [Aufgaben](tasks/06-nachweis-pro-release.md) | 2 | 01, 02, 03, 05 |
 | 07 | Wirkungsmessung | [Spec](specs/07-wirkungsmessung.md) | [Aufgaben](tasks/07-wirkungsmessung.md) | 2 | 02, 05 |
 | 08 | Portfolio-Bereinigung und Produktgrenzen | [Spec](specs/08-portfolio-bereinigung.md) | [Aufgaben](tasks/08-portfolio-bereinigung.md) | 1 (ADRs T1–T4 erledigt), 3 (Umsetzung offen) | – |
@@ -30,6 +30,15 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 | 16 | Herkunft importierter Skills | [Spec](specs/16-skill-herkunft.md) | [Aufgaben](tasks/16-skill-herkunft.md) | 1 (Entwurf, vor 08-Umsetzung) | – |
 | 17 | Freigabe der Eval-Exporte | [Spec](specs/17-eval-datenschutz.md) | [Aufgaben](tasks/17-eval-datenschutz.md) | 1 (Entscheidung), 3 (Nutzung) | blockiert 11 für Realdaten |
 | 18 | Schnitt und Reihenfolge | [Spec](specs/18-schnitt-und-reihenfolge.md) | [Aufgaben](tasks/18-schnitt-und-reihenfolge.md) | **Angenommen** 10.11.2026 | steuert Reihenfolge |
+| 19 | Abnahmefähigkeit und Bedienqualität | [Spec](specs/19-abnahme-und-bedienqualitaet.md) | [Aufgaben](tasks/19-abnahme-und-bedienqualitaet.md) | Entwurf 12.11.2026 | konkretisiert Abnahme von 02/03/05/06/12/13 |
+| 20 | Architektur- und Design-Stufe | [Spec](specs/20-architektur-und-design.md) | [Aufgaben](tasks/20-architektur-und-design.md) | Entwurf 13.11.2026 | 01, 05, 06 |
+| 21 | Testausführung, Testumgebungen, Testdaten | [Spec](specs/21-testausfuehrung.md) | [Aufgaben](tasks/21-testausfuehrung.md) | Entwurf 13.11.2026 (T2 teilweise lokal) | 05, 06, 09, 12 |
+| 22 | Auslieferung und Umgebungen | [Spec](specs/22-auslieferung-und-umgebungen.md) | [Aufgaben](tasks/22-auslieferung-und-umgebungen.md) | Entwurf 13.11.2026 | 06, 12, 21 |
+| 23 | Betrieb: Service-Ziele, Alarmierung, Bereitschaft | [Spec](specs/23-betrieb-slo-und-alarmierung.md) | [Aufgaben](tasks/23-betrieb-slo-und-alarmierung.md) | Entwurf 13.11.2026 | 02, 10, 22 |
+
+**Projektübersicht, 13.11.2026:** [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md) – alle Projekte, Zusammenhänge, SDLC-Abdeckung, Lücken und Verbesserungen. WS-20 bis WS-23 schließen die dort festgestellten Lücken in Design, Test, Auslieferung und Betrieb.
+
+**Aktuelle Prüfung, 12.11.2026:** [Produkt-, Technik- und UX-Bericht](docs/reviews/2026-11-12-produkt-technologie-ux.md). Vorhandene „erledigt“-Angaben sind keine vollständige Abnahme: der Trace-Nachweis bleibt rot, der aktuelle Gateway-Testkontext startet nicht, und SpecLab hat einen belegten responsiven Layoutfehler. [Prüfergebnisse](docs/reviews/2026-11-12-pruefergebnisse.txt) und WS-19 dokumentieren Umfang, Grenzen und nächste Aufgaben.
 
 ## Reihenfolge
 

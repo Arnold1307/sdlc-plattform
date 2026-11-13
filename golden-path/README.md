@@ -14,7 +14,7 @@ Ende-zu-Ende-Lauf SpecLab → ACTOR → Prüfstand → openwiki.
 | T6 Merge + openwiki `spec_ref` | erledigt (`python run.py --steps-6-7`) |
 | T7 Release + Protokoll-Schema | erledigt (`python run.py --steps-8`, Schema `schema/lauf.schema.json`) |
 | T8 Wiederholung | erledigt (eindeutige `ref` …-gp-<stamp>; zwei Läufe hintereinander grün) |
-| T9 Trace-Check | erledigt (`--check-trace` mit Profil `obs`; Prüfstand optional ohne lokalen OTel-Export) |
+| T9 Trace-Check | teilweise; Tempo-Export im belegten Lauf fehlgeschlagen (12.11.); neuer Live-Lauf aus dieser Sitzung nicht möglich |
 | T10 CI | Workflow angelegt (`.github/workflows/golden-path.yml`; erster grüner CI-Lauf nach Push der Repo-Patches) |
 | T11 Vorführung | erledigt (`VORFUEHRUNG.md`) |
 
@@ -41,14 +41,13 @@ docker compose --profile obs --env-file .env up -d --wait
 python run.py --check-trace
 ```
 
-Mit Observability-Profil:
+Für Grafana, Prometheus und Loki zusätzlich den separaten Observability-Stack starten:
 
 ```powershell
-$env:OTEL_EXPORTER_OTLP_ENDPOINT = "http://otel-collector:4318"
-docker compose --profile obs --env-file .env up -d --build --wait
+docker compose -f ..\observability\compose.yml up -d
 ```
 
-Ports: SpecLab `8081`, ACTOR `8082`, openwiki `8083`, Tempo (obs) `3200`.
+Ports: SpecLab `8081`, ACTOR `8082`, openwiki `8083`, Tempo `3200`. Die Compose-Projekte teilen das Netzwerk `sdlc-observability_default`.
 
 ## Tests (ohne Docker)
 

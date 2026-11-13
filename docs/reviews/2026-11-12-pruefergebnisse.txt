@@ -1,0 +1,46 @@
+SDLC-Portfolio-Prüfung, 12.11.2026, lokale Arbeitsstände
+
+1. sdlc-plattform/golden-path
+   python -m unittest discover -s tests -v
+   Ran 12 tests in 0.006s / OK
+
+2. company-mcp/backend
+   mvnw.cmd -q -DskipTests compile
+   Exit 0
+
+3. company-mcp/backend
+   mvnw.cmd -q -Dtest=GatewayEndpointsTest test
+   Exit 1
+   Tests run: 6, Failures: 0, Errors: 6, Skipped: 0
+   Dependency chain: chatCompletionsController -> gatewayService -> testResponseCatalog
+   No qualifying bean of type 'com.fasterxml.jackson.databind.ObjectMapper' available.
+   Vollbericht der lokalen Ausführung: company-mcp/backend/target/surefire-reports/de.adesso.ccr.gateway.GatewayEndpointsTest.txt
+
+4. SpecLab/frontend
+   npm run build
+   Exit 0, tsc -b und Vite-Produktionsbuild erfolgreich.
+   node scripts/check-theme-contrast.mjs
+   Theme contrast OK (22 pairs, light and dark).
+
+5. Laufende Container
+   docker ps: SpecLab, ACTOR, openwiki und zwei Datenbanken healthy.
+   Collector und Tempo laufen. Ein laufender Prozess ist kein Exportnachweis.
+   docker port sdlc-golden-path-tempo-1: keine Ausgabe.
+   docker compose logs --tail 12 otel-collector:
+   Exporting failed. Will retry ... lookup tempo on 127.0.0.11:53: no such host
+   Daneben meldet debug exporter tatsächlich empfangene resource spans/spans.
+
+6. Browser: SpecLab mit lokalem Demo-Konto
+   Desktop 1280 x 800: Login und angemeldete Startseite sichtbar.
+   Mobil 390 x 844: innerWidth=390, documentElement.scrollWidth=943.
+   nav.width=240, main.width=135, main.x=240.
+   Screenshots unter assets/2026-11-12-speclab-{desktop,mobile}.png.
+   Keine vollständige Rollen-, Screenreader-, Browser- oder E2E-Matrix durchgeführt.
+
+7. Vorhandener Golden-Path-Lauf dieser Sitzung, nicht erneut als Gesamtprüfung ausgeführt
+   out/2026-11-12T072115Z-f18a7727-lauf.json
+   Health: SpecLab/ACTOR/openwiki accepted.
+   SpecLab create_approve_export accepted; ACTOR import accepted HTTP 201.
+   trace.tempo failed: services=[], missing=speclab/actor/openwiki.
+
+Es wurden im Rahmen dieser Analyse keine Produktfehler behoben und keine Änderungen gepusht.
