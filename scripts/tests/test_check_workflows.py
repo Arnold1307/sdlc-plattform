@@ -177,6 +177,34 @@ class CheckWorkflowsTest(unittest.TestCase):
         with_ = self.step_with("osv-scanner", "google/osv-scanner-action/")
         self.assertEqual(str(with_.get("fail-on-vuln")).lower(), "true")
 
+    # WS-21 T6, WS-22 T4: Ereignisse, die die Workflows senden
+
+    def test_real_workflows_send_required_events(self):
+        for name, events in self.mod.REQUIRED_EVENTS.items():
+            doc = self.mod.parse_yaml((WORKFLOWS / name).read_text(encoding="utf-8"))
+            self.assertEqual(self.mod.event_problems(doc, name, events), [], name)
+
+    def test_missing_event_is_reported(self):
+        self.write(
+            "deploy.yml",
+            "on:\n  workflow_call: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n"
+            "      - name: senden\n"
+            "        run: |\n"
+            "          jq -n '{event_type: \"release.deployed\"}'\n",
+        )
+        problems = self.mod.check_file(self.root / "deploy.yml", self.mod.REQUIRED_REUSABLE)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("release.rolled_back", problems[0])
+
+    def test_event_only_in_comment_is_not_counted(self):
+        self.write(
+            "test-stages.yml",
+            "# event_type: \"test.completed\"\non:\n  workflow_call: {}\njobs: {}\n",
+        )
+        problems = self.mod.check_file(self.root / "test-stages.yml", ())
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("test.completed", problems[0])
+
 
 if __name__ == "__main__":
     unittest.main()

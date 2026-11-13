@@ -56,8 +56,8 @@ otel-cli exec --endpoint localhost:4317 --service sdlc-smoke --name smoke-span -
 Ohne otel-cli per OTLP/HTTP:
 
 ```bash
-curl -sS -X POST http://localhost:4318/v1/traces ^
-  -H "Content-Type: application/json" ^
+curl -sS -X POST http://localhost:4318/v1/traces \
+  -H "Content-Type: application/json" \
   -d "{\"resourceSpans\":[{\"resource\":{\"attributes\":[{\"key\":\"service.name\",\"value\":{\"stringValue\":\"sdlc-smoke\"}}]},\"scopeSpans\":[{\"spans\":[{\"traceId\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"spanId\":\"bbbbbbbbbbbbbbbb\",\"name\":\"smoke\",\"kind\":1,\"startTimeUnixNano\":\"1000000000\",\"endTimeUnixNano\":\"2000000000\"}]}]}]}"
 ```
 
@@ -84,6 +84,8 @@ Keine Prompt-Inhalte, Spec-Texte oder personenbezogenen Daten in Span-Attributen
 | `dashboards/sdlc-slo-<dienst>.json` | Grafana-Standard-Dashboard je Dienst (RED, Service-Ziel, Fehlerbudget, Deploy-Annotation) |
 | `runbooks/` | `RUNBOOK-TEMPLATE.md` und je Dienst eine Seite (Besitzer als Platzhalter) |
 | `scripts/probe.py` | synthetischer Prober (Health und fachlicher Endpunkt), `--once` für einen Lauf |
+| `scripts/slo_yaml.py` | enger YAML-Parser für `slo/*.yaml` (nur Mappings und Skalare), von `slo-rules.py` genutzt |
+| `scripts/tests/` | 30 Tests für Prober und Regelgenerator (`test_probe.py`, `test_slo_rules.py`) |
 
 Regeln erzeugen und Tests ausführen (aus `sdlc-plattform/observability`):
 
