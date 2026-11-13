@@ -31,10 +31,12 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 | 17 | Freigabe der Eval-Exporte | [Spec](specs/17-eval-datenschutz.md) | [Aufgaben](tasks/17-eval-datenschutz.md) | 1 (Entscheidung), 3 (Nutzung) | blockiert 11 für Realdaten |
 | 18 | Schnitt und Reihenfolge | [Spec](specs/18-schnitt-und-reihenfolge.md) | [Aufgaben](tasks/18-schnitt-und-reihenfolge.md) | **Angenommen** 10.11.2026 | steuert Reihenfolge |
 | 19 | Abnahmefähigkeit und Bedienqualität | [Spec](specs/19-abnahme-und-bedienqualitaet.md) | [Aufgaben](tasks/19-abnahme-und-bedienqualitaet.md) | Entwurf 12.11.2026 | konkretisiert Abnahme von 02/03/05/06/12/13 |
-| 20 | Architektur- und Design-Stufe | [Spec](specs/20-architektur-und-design.md) | [Aufgaben](tasks/20-architektur-und-design.md) | Entwurf 13.11.2026 | 01, 05, 06 |
-| 21 | Testausführung, Testumgebungen, Testdaten | [Spec](specs/21-testausfuehrung.md) | [Aufgaben](tasks/21-testausfuehrung.md) | Entwurf 13.11.2026 (T2 teilweise lokal) | 05, 06, 09, 12 |
-| 22 | Auslieferung und Umgebungen | [Spec](specs/22-auslieferung-und-umgebungen.md) | [Aufgaben](tasks/22-auslieferung-und-umgebungen.md) | Entwurf 13.11.2026 | 06, 12, 21 |
-| 23 | Betrieb: Service-Ziele, Alarmierung, Bereitschaft | [Spec](specs/23-betrieb-slo-und-alarmierung.md) | [Aufgaben](tasks/23-betrieb-slo-und-alarmierung.md) | Entwurf 13.11.2026 | 02, 10, 22 |
+| 20 | Architektur- und Design-Stufe | [Spec](specs/20-architektur-und-design.md) | [Aufgaben](tasks/20-architektur-und-design.md) | Entwurf 13.11.2026; T6 lokal umgesetzt, übrige geplant | 01, 05, 06 |
+| 21 | Testausführung, Testumgebungen, Testdaten | [Spec](specs/21-testausfuehrung.md) | [Aufgaben](tasks/21-testausfuehrung.md) | Entwurf 13.11.2026; T1, T5, T8 lokal, T2 teilweise | 05, 06, 09, 12 |
+| 22 | Auslieferung und Umgebungen | [Spec](specs/22-auslieferung-und-umgebungen.md) | [Aufgaben](tasks/22-auslieferung-und-umgebungen.md) | Entwurf 13.11.2026; T1, T2, T7 als Dateien lokal, nicht ausgeführt; Zielplattform offen | 06, 12, 21 |
+| 23 | Betrieb: Service-Ziele, Alarmierung, Bereitschaft | [Spec](specs/23-betrieb-slo-und-alarmierung.md) | [Aufgaben](tasks/23-betrieb-slo-und-alarmierung.md) | Entwurf 13.11.2026; T1, T3 bis T7 lokal (30 Tests grün), T2 offen | 02, 10, 22 |
+
+**Übersichten zu Skripten und Workflows:** [scripts/README.md](scripts/README.md) (Skripte, Aufruf, Tests) · [.github/workflows/README.md](.github/workflows/README.md) (Workflows und Gates) · [observability/README.md](observability/README.md) (Stack, Alerting, Prober).
 
 **Projektübersicht, 13.11.2026:** [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md) – alle Projekte, Zusammenhänge, SDLC-Abdeckung, Lücken und Verbesserungen. WS-20 bis WS-23 schließen die dort festgestellten Lücken in Design, Test, Auslieferung und Betrieb.
 

@@ -6,6 +6,9 @@ Prüfungen:
    Lokale Referenzen (./...) sind ausgenommen.
 3. Keine Klartext-Geheimnisse: bekannte Token-Formate in beliebigen Werten sowie Literalwerte
    unter Schlüsseln wie password, token, secret, api-key. Ausdrücke ${{ ... }} sind erlaubt.
+4. Ereignisse: Jeder Workflow aus REQUIRED_EVENTS enthält in einem Wert (z. B. einem run-Block)
+   den Text `event_type: "<typ>"` für jedes genannte Ereignis. Kommentare zählen nicht (WS-21 T6, WS-22 T4).
+   Fehlt die Datei im Verzeichnis, meldet diese Prüfung nichts; das deckt der Test am echten Verzeichnis ab.
 
 YAML-Parser: PyYAML ist in dieser Umgebung nicht installiert. Genutzt wird js-yaml aus einem
 vorhandenen node_modules (nur lesend, über node). Pfad: Umgebungsvariable SDLC_JS_YAML
@@ -25,6 +28,11 @@ from pathlib import Path
 DEFAULT_DIR = Path(__file__).resolve().parents[1] / ".github" / "workflows"
 DEFAULT_JS_YAML = Path(r"C:\Develop\SDLC\SpecLab\frontend\node_modules\js-yaml")
 REQUIRED_REUSABLE = ("security.yml",)
+# Ereignisse, die ein Workflow senden muss (Struktur, nicht Ausführung)
+REQUIRED_EVENTS = {
+    "test-stages.yml": ("test.completed",),
+    "deploy.yml": ("release.deployed", "release.rolled_back"),
+}
 
 PINNED_REF = re.compile(
     r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@(v?\d+(\.\d+){0,2}|[0-9a-f]{40})$"
@@ -117,6 +125,16 @@ def secret_problems(doc, name):
     return problems
 
 
+def event_problems(doc, name, events):
+    texts = [value for _, _, value in walk(doc) if isinstance(value, str)]
+    problems = []
+    for event in events:
+        marker = f'event_type: "{event}"'
+        if not any(marker in text for text in texts):
+            problems.append(f"{name}: Ereignis {event} wird nicht gesendet (kein Schritt mit {marker})")
+    return problems
+
+
 def check_file(path, required):
     doc = parse_yaml(path.read_text(encoding="utf-8")) or {}
     problems = []
@@ -124,6 +142,7 @@ def check_file(path, required):
         problems += workflow_call_problems(doc, path.name)
     problems += unpinned_problems(doc, path.name)
     problems += secret_problems(doc, path.name)
+    problems += event_problems(doc, path.name, REQUIRED_EVENTS.get(path.name, ()))
     return problems
 
 
