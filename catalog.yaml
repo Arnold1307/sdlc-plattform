@@ -241,11 +241,13 @@ projekte:
       - "sdlc-event/v1"
       - "sdlc-evidence/v1"
     produziert_ereignisse: []
-    # spec.approved und release.deployed sind im Code belegt (EvidenceBuilder, EvidenceService).
-    # test.completed und release.rolled_back sind geplant, nicht im Code.
+    # EventStore/EvidenceBuilder verarbeiten release.deployed, release.rolled_back,
+    # spec.approved, test.completed u.a.; Empfang belegt keinen echten Produktiv-Deploy.
     konsumiert_ereignisse:
       - "release.deployed"
+      - "release.rolled_back"
       - "spec.approved"
+      - "test.completed"
     owner: "zu benennen"
     status: "aktiv"
     slo: "observability/slo/company-mcp.yaml"
