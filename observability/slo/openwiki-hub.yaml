@@ -1,0 +1,19 @@
+# SLO-Ziele openwiki hub (WS-23 T1, A-1). VORSCHLAG: Zielwerte sind nicht vereinbart.
+# Zentral in observability/slo/ statt im Repo des Dienstes (Abweichung, siehe observability/README.md).
+# Metriknamen und Labelname sind fuer Node ungeprueft (WS-23 T2 offen): Annahme nach dem Prometheus-Schema.
+service: openwiki-hub
+window: 28d
+metrics:
+  requests_total: http_request_duration_seconds_count
+  requests_bucket: http_request_duration_seconds_bucket
+  error_selector: 'status_code=~"5.."'
+objectives:
+  availability:
+    target: 0.995          # Startwert laut Spec A-1
+  latency:
+    target: 0.95
+    threshold_seconds: 0.3 # VORSCHLAG
+probe:
+  health_url: http://localhost:8083/healthz
+  functional_url: http://localhost:8083/api/projects
+  functional_expect: 200

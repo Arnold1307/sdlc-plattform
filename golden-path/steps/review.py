@@ -16,7 +16,7 @@ from pathlib import Path
 
 
 PIPELINE_SRC = Path(__file__).resolve().parents[3] / "Pipeline" / "src"
-CONTRACTS_SRC = Path(__file__).resolve().parents[3] / "sdlc-contracts" / "python"
+CONTRACTS_SRC = Path(__file__).resolve().parents[3] / "sdlc-contracts" / "python" / "src"
 
 
 def _pythonpath() -> str:
@@ -44,11 +44,15 @@ def _run(cmd: list[str], *, cwd: Path | None = None) -> subprocess.CompletedProc
 
 def prepare_workdir(root: Path, workdir: Path) -> Path:
     """Klonnt das Demo-Bundle und holt main + feature/passwd-reset."""
+    output_root = (root / "out").resolve()
+    target = workdir.resolve()
+    if target == output_root or not target.is_relative_to(output_root):
+        raise RuntimeError(f"Arbeitsverzeichnis muss unter {output_root} liegen: {workdir}")
     bundle = root / "demo" / "demo-repo.bundle"
     if not bundle.is_file():
         raise RuntimeError(f"Demo-Bundle fehlt: {bundle}")
     if workdir.exists():
-        shutil.rmtree(workdir)
+        shutil.rmtree(target)
     workdir.mkdir(parents=True, exist_ok=True)
     clone = _run(["git", "clone", str(bundle), str(workdir)])
     if clone.returncode != 0:
@@ -130,6 +134,14 @@ def run_change(
     return change_path
 
 
+def _otlp_base_endpoint(value: str) -> str:
+    """OTEL_EXPORTER_OTLP_ENDPOINT ist eine Basis-URL; der OTLP-Exporter haengt /v1/traces selbst an."""
+    base = value.strip().rstrip("/")
+    if base.endswith("/v1/traces"):
+        base = base[: -len("/v1/traces")]
+    return base
+
+
 def run_handoff(
     *,
     report_path: Path,
@@ -138,6 +150,7 @@ def run_handoff(
     actor_url: str,
     token: str,
     commit: str,
+    trace_id: str | None = None,
 ) -> dict:
     """pruefstand-handoff mit Delivery an ACTOR."""
     handoff_path.parent.mkdir(parents=True, exist_ok=True)
@@ -145,6 +158,13 @@ def run_handoff(
     env = os.environ.copy()
     env["PYTHONPATH"] = _pythonpath()
     env["PRUEFSTAND_ACTOR_TOKEN"] = token
+    if trace_id is not None:
+        env["TRACEPARENT"] = f"00-{trace_id}-{uuid.uuid4().hex[:16]}-01"
+    # The runner executes on the host; Compose's collector DNS name is only
+    # valid inside containers. Keep the host exporter independently configurable.
+    env["OTEL_EXPORTER_OTLP_ENDPOINT"] = _otlp_base_endpoint(
+        os.environ.get("PRUEFSTAND_OTLP_ENDPOINT", "http://localhost:4318")
+    )
     proc = subprocess.run(
         [
             sys.executable,
@@ -281,6 +301,7 @@ def run_steps_3_to_5(
         actor_url=actor_url,
         token=handoff_token,
         commit=commit,
+        trace_id=trace_id,
     )
     feedback = post_human_feedback(
         actor_url=actor_url,

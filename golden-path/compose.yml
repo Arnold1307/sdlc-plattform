@@ -110,7 +110,7 @@ services:
       GITLAB_TOKEN: ${GITLAB_TOKEN:-glpat-golden-path-placeholder}
       OPENWIKI_HUB_WEBHOOK_TOKEN: ${OPENWIKI_HUB_WEBHOOK_TOKEN:-golden-path-webhook}
       OPENWIKI_HUB_DATA_DIR: /data
-      SDLC_OTEL_ENABLED: ${SDLC_OTEL_ENABLED:-false}
+      SDLC_OTEL_ENABLED: ${SDLC_OTEL_ENABLED:-true}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318/v1/traces}
     ports:
       - "8083:8080"
@@ -152,9 +152,19 @@ services:
       - gp-tempo-data:/var/tempo
     ports:
       - "3200:3200"
+    networks:
+      default:
+        aliases:
+          - tempo
 
 volumes:
   gp-speclab-pg:
   gp-actor-pg:
   gp-openwiki-data:
   gp-tempo-data:
+
+networks:
+  default:
+    # Shared with ../observability/compose.yml so service DNS names resolve
+    # across the two Compose projects.
+    name: sdlc-observability_default

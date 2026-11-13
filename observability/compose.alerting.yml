@@ -1,0 +1,38 @@
+# Overlay: Alerting fuer den lokalen Observability-Stack (WS-23 T4, A-3, A-4).
+# Ergaenzt ./compose.yml. Ohne dieses Overlay bleibt der Stack unveraendert.
+#
+# Konfiguration pruefen (ohne Start):
+#   docker compose -f observability/compose.yml -f observability/compose.alerting.yml config -q
+# Start (nur bei Bedarf):
+#   docker compose -f observability/compose.yml -f observability/compose.alerting.yml up -d
+#
+# Alertmanager: http://localhost:9093
+# Regeln stammen aus observability/scripts/slo-rules.py (Ausgabe in alerting/rules/).
+
+services:
+  prometheus:
+    volumes:
+      # Ersetzt die Basis-Konfiguration durch die Variante mit rule_files und alerting
+      - ./alerting/prometheus.alerting.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerting/rules:/etc/prometheus/rules:ro
+    depends_on:
+      - alertmanager
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "9093:9093"
+
+  grafana:
+    volumes:
+      # Standard-Dashboards aus observability/dashboards (WS-23 T5, A-5)
+      - ./dashboards:/etc/grafana/provisioning/dashboards/json:ro
+
+volumes:
+  alertmanager-data:

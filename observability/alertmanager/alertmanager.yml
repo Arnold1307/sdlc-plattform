@@ -1,0 +1,58 @@
+# Alertmanager-Konfiguration (WS-23 T4, A-4).
+# Weiterleitung nach Schwere. Die Zustellung geht an einen Webhook in company-mcp,
+# der einen offenen Incident anlegt (WS-23 A-4, bis WS-10 T1 entschieden ist).
+#
+# PLATZHALTER: Der Endpunkt /api/v1/incidents/webhook ist in company-mcp NOCH NICHT IMPLEMENTIERT.
+# Bis dahin schlagen Zustellungen fehl; Alertmanager wiederholt sie.
+# Der Dienst-Name steht im Label service; die Zuordnung zu Bereitschaftsgruppen ist offen
+# (Besitzer in observability/runbooks/, Rotation noch nicht festgelegt).
+
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: bereitschaft-default
+  group_by: [service, alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    # Nur Dashboard, keine Benachrichtigung (Fehlerquote, siehe Spec Risiko Alarmflut)
+    - matchers:
+        - severity="info"
+      receiver: nur-dashboard
+    - matchers:
+        - severity="critical"
+      receiver: bereitschaft-kritisch
+    - matchers:
+        - severity="warning"
+      receiver: bereitschaft-warnung
+
+receivers:
+  - name: nur-dashboard
+
+  - name: bereitschaft-kritisch
+    webhook_configs:
+      - url: http://company-mcp:8080/api/v1/incidents/webhook  # PLATZHALTER, noch nicht implementiert
+        send_resolved: true
+        max_alerts: 0
+
+  - name: bereitschaft-warnung
+    webhook_configs:
+      - url: http://company-mcp:8080/api/v1/incidents/webhook  # PLATZHALTER, noch nicht implementiert
+        send_resolved: true
+        max_alerts: 0
+
+  - name: bereitschaft-default
+    webhook_configs:
+      - url: http://company-mcp:8080/api/v1/incidents/webhook  # PLATZHALTER, noch nicht implementiert
+        send_resolved: true
+        max_alerts: 0
+
+# Ist ein Dienst nicht erreichbar, werden seine Burn-Rate-Alarme unterdrueckt (gleiche Dienst-Labels).
+inhibit_rules:
+  - source_matchers:
+      - alertname=~"SLO_.*_nicht_erreichbar"
+    target_matchers:
+      - kind="burn"
+    equal: [service]

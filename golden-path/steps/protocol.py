@@ -1,15 +1,26 @@
-"""Laufprotokoll-Validierung und Schritt 8 (simuliertes release.deployed)."""
+"""Laufprotokoll-Validierung und Schritt 8 (release.deployed: simuliert oder gegen company-mcp).
+
+Modus per GOLDEN_PATH_RELEASE_MODE: "simulated" (Standard) oder "staging" (echter Aufruf des
+Ereignis-Endpunkts POST /api/v1/events, WS-22 T5). Nur Standardbibliothek.
+"""
 
 from __future__ import annotations
 
 import json
+import time
+import urllib.error
+import urllib.request
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schema" / "lauf.schema.json"
+
+RELEASE_MODE_ENV = "GOLDEN_PATH_RELEASE_MODE"
+RELEASE_MODES = ("simulated", "staging")
+DEFAULT_RELEASE_MODE = "simulated"
 
 
 def _now() -> str:
@@ -113,3 +124,162 @@ def simulate_release_deployed(*, trace_id: str, merge_sha: str | None = None) ->
         },
         "at": _now(),
     }
+
+
+def release_mode(environ: Mapping[str, str]) -> str:
+    """Liefert den Modus für Schritt 8; leer = simulated. Unbekannte Werte sind ein Fehler."""
+    mode = (environ.get(RELEASE_MODE_ENV) or "").strip() or DEFAULT_RELEASE_MODE
+    if mode not in RELEASE_MODES:
+        raise ValueError(f"{RELEASE_MODE_ENV}={mode!r} unbekannt (erlaubt: {', '.join(RELEASE_MODES)})")
+    return mode
+
+
+def build_release_deployed_event(
+    *,
+    trace_id: str,
+    release_id: str,
+    environment: str,
+    commit_from: str,
+    commit_to: str,
+    image_digest: str,
+    merged_tasks: list[str],
+) -> dict[str, Any]:
+    """sdlc-event/v1 mit event_type release.deployed (Payload vorläufig, siehe sdlc-contracts)."""
+    return {
+        "event_id": str(uuid.uuid4()),
+        "event_type": "release.deployed",
+        "occurred_at": _now(),
+        "trace_id": trace_id,
+        "source": {"system": "golden-path", "instance": "golden-path-local"},
+        "payload": {
+            "release_id": release_id,
+            "environment": environment,
+            "commit_range": {"from": commit_from, "to": commit_to},
+            "image_digest": image_digest,
+            "merged_tasks": list(merged_tasks),
+        },
+    }
+
+
+def _json_or_text(raw: bytes) -> Any:
+    text = raw.decode("utf-8", errors="replace")
+    try:
+        return json.loads(text) if text else {}
+    except json.JSONDecodeError:
+        return text
+
+
+def post_event(url: str, event: dict[str, Any], *, token: str, tenant_id: str, timeout: float = 10.0) -> tuple[int, Any]:
+    """POST eines Ereignisses. Gibt (HTTP-Status, Antwort) zurück; 0 = keine Verbindung."""
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(event).encode("utf-8"),
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "X-Company-Mcp-Token": token,
+            "X-SDLC-Tenant-Id": tenant_id,
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, _json_or_text(resp.read())
+    except urllib.error.HTTPError as exc:
+        try:
+            return exc.code, _json_or_text(exc.read())
+        finally:
+            exc.close()
+    except (urllib.error.URLError, OSError) as exc:
+        return 0, {"error": str(getattr(exc, "reason", exc))}
+
+
+def _find_detail(results: list[dict[str, Any]], key: str) -> Any:
+    for step in reversed(results):
+        detail = step.get("detail")
+        if isinstance(detail, dict) and detail.get(key):
+            return detail[key]
+    return None
+
+
+def release_deployed_staging(
+    environ: Mapping[str, str],
+    *,
+    trace_id: str,
+    results: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Schritt 8 im Modus staging: sendet release.deployed an company-mcp und liefert den Protokollschritt.
+
+    Fehlende Konfiguration oder ein unbekannter Commit-Bereich brechen ab, bevor es einen Aufruf gibt.
+    Das Token erscheint nie im Protokoll.
+    """
+    started = time.perf_counter()
+
+    def step(status: str, http_status: int, detail: Any, event_id: str | None = None, receipt: dict | None = None) -> dict[str, Any]:
+        return {
+            "step": "release.deployed",
+            "status": status,
+            "http_status": http_status,
+            "duration_ms": int((time.perf_counter() - started) * 1000),
+            "detail": detail,
+            "event_id": event_id,
+            "receipt": receipt,
+            "at": _now(),
+        }
+
+    url = (environ.get("COMPANY_MCP_EVENTS_URL") or "").strip()
+    token = (environ.get("COMPANY_MCP_SERVICE_TOKEN") or "").strip()
+    tenant_id = (environ.get("COMPANY_MCP_TENANT_ID") or "").strip()
+    image_digest = (environ.get("GOLDEN_PATH_IMAGE_DIGEST") or "").strip()
+    release_id = (environ.get("GOLDEN_PATH_RELEASE_ID") or "").strip()
+
+    missing = [
+        name
+        for name, value in (
+            ("COMPANY_MCP_EVENTS_URL", url),
+            ("COMPANY_MCP_SERVICE_TOKEN", token),
+            ("COMPANY_MCP_TENANT_ID", tenant_id),
+            ("GOLDEN_PATH_IMAGE_DIGEST", image_digest),
+            ("GOLDEN_PATH_RELEASE_ID", release_id),
+        )
+        if not value
+    ]
+    if missing:
+        return step("failed", 0, f"Konfiguration fehlt: {', '.join(missing)}. Kein Aufruf ausgeführt.")
+
+    commit_from = _find_detail(results, "baseSha")
+    commit_to = _find_detail(results, "mergeSha")
+    if not commit_from or not commit_to:
+        return step("failed", 0, "Commit-Bereich unbekannt: Schritt wiki.merge (baseSha, mergeSha) fehlt.")
+
+    task_id = _find_detail(results, "taskId")
+    event = build_release_deployed_event(
+        trace_id=trace_id,
+        release_id=release_id,
+        environment="staging",
+        commit_from=str(commit_from),
+        commit_to=str(commit_to),
+        image_digest=image_digest,
+        merged_tasks=[str(task_id)] if task_id else [],
+    )
+    http_status, body = post_event(url, event, token=token, tenant_id=tenant_id)
+    receipt = body if isinstance(body, dict) else None
+    receipt_status = str((receipt or {}).get("status", "")).lower()
+    accepted = (http_status == 201 and receipt_status == "accepted") or (
+        http_status == 200 and receipt_status == "duplicate"
+    )
+    detail: Any = {
+        "event": "release.deployed",
+        "release_id": release_id,
+        "environment": "staging",
+        "commitRange": {"from": event["payload"]["commit_range"]["from"], "to": event["payload"]["commit_range"]["to"]},
+        "imageDigest": image_digest,
+    }
+    if not accepted:
+        detail = {**detail, "error": body}
+    return step(
+        "accepted" if accepted else "failed",
+        http_status,
+        detail,
+        event_id=event["event_id"],
+        receipt=receipt,
+    )

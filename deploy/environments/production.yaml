@@ -1,0 +1,12 @@
+# WS-22 A-1, A-3: Umgebung production. Ohne Geheimnisse; Werte kommen aus dem Secret-Speicher der CI bzw. der Zielplattform.
+# Freigabe: Gate 3 in SpecLab. Der Deploy-Workflow bricht ohne Freigabe vor dem Deploy ab (deploy.yml, Schritt "Gate 3").
+name: production
+zieladresse: "PLATZHALTER-production"     # Zielplattform offen (WS-22 Risiko)
+health_url: "PLATZHALTER-production/health" # Zielplattform offen
+freigabe_erforderlich: true
+freigabe_gate: 3
+freigabe_variable: SPECLAB_RELEASE_API    # Variable (kein Geheimnis) mit der API-Basis-URL
+secret_namen:                             # nur Namen, keine Werte
+  - SPECLAB_TOKEN
+  - COSIGN_PRIVATE_KEY
+  - COSIGN_PASSWORD

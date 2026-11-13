@@ -127,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--steps-8",
         action="store_true",
-        help="Simuliertes release.deployed und Protokoll-Validierung (WS-05 T7)",
+        help="release.deployed (simuliert, oder staging per GOLDEN_PATH_RELEASE_MODE), Nachweis-Pruefung AK-1 im Modus staging (WS-06 T10) und Protokoll-Validierung (WS-05 T7, WS-22 T5)",
     )
     parser.add_argument(
         "--check-trace",
@@ -139,6 +139,10 @@ def main(argv: list[str] | None = None) -> int:
         help="ACTOR-Task-UUID fuer Schritte 3–5 (sonst Import, ACTOR_TASK_ID oder latest-lauf.json)",
     )
     args = parser.parse_args(argv)
+    if not args.check_only and not any((
+        args.import_demo, args.steps_1_2, args.steps_3_5, args.steps_6_7, args.steps_8,
+    )):
+        args.steps_1_2 = args.steps_3_5 = args.steps_6_7 = args.steps_8 = True
 
     speclab = _env("SPECLAB_URL", "http://localhost:8081")
     actor = _env("ACTOR_URL", "http://localhost:8082")
@@ -540,7 +544,12 @@ def main(argv: list[str] | None = None) -> int:
         merge_sha_for_release = None
 
     if args.steps_8:
-        from steps.protocol import simulate_release_deployed
+        from steps.protocol import (
+            RELEASE_MODE_ENV,
+            release_deployed_staging,
+            release_mode,
+            simulate_release_deployed,
+        )
 
         pause_if_requested(args.pause, "release.deployed", actor)
         if merge_sha_for_release is None:
@@ -549,10 +558,34 @@ def main(argv: list[str] | None = None) -> int:
                 if isinstance(detail, dict) and detail.get("mergeSha"):
                     merge_sha_for_release = detail["mergeSha"]
                     break
-        results.append(
-            simulate_release_deployed(trace_id=trace_id, merge_sha=merge_sha_for_release)
-        )
-        print("  release.deployed: accepted (simulated)")
+        try:
+            mode = release_mode(os.environ)
+        except ValueError as exc:
+            print(f"Schritt 8 (release.deployed): {exc}", file=sys.stderr)
+            _write_out(run_id, trace_id, results)
+            return 1
+        if mode == "staging":
+            # WS-22 T5: echter Aufruf des Ereignis-Endpunkts gegen die lokale staging-Umgebung.
+            step = release_deployed_staging(os.environ, trace_id=trace_id, results=results)
+            results.append(step)
+            print(f"  release.deployed: {step['status']}")
+            if step["status"] != "accepted":
+                _write_out(run_id, trace_id, results)
+                return 1
+        else:
+            results.append(
+                simulate_release_deployed(trace_id=trace_id, merge_sha=merge_sha_for_release)
+            )
+            print("  release.deployed: accepted (simulated)")
+        if os.environ.get(RELEASE_MODE_ENV, "").strip():
+            from steps.evidence import run_evidence_step
+
+            evidence = run_evidence_step(os.environ, mode=mode, results=results)
+            results.append(evidence)
+            _print_evidence(evidence)
+            if evidence["status"] == "failed":
+                _write_out(run_id, trace_id, results)
+                return 1
         if not args.check_trace:
             path = _write_out(run_id, trace_id, results, validate=True)
             return 0 if path is not None else 1
@@ -582,11 +615,31 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def _print_evidence(step: dict) -> None:
+    detail = step.get("detail")
+    if step["status"] == "skipped":
+        print(f"  evidence.ak1: {detail}")
+        return
+    if not isinstance(detail, dict) or "error" in detail:
+        error = detail.get("error") if isinstance(detail, dict) else detail
+        print(f"  evidence.ak1: failed ({error})")
+        return
+    print(
+        f"  evidence.ak1: {detail['ak1']} (Release {detail['releaseId']}, "
+        f"Revision {detail['revision']}, Hash {detail['hash']})"
+    )
+    for gap in detail["gaps"]:
+        tag = "AK-1" if gap["ak1"] else "ohne AK-1-Bezug"
+        print(f"    Lücke {gap['code']} bei {gap['subject']}: {gap['reason']} [{tag}]")
+    for violation in detail["violations"]:
+        print(f"    - {violation}")
+
+
 def _append_trace_check(results: list[dict], *, tempo_url: str, trace_id: str) -> bool:
     from steps.trace import check_trace
 
     started = time.perf_counter()
-    checked = check_trace(tempo_url=tempo_url, trace_id=trace_id, require_pruefstand=False)
+    checked = check_trace(tempo_url=tempo_url, trace_id=trace_id, require_pruefstand=True)
     ok = bool(checked.get("ok"))
     results.append(
         {

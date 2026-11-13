@@ -9,7 +9,7 @@ import urllib.request
 from typing import Any
 
 
-# Erwartete service.name-Werte in Tempo (Teilstring-Match, case-insensitive).
+# Erwartete service.name-Werte in Tempo (exakte Aliase, case-insensitive).
 EXPECTED_SERVICES = (
     ("speclab", ("speclab",)),
     ("actor", ("actor",)),
@@ -119,7 +119,7 @@ def match_expected_services(found: set[str]) -> dict[str, Any]:
         hit = None
         for alias in aliases:
             for name in lowered:
-                if alias in name:
+                if alias == name:
                     hit = name
                     break
             if hit:

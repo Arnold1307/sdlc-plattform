@@ -1,0 +1,399 @@
+# WS-21 T1 (A-1, AK-1): vier getrennte Teststufen als wiederverwendbarer Workflow.
+# WS-21 T6 (A-5, AK-2): nach jeder Stufe ein Ereignis test.completed an company-mcp.
+#
+# Jede Stufe ist ein eigener Job mit eigenem Status (test-stages / unit, service, contract, e2e).
+# Die Befehle kommen als Eingabe aus dem aufrufenden Repo; dieser Workflow kennt keine Repo-Befehle.
+#
+# Aufruf aus einem Repo (Beispiel):
+#   jobs:
+#     tests:
+#       uses: <owner>/sdlc-plattform/.github/workflows/test-stages.yml@main
+#       with:
+#         unit-command: npm run test:unit
+#         service-command: mvn -B verify -Pservice
+#         contract-command: python -m unittest discover -s contract
+#         e2e-command: npm run test:e2e
+#         e2e-compose-file: golden-path/compose.yml
+#       secrets: inherit
+#
+# Hinweise:
+# - Die Toolchain (JDK/Node) deklariert das Repo selbst (WS-21 T3); der Befehl setzt sie dort voraus.
+# - Der contract-command kann den Fixture-Scan aus WS-21 T5 enthalten, z. B. python <pfad>/scripts/check-fixtures.py <fixtures>.
+# - Ein roter contract-Job blockiert den Merge erst, wenn er als Pflicht-Status in der Branch-Protection steht (Repo-Einstellung, nicht hier).
+# - Die e2e-Stufe läuft auf main und vor Release verpflichtend; auf Feature-Branches setzt der Aufrufer run-e2e: false.
+#
+# test.completed (WS-21 T6):
+# - Der Befehl einer Stufe schreibt die Zähler nach test-results/<stufe>.json
+#   mit den Zahlen {"passed": n, "failed": n, "skipped": n}. Fehlt die Datei, wird das Ereignis nicht gesendet (Warnung).
+# - Variable COMPANY_MCP_EVENTS_URL (vollständige URL von POST /api/v1/events) gesetzt: gesendet.
+#   Dann Pflicht: Variable COMPANY_MCP_TENANT_ID und Secret COMPANY_MCP_SERVICE_TOKEN (Header X-Company-Mcp-Token).
+# - Variable nicht gesetzt: der Schritt überspringt mit Hinweis. Kein Netzaufruf.
+# - Der Sender läuft auch nach einer roten Stufe (if: always()), damit Rot im Nachweis ankommt.
+
+name: test-stages
+
+on:
+  workflow_call:
+    inputs:
+      unit-command:
+        description: "Unit-Tests ohne Docker"
+        required: true
+        type: string
+      service-command:
+        description: "Dienst-Tests mit Testcontainers"
+        required: true
+        type: string
+      contract-command:
+        description: "Vertragstests gegen sdlc-contracts-Fixtures"
+        required: true
+        type: string
+      e2e-command:
+        description: "End-to-End-Tests"
+        required: true
+        type: string
+      run-e2e:
+        description: "E2E-Stufe ausführen (false = Job wird übersprungen)"
+        required: false
+        type: boolean
+        default: true
+      e2e-compose-file:
+        description: "Compose-Datei der ephemeren E2E-Umgebung; leer = kein Compose-Stack"
+        required: false
+        type: string
+        default: ""
+    secrets:
+      COMPANY_MCP_SERVICE_TOKEN:
+        description: "Dienst-Token für POST /api/v1/events (test.completed); nur nötig, wenn COMPANY_MCP_EVENTS_URL gesetzt ist"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Startzeit merken
+        shell: bash
+        run: echo "STAGE_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Stufe unit
+        shell: bash
+        run: ${{ inputs.unit-command }}
+
+      - name: test.completed senden (unit)
+        if: ${{ always() }}
+        shell: bash
+        env:
+          STAGE: unit
+          EVENTS_URL: ${{ vars.COMPANY_MCP_EVENTS_URL }}
+          SERVICE_TOKEN: ${{ secrets.COMPANY_MCP_SERVICE_TOKEN }}
+          TENANT_ID: ${{ vars.COMPANY_MCP_TENANT_ID }}
+        run: |
+          if [ -z "${EVENTS_URL:-}" ]; then
+            echo "::notice::COMPANY_MCP_EVENTS_URL nicht gesetzt: test.completed für ${STAGE} wird nicht gesendet."
+            exit 0
+          fi
+          counts_file="test-results/${STAGE}.json"
+          if [ ! -f "$counts_file" ]; then
+            echo "::warning::Zähler-Datei ${counts_file} fehlt: test.completed für ${STAGE} wird nicht gesendet."
+            exit 0
+          fi
+          if [ -z "${SERVICE_TOKEN:-}" ] || [ -z "${TENANT_ID:-}" ]; then
+            echo "::error::COMPANY_MCP_SERVICE_TOKEN und COMPANY_MCP_TENANT_ID sind Pflicht, wenn COMPANY_MCP_EVENTS_URL gesetzt ist."
+            exit 1
+          fi
+          if ! jq -e '{passed, failed, skipped} | all(.[]; type == "number")' "$counts_file" >/dev/null; then
+            echo "::error::${counts_file}: passed, failed und skipped müssen Zahlen sein."
+            exit 1
+          fi
+          duration=$(( $(date +%s) - ${STAGE_STARTED:-$(date +%s)} ))
+          body="$(jq -n \
+            --arg event_id "$(cat /proc/sys/kernel/random/uuid)" \
+            --arg trace_id "$(tr -d '-' < /proc/sys/kernel/random/uuid)" \
+            --arg occurred_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg instance "${GITHUB_REPOSITORY}#${GITHUB_RUN_ID}" \
+            --arg repo "$GITHUB_REPOSITORY" \
+            --arg commit "$GITHUB_SHA" \
+            --arg stage "$STAGE" \
+            --argjson duration "$duration" \
+            --slurpfile counts "$counts_file" '
+            {
+              event_id: $event_id,
+              event_type: "test.completed",
+              occurred_at: $occurred_at,
+              trace_id: $trace_id,
+              source: {system: "github-actions", instance: $instance},
+              payload: {
+                repo: $repo, commit: $commit, stage: $stage,
+                counts: ($counts[0] | {passed, failed, skipped}),
+                duration_seconds: $duration
+              }
+            }')"
+          code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 20 -X POST "$EVENTS_URL" \
+            -H 'Content-Type: application/json' \
+            -H "X-Company-Mcp-Token: ${SERVICE_TOKEN}" \
+            -H "X-SDLC-Tenant-Id: ${TENANT_ID}" \
+            --data-binary "$body" || true)"
+          if [ "$code" = "201" ] || [ "$code" = "200" ]; then
+            echo "test.completed (${STAGE}) angenommen: HTTP ${code}."
+            exit 0
+          fi
+          echo "::error::test.completed (${STAGE}) nicht angenommen: HTTP ${code:-keine Antwort}."
+          exit 1
+
+  service:
+    name: service
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Startzeit merken
+        shell: bash
+        run: echo "STAGE_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Stufe service (Testcontainers)
+        shell: bash
+        run: ${{ inputs.service-command }}
+
+      - name: test.completed senden (service)
+        if: ${{ always() }}
+        shell: bash
+        env:
+          STAGE: service
+          EVENTS_URL: ${{ vars.COMPANY_MCP_EVENTS_URL }}
+          SERVICE_TOKEN: ${{ secrets.COMPANY_MCP_SERVICE_TOKEN }}
+          TENANT_ID: ${{ vars.COMPANY_MCP_TENANT_ID }}
+        run: |
+          if [ -z "${EVENTS_URL:-}" ]; then
+            echo "::notice::COMPANY_MCP_EVENTS_URL nicht gesetzt: test.completed für ${STAGE} wird nicht gesendet."
+            exit 0
+          fi
+          counts_file="test-results/${STAGE}.json"
+          if [ ! -f "$counts_file" ]; then
+            echo "::warning::Zähler-Datei ${counts_file} fehlt: test.completed für ${STAGE} wird nicht gesendet."
+            exit 0
+          fi
+          if [ -z "${SERVICE_TOKEN:-}" ] || [ -z "${TENANT_ID:-}" ]; then
+            echo "::error::COMPANY_MCP_SERVICE_TOKEN und COMPANY_MCP_TENANT_ID sind Pflicht, wenn COMPANY_MCP_EVENTS_URL gesetzt ist."
+            exit 1
+          fi
+          if ! jq -e '{passed, failed, skipped} | all(.[]; type == "number")' "$counts_file" >/dev/null; then
+            echo "::error::${counts_file}: passed, failed und skipped müssen Zahlen sein."
+            exit 1
+          fi
+          duration=$(( $(date +%s) - ${STAGE_STARTED:-$(date +%s)} ))
+          body="$(jq -n \
+            --arg event_id "$(cat /proc/sys/kernel/random/uuid)" \
+            --arg trace_id "$(tr -d '-' < /proc/sys/kernel/random/uuid)" \
+            --arg occurred_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg instance "${GITHUB_REPOSITORY}#${GITHUB_RUN_ID}" \
+            --arg repo "$GITHUB_REPOSITORY" \
+            --arg commit "$GITHUB_SHA" \
+            --arg stage "$STAGE" \
+            --argjson duration "$duration" \
+            --slurpfile counts "$counts_file" '
+            {
+              event_id: $event_id,
+              event_type: "test.completed",
+              occurred_at: $occurred_at,
+              trace_id: $trace_id,
+              source: {system: "github-actions", instance: $instance},
+              payload: {
+                repo: $repo, commit: $commit, stage: $stage,
+                counts: ($counts[0] | {passed, failed, skipped}),
+                duration_seconds: $duration
+              }
+            }')"
+          code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 20 -X POST "$EVENTS_URL" \
+            -H 'Content-Type: application/json' \
+            -H "X-Company-Mcp-Token: ${SERVICE_TOKEN}" \
+            -H "X-SDLC-Tenant-Id: ${TENANT_ID}" \
+            --data-binary "$body" || true)"
+          if [ "$code" = "201" ] || [ "$code" = "200" ]; then
+            echo "test.completed (${STAGE}) angenommen: HTTP ${code}."
+            exit 0
+          fi
+          echo "::error::test.completed (${STAGE}) nicht angenommen: HTTP ${code:-keine Antwort}."
+          exit 1
+
+  contract:
+    name: contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Startzeit merken
+        shell: bash
+        run: echo "STAGE_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Stufe contract
+        shell: bash
+        run: ${{ inputs.contract-command }}
+
+      - name: test.completed senden (contract)
+        if: ${{ always() }}
+        shell: bash
+        env:
+          STAGE: contract
+          EVENTS_URL: ${{ vars.COMPANY_MCP_EVENTS_URL }}
+          SERVICE_TOKEN: ${{ secrets.COMPANY_MCP_SERVICE_TOKEN }}
+          TENANT_ID: ${{ vars.COMPANY_MCP_TENANT_ID }}
+        run: |
+          if [ -z "${EVENTS_URL:-}" ]; then
+            echo "::notice::COMPANY_MCP_EVENTS_URL nicht gesetzt: test.completed für ${STAGE} wird nicht gesendet."
+            exit 0
+          fi
+          counts_file="test-results/${STAGE}.json"
+          if [ ! -f "$counts_file" ]; then
+            echo "::warning::Zähler-Datei ${counts_file} fehlt: test.completed für ${STAGE} wird nicht gesendet."
+            exit 0
+          fi
+          if [ -z "${SERVICE_TOKEN:-}" ] || [ -z "${TENANT_ID:-}" ]; then
+            echo "::error::COMPANY_MCP_SERVICE_TOKEN und COMPANY_MCP_TENANT_ID sind Pflicht, wenn COMPANY_MCP_EVENTS_URL gesetzt ist."
+            exit 1
+          fi
+          if ! jq -e '{passed, failed, skipped} | all(.[]; type == "number")' "$counts_file" >/dev/null; then
+            echo "::error::${counts_file}: passed, failed und skipped müssen Zahlen sein."
+            exit 1
+          fi
+          duration=$(( $(date +%s) - ${STAGE_STARTED:-$(date +%s)} ))
+          body="$(jq -n \
+            --arg event_id "$(cat /proc/sys/kernel/random/uuid)" \
+            --arg trace_id "$(tr -d '-' < /proc/sys/kernel/random/uuid)" \
+            --arg occurred_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg instance "${GITHUB_REPOSITORY}#${GITHUB_RUN_ID}" \
+            --arg repo "$GITHUB_REPOSITORY" \
+            --arg commit "$GITHUB_SHA" \
+            --arg stage "$STAGE" \
+            --argjson duration "$duration" \
+            --slurpfile counts "$counts_file" '
+            {
+              event_id: $event_id,
+              event_type: "test.completed",
+              occurred_at: $occurred_at,
+              trace_id: $trace_id,
+              source: {system: "github-actions", instance: $instance},
+              payload: {
+                repo: $repo, commit: $commit, stage: $stage,
+                counts: ($counts[0] | {passed, failed, skipped}),
+                duration_seconds: $duration
+              }
+            }')"
+          code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 20 -X POST "$EVENTS_URL" \
+            -H 'Content-Type: application/json' \
+            -H "X-Company-Mcp-Token: ${SERVICE_TOKEN}" \
+            -H "X-SDLC-Tenant-Id: ${TENANT_ID}" \
+            --data-binary "$body" || true)"
+          if [ "$code" = "201" ] || [ "$code" = "200" ]; then
+            echo "test.completed (${STAGE}) angenommen: HTTP ${code}."
+            exit 0
+          fi
+          echo "::error::test.completed (${STAGE}) nicht angenommen: HTTP ${code:-keine Antwort}."
+          exit 1
+
+  e2e:
+    name: e2e
+    if: ${{ inputs.run-e2e }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Startzeit merken
+        shell: bash
+        run: echo "STAGE_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
+      # GitHub-hosted Runner sind pro Lauf frisch, daher frische Volumes ohne Zusatzschritt.
+      - name: Compose-Stack starten (up --wait)
+        if: ${{ inputs.e2e-compose-file != '' }}
+        shell: bash
+        env:
+          E2E_COMPOSE_FILE: ${{ inputs.e2e-compose-file }}
+        run: docker compose -f "$E2E_COMPOSE_FILE" up -d --wait
+
+      - name: Stufe e2e
+        shell: bash
+        run: ${{ inputs.e2e-command }}
+
+      - name: test.completed senden (e2e)
+        if: ${{ always() }}
+        shell: bash
+        env:
+          STAGE: e2e
+          EVENTS_URL: ${{ vars.COMPANY_MCP_EVENTS_URL }}
+          SERVICE_TOKEN: ${{ secrets.COMPANY_MCP_SERVICE_TOKEN }}
+          TENANT_ID: ${{ vars.COMPANY_MCP_TENANT_ID }}
+        run: |
+          if [ -z "${EVENTS_URL:-}" ]; then
+            echo "::notice::COMPANY_MCP_EVENTS_URL nicht gesetzt: test.completed für ${STAGE} wird nicht gesendet."
+            exit 0
+          fi
+          counts_file="test-results/${STAGE}.json"
+          if [ ! -f "$counts_file" ]; then
+            echo "::warning::Zähler-Datei ${counts_file} fehlt: test.completed für ${STAGE} wird nicht gesendet."
+            exit 0
+          fi
+          if [ -z "${SERVICE_TOKEN:-}" ] || [ -z "${TENANT_ID:-}" ]; then
+            echo "::error::COMPANY_MCP_SERVICE_TOKEN und COMPANY_MCP_TENANT_ID sind Pflicht, wenn COMPANY_MCP_EVENTS_URL gesetzt ist."
+            exit 1
+          fi
+          if ! jq -e '{passed, failed, skipped} | all(.[]; type == "number")' "$counts_file" >/dev/null; then
+            echo "::error::${counts_file}: passed, failed und skipped müssen Zahlen sein."
+            exit 1
+          fi
+          duration=$(( $(date +%s) - ${STAGE_STARTED:-$(date +%s)} ))
+          body="$(jq -n \
+            --arg event_id "$(cat /proc/sys/kernel/random/uuid)" \
+            --arg trace_id "$(tr -d '-' < /proc/sys/kernel/random/uuid)" \
+            --arg occurred_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg instance "${GITHUB_REPOSITORY}#${GITHUB_RUN_ID}" \
+            --arg repo "$GITHUB_REPOSITORY" \
+            --arg commit "$GITHUB_SHA" \
+            --arg stage "$STAGE" \
+            --argjson duration "$duration" \
+            --slurpfile counts "$counts_file" '
+            {
+              event_id: $event_id,
+              event_type: "test.completed",
+              occurred_at: $occurred_at,
+              trace_id: $trace_id,
+              source: {system: "github-actions", instance: $instance},
+              payload: {
+                repo: $repo, commit: $commit, stage: $stage,
+                counts: ($counts[0] | {passed, failed, skipped}),
+                duration_seconds: $duration
+              }
+            }')"
+          code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 20 -X POST "$EVENTS_URL" \
+            -H 'Content-Type: application/json' \
+            -H "X-Company-Mcp-Token: ${SERVICE_TOKEN}" \
+            -H "X-SDLC-Tenant-Id: ${TENANT_ID}" \
+            --data-binary "$body" || true)"
+          if [ "$code" = "201" ] || [ "$code" = "200" ]; then
+            echo "test.completed (${STAGE}) angenommen: HTTP ${code}."
+            exit 0
+          fi
+          echo "::error::test.completed (${STAGE}) nicht angenommen: HTTP ${code:-keine Antwort}."
+          exit 1
+
+      - name: Compose-Stack abbauen
+        if: ${{ always() && inputs.e2e-compose-file != '' }}
+        shell: bash
+        env:
+          E2E_COMPOSE_FILE: ${{ inputs.e2e-compose-file }}
+        run: docker compose -f "$E2E_COMPOSE_FILE" down -v --remove-orphans
