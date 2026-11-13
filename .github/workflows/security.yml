@@ -1,0 +1,193 @@
+# WS-12 T6 (A-5, AK-2): wiederverwendbarer Sicherheits-Workflow.
+#
+# Jobs (parallel, je mit eigenem Status):
+#   gitleaks     Geheimnisse im Code und in den Commits (Action gitleaks/gitleaks-action)
+#   trivy        Abhängigkeiten; bricht bei trivy-severity mit vorhandenem Fix ab
+#   semgrep      SAST mit den Regelsätzen p/java, p/typescript, p/python, p/default;
+#                bricht bei Befund mit Schwere ERROR ab
+#   bandit       Python-SAST (bandit -r auf scan-path); Bericht als Artefakt bandit-report,
+#                bricht bei Befund mit hoher Schwere (HIGH) ab
+#   osv-scanner  Abhängigkeiten gegen die OSV-Datenbank (google/osv-scanner-action);
+#                bricht bei jedem Befund ab
+#   sbom         CycloneDX-SBOM (syft über anchore/sbom-action) als Artefakt sbom-cyclonedx
+#
+# Aufruf aus einem Repo (Beispiel):
+#   jobs:
+#     security:
+#       uses: <owner>/sdlc-plattform/.github/workflows/security.yml@<fester Tag oder SHA>
+#       with:
+#         scan-path: .
+#         trivy-severity: CRITICAL
+#       secrets: inherit
+#
+# Hinweise:
+# - Gitleaks prüft das ganze Repo einschließlich der Commits eines PR (fetch-depth 0).
+#   scan-path gilt für Trivy, Semgrep, Bandit, OSV-Scanner und SBOM.
+# - Action-Herkunft: gitleaks, aquasecurity, anchore, google sind die offiziellen Organisationen der Werkzeuge.
+#   Semgrep und Bandit werden per pip aus PyPI installiert (keine Action).
+#   Festgelegte Versionen (trivy-action 0.33.1, anchore/sbom-action v0, osv-scanner-action v1.9.1,
+#   semgrep 1.100.0, bandit 1.8.3) sind offline nicht verifiziert und vor dem ersten Lauf in der CI zu prüfen.
+# - SHA-Pinning ist OFFEN: Die Commit-SHAs konnten nicht geprüft werden. Deshalb stehen hier nur Versions-Tags,
+#   keine erfundenen SHAs. Vor der Freigabe jede uses:-Referenz auf den SHA des geprüften Tags pinnen.
+# - OSV-Scanner braucht Lockfiles oder Manifeste im scan-path. Ohne sie meldet er "no package sources";
+#   das ist beim ersten Lauf in einem Repo ohne Abhängigkeiten gesondert zu prüfen.
+# - Geheimnisse werden nur über Namen referenziert. GITLEAKS_LICENSE ist optional und nur für
+#   Organisationskonten nötig.
+# - Die Vorlage ist kein Ersatz für die Branch-Protection: der Job muss als Pflicht-Status gesetzt sein.
+
+name: security
+
+on:
+  workflow_call:
+    inputs:
+      scan-path:
+        description: "Pfad im Repo, den Trivy, Semgrep und SBOM scannen (z. B. . oder backend)"
+        required: true
+        type: string
+      trivy-severity:
+        description: "Schweregrade, bei denen Trivy mit vorhandenem Fix abbricht (z. B. CRITICAL oder HIGH,CRITICAL)"
+        required: false
+        type: string
+        default: "CRITICAL"
+    secrets:
+      GITLEAKS_LICENSE:
+        description: "Lizenz für gitleaks-action bei Organisationskonten (optional)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks (Secrets)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  trivy:
+    name: trivy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Trivy (Abhängigkeiten)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: fs
+          scan-ref: ${{ inputs.scan-path }}
+          scanners: vuln
+          severity: ${{ inputs.trivy-severity }}
+          ignore-unfixed: true
+          exit-code: "1"
+
+  semgrep:
+    name: semgrep
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Semgrep installieren
+        run: python -m pip install "semgrep==1.100.0"
+
+      - name: Semgrep Scan (p/java, p/typescript, p/python, p/default)
+        env:
+          SCAN_PATH: ${{ inputs.scan-path }}
+        run: |
+          semgrep scan \
+            --config p/java \
+            --config p/typescript \
+            --config p/python \
+            --config p/default \
+            --severity ERROR --error --metrics=off "$SCAN_PATH"
+
+  bandit:
+    name: bandit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bandit installieren
+        run: python -m pip install "bandit==1.8.3"
+
+      - name: Bandit Bericht (JSON, bricht nicht ab)
+        env:
+          SCAN_PATH: ${{ inputs.scan-path }}
+        run: bandit -r "$SCAN_PATH" -f json -o bandit.json --exit-zero
+
+      - name: Bandit Bericht hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: bandit-report
+          path: bandit.json
+          if-no-files-found: error
+
+      - name: Bandit Abbruch bei hoher Schwere
+        env:
+          SCAN_PATH: ${{ inputs.scan-path }}
+        run: bandit -r "$SCAN_PATH" -lll -q
+
+  osv-scanner:
+    name: osv-scanner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: OSV-Scanner (Abhängigkeiten)
+        uses: google/osv-scanner-action/osv-scanner-action@v1.9.1
+        with:
+          scan-args: |-
+            -r
+            ${{ inputs.scan-path }}
+          fail-on-vuln: true
+          upload-sarif: false
+
+  sbom:
+    name: sbom
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: SBOM erzeugen (CycloneDX)
+        uses: anchore/sbom-action@v0
+        with:
+          path: ${{ inputs.scan-path }}
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          upload-artifact: false
+
+      - name: SBOM hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+          if-no-files-found: error

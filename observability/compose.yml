@@ -72,3 +72,7 @@ volumes:
   prometheus-data:
   loki-data:
   grafana-data:
+
+networks:
+  default:
+    name: sdlc-observability_default

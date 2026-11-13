@@ -1,0 +1,12 @@
+# WS-22 A-1: Umgebung staging. Ohne Geheimnisse; Werte kommen aus dem Secret-Speicher der CI bzw. der Zielplattform.
+# Bis die Zielplattform entschieden ist, ist staging der lokale Compose-Stack (golden-path/compose.yml).
+# Das ist ausdrücklich kein Produktionsnachweis (WS-22 Risiko).
+name: staging
+zieladresse: "PLATZHALTER-staging"        # Zielplattform offen; lokal: Compose-Stack
+health_url: "PLATZHALTER-staging/health"  # Zielplattform offen
+freigabe_erforderlich: false
+freigabe_gate: null
+freigabe_variable: null
+secret_namen:                             # nur Namen, keine Werte
+  - COSIGN_PRIVATE_KEY
+  - COSIGN_PASSWORD

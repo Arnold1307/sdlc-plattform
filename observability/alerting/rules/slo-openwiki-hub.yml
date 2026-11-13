@@ -1,0 +1,68 @@
+# Generiert durch observability/scripts/slo-rules.py aus slo.yaml. Nicht von Hand aendern.
+groups:
+  - name: slo-openwiki-hub
+    rules:
+      - alert: SLO_openwiki_hub_availability_fast
+        expr: "(sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\", status_code=~\"5..\"}[1h])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[1h])) > 14.4 * 0.005) and (sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\", status_code=~\"5..\"}[5m])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[5m])) > 14.4 * 0.005)"
+        labels:
+          service: "openwiki-hub"
+          objective: "availability"
+          speed: "fast"
+          severity: "critical"
+          kind: "burn"
+        annotations:
+          summary: "openwiki-hub: Fehlerbudget (availability) verbraucht sich 14.4-fach (schnell)"
+          description: "Burn-Rate 14.4 ueber 1h und 5m. Ziel 0.995 im Fenster 28d. Runbook: observability/runbooks/openwiki-hub.md"
+      - alert: SLO_openwiki_hub_availability_slow
+        expr: "(sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\", status_code=~\"5..\"}[6h])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[6h])) > 6 * 0.005) and (sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\", status_code=~\"5..\"}[30m])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[30m])) > 6 * 0.005)"
+        labels:
+          service: "openwiki-hub"
+          objective: "availability"
+          speed: "slow"
+          severity: "warning"
+          kind: "burn"
+        annotations:
+          summary: "openwiki-hub: Fehlerbudget (availability) verbraucht sich 6-fach (langsam)"
+          description: "Burn-Rate 6 ueber 6h und 30m. Ziel 0.995 im Fenster 28d. Runbook: observability/runbooks/openwiki-hub.md"
+      - alert: SLO_openwiki_hub_latency_fast
+        expr: "(1 - (sum(rate(http_request_duration_seconds_bucket{service=\"openwiki-hub\", le=\"0.3\"}[1h])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[1h]))) > 14.4 * 0.05) and (1 - (sum(rate(http_request_duration_seconds_bucket{service=\"openwiki-hub\", le=\"0.3\"}[5m])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[5m]))) > 14.4 * 0.05)"
+        labels:
+          service: "openwiki-hub"
+          objective: "latency"
+          speed: "fast"
+          severity: "critical"
+          kind: "burn"
+        annotations:
+          summary: "openwiki-hub: Fehlerbudget (latency) verbraucht sich 14.4-fach (schnell)"
+          description: "Burn-Rate 14.4 ueber 1h und 5m. Ziel 0.95 im Fenster 28d. Runbook: observability/runbooks/openwiki-hub.md"
+      - alert: SLO_openwiki_hub_latency_slow
+        expr: "(1 - (sum(rate(http_request_duration_seconds_bucket{service=\"openwiki-hub\", le=\"0.3\"}[6h])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[6h]))) > 6 * 0.05) and (1 - (sum(rate(http_request_duration_seconds_bucket{service=\"openwiki-hub\", le=\"0.3\"}[30m])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[30m]))) > 6 * 0.05)"
+        labels:
+          service: "openwiki-hub"
+          objective: "latency"
+          speed: "slow"
+          severity: "warning"
+          kind: "burn"
+        annotations:
+          summary: "openwiki-hub: Fehlerbudget (latency) verbraucht sich 6-fach (langsam)"
+          description: "Burn-Rate 6 ueber 6h und 30m. Ziel 0.95 im Fenster 28d. Runbook: observability/runbooks/openwiki-hub.md"
+      - alert: SLO_openwiki_hub_nicht_erreichbar
+        expr: "up{service=\"openwiki-hub\"} == 0"
+        for: 1m
+        labels:
+          service: "openwiki-hub"
+          severity: "critical"
+          kind: "erreichbarkeit"
+        annotations:
+          summary: "openwiki-hub ist nicht erreichbar"
+          description: "Scrape schlaegt seit 1 Minute fehl. Runbook: observability/runbooks/openwiki-hub.md"
+      - alert: SLO_openwiki_hub_fehlerquote
+        expr: "sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\", status_code=~\"5..\"}[10m])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[10m])) > 0.05"
+        for: 5m
+        labels:
+          service: "openwiki-hub"
+          severity: "info"
+          kind: "fehlerquote"
+        annotations:
+          summary: "openwiki-hub: 5xx-Anteil ueber 5%"
+          description: "Nur Dashboard, keine Benachrichtigung (siehe Spec WS-23, Risiko Alarmflut)."

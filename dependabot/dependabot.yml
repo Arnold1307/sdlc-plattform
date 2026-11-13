@@ -1,0 +1,56 @@
+# WS-12 T7 (A-6): zentrale Dependabot-Vorlage. Wird nicht als Ganzes übernommen.
+# Je Repo nur die Ökosysteme behalten, die dort vorkommen, und "directory" anpassen.
+# Übernahme siehe dependabot/README.md.
+#
+# Gruppierung: je Ökosystem eine Gruppe mit patterns ["*"], also ein Sammel-PR pro Ökosystem und Lauf.
+# Zeitplan: wöchentlich, montags 06:00 Berlin.
+
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    groups:
+      github-actions:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "npm"
+    directory: "/frontend"   # anpassen; Repo-Wurzel ist "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    groups:
+      npm:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "maven"
+    directory: "/backend"    # anpassen; Repo-Wurzel ist "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    groups:
+      maven:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "pip"
+    directory: "/"           # anpassen, z. B. "/backend" oder "/golden-path"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    groups:
+      pip:
+        patterns: ["*"]
+    open-pull-requests-limit: 5

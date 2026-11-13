@@ -73,6 +73,17 @@ jobs:
           cp .env.example .env
           python --version
 
+      - name: Install workspace contracts and instrumented Pruefstand
+        working-directory: repo
+        run: |
+          python -m pip install ./sdlc-contracts/python
+          python -m pip install './Pipeline[otel]'
+          python -m pip check
+
+      - name: Unit tests
+        working-directory: repo/sdlc-plattform/golden-path
+        run: python -m unittest discover -s tests -v
+
       - name: Compose up (obs)
         working-directory: repo/sdlc-plattform/golden-path
         run: docker compose --profile obs --env-file .env up -d --build --wait
@@ -80,7 +91,7 @@ jobs:
       - name: Golden Path Lauf
         working-directory: repo/sdlc-plattform/golden-path
         run: |
-          python run.py --import-demo --steps-3-5 --steps-6-7 --steps-8 --check-trace
+          python run.py --steps-1-2 --steps-3-5 --steps-6-7 --steps-8 --check-trace
 
       - name: Upload Laufprotokoll
         if: always()
@@ -93,4 +104,4 @@ jobs:
       - name: Compose down
         if: always()
         working-directory: repo/sdlc-plattform/golden-path
-        run: docker compose --profile obs --env-file .env down -v
+        run: docker compose --profile obs --env-file .env down

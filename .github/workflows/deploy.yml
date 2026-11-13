@@ -1,0 +1,368 @@
+# WS-22 T2 (A-2, A-3, AK-1, AK-3): gemeinsamer Deploy-Ablauf als wiederverwendbarer Workflow.
+#
+# Ablauf: Umgebung prüfen -> Gate 3 (nur production) -> Build -> Signatur (cosign) -> Smoke-Test
+#         -> Deploy -> Health-Check -> bei Fehler nach Deploy-Start: Rollback auf previous-version.
+#
+# PLATZHALTER - Zielplattform offen (WS-22, Nicht-Ziel und Risiko "Zielplattform fehlt"):
+#   Der Deploy-Schritt führt erst etwas aus, wenn der Aufrufer deploy-command setzt.
+#   Ohne deploy-command bricht der Workflow vor dem Deploy ab. Es wird nie ein Deploy vorgetäuscht.
+#
+# Geheimnisse (nur Namen, Werte liegen im Secret-Speicher): SPECLAB_TOKEN, COSIGN_PRIVATE_KEY, COSIGN_PASSWORD.
+#   Die Registry-Anmeldung nutzt GITHUB_TOKEN mit packages: write.
+# Variable (keine Geheimnis): SPECLAB_RELEASE_API (Basis-URL der SpecLab-API, Gate 3).
+#
+# Ereignisse (WS-22 T4, A-4): release.deployed nach grünem Health-Check, release.rolled_back nach erfolgreichem Rollback.
+#   Nur mit Variable COMPANY_MCP_EVENTS_URL; ohne sie Hinweis und Überspringen. Dann Pflicht: Variable COMPANY_MCP_TENANT_ID,
+#   Secret COMPANY_MCP_SERVICE_TOKEN und Eingabe commit-from.
+# Offen (eigene Tasks, nicht hier): SpecLab-API-Vertrag (WS-22 T3), Environment-Schutzregeln in GitHub (Repo-Einstellung).
+
+name: deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "Umgebung: dev, staging oder production"
+        required: true
+        type: string
+      version:
+        description: "Release-Kennung, z. B. v1.4.0"
+        required: true
+        type: string
+      image:
+        description: "Image-Name ohne Tag, z. B. ghcr.io/<owner>/<repo>"
+        required: true
+        type: string
+      registry:
+        description: "Container-Registry für docker/login-action"
+        required: false
+        type: string
+        default: "ghcr.io"
+      context:
+        description: "Build-Kontext"
+        required: false
+        type: string
+        default: "."
+      dockerfile:
+        description: "Pfad zum Dockerfile"
+        required: false
+        type: string
+        default: "Dockerfile"
+      smoke-command:
+        description: "Smoke-Test; erhält SMOKE_IMAGE=<image>@<digest>"
+        required: true
+        type: string
+      health-url:
+        description: "Health-Check-URL der Umgebung (siehe deploy/environments/<umgebung>.yaml)"
+        required: true
+        type: string
+      deploy-command:
+        description: "PLATZHALTER: Deploy-Befehl der Zielplattform. Leer = Abbruch vor dem Deploy. Erhält DEPLOY_IMAGE."
+        required: false
+        type: string
+        default: ""
+      rollback-command:
+        description: "Rollback-Befehl; erhält PREVIOUS_VERSION"
+        required: false
+        type: string
+        default: ""
+      previous-version:
+        description: "Vorige Version für den Rollback, vom Aufrufer aus dem Umgebungsstand"
+        required: false
+        type: string
+        default: ""
+      commit-from:
+        description: 'Commit-Anfang des Bereichs (vorige Version) für release.deployed; Pflicht, wenn COMPANY_MCP_EVENTS_URL gesetzt ist'
+        required: false
+        type: string
+        default: ""
+      merged-tasks:
+        description: 'JSON-Array der enthaltenen Tasks/MR, z. B. ["TASK-101"]; für release.deployed'
+        required: false
+        type: string
+        default: "[]"
+    secrets:
+      COMPANY_MCP_SERVICE_TOKEN:
+        description: "Dienst-Token für POST /api/v1/events (release.deployed, release.rolled_back); nur nötig, wenn COMPANY_MCP_EVENTS_URL gesetzt ist"
+        required: false
+      SPECLAB_TOKEN:
+        description: "Token für die SpecLab-API (Gate 3); nur für production nötig"
+        required: false
+      COSIGN_PRIVATE_KEY:
+        description: "cosign-Signaturschlüssel (Inhalt der Schlüsseldatei)"
+        required: false
+      COSIGN_PASSWORD:
+        description: "Passwort des cosign-Schlüssels"
+        required: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-${{ inputs.environment }}-${{ inputs.image }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ inputs.environment }}
+    env:
+      ENVIRONMENT: ${{ inputs.environment }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Umgebung prüfen
+        shell: bash
+        run: |
+          case "$ENVIRONMENT" in
+            dev|staging|production) echo "Umgebung: $ENVIRONMENT" ;;
+            *) echo "::error::Unbekannte Umgebung '$ENVIRONMENT' (erlaubt: dev, staging, production)"; exit 1 ;;
+          esac
+
+      # Gate 3 (WS-22 A-3, AK-1): production verlangt die Freigabe in SpecLab. Ohne SPECLAB_RELEASE_API
+      # bricht der Schritt für production ab. dev und staging brauchen keine Gate-3-Freigabe.
+      # Annahme, nicht vereinbart: GET <SPECLAB_RELEASE_API>/releases/<version>/gates/3 liefert JSON mit "status".
+      - name: Gate 3 - Freigabe in SpecLab (nur production)
+        if: ${{ inputs.environment == 'production' }}
+        shell: bash
+        env:
+          SPECLAB_RELEASE_API: ${{ vars.SPECLAB_RELEASE_API }}
+          SPECLAB_TOKEN: ${{ secrets.SPECLAB_TOKEN }}
+        run: |
+          if [ -z "${SPECLAB_RELEASE_API:-}" ]; then
+            echo "::error::SPECLAB_RELEASE_API ist nicht gesetzt. Ohne Gate-3-Abfrage kein Deploy nach production."
+            exit 1
+          fi
+          if [ -z "${SPECLAB_TOKEN:-}" ]; then
+            echo "::error::Secret SPECLAB_TOKEN fehlt. Gate-3-Abfrage nicht möglich."
+            exit 1
+          fi
+          url="${SPECLAB_RELEASE_API%/}/releases/${VERSION}/gates/3"
+          body="$(curl --fail --silent --show-error -H "Authorization: Bearer ${SPECLAB_TOKEN}" "$url")" \
+            || { echo "::error::Gate-3-Abfrage fehlgeschlagen (${url})."; exit 1; }
+          status="$(printf '%s' "$body" | jq -r '.status // empty')"
+          if [ "$status" != "approved" ]; then
+            echo "::error::Gate 3 für ${VERSION} ist '${status:-unbekannt}', nicht 'approved'. Deploy nach production abgebrochen."
+            exit 1
+          fi
+          echo "Gate 3 freigegeben für ${VERSION}."
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Registry-Anmeldung
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ inputs.registry }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build (Image bauen und pushen)
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ inputs.context }}
+          file: ${{ inputs.dockerfile }}
+          push: true
+          tags: ${{ inputs.image }}:${{ inputs.version }}
+
+      - name: cosign installieren
+        uses: sigstore/cosign-installer@v3
+
+      # Schlüssel nur aus dem Secret-Speicher; keine Schlüssel im Repo.
+      - name: Signatur (cosign, Schlüssel aus Secret)
+        shell: bash
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          IMAGE_REF: ${{ inputs.image }}@${{ steps.build.outputs.digest }}
+        run: |
+          if [ -z "${COSIGN_PRIVATE_KEY:-}" ]; then
+            echo "::error::Secret COSIGN_PRIVATE_KEY fehlt. Ohne Signatur kein Deploy."
+            exit 1
+          fi
+          cosign sign --yes --key env://COSIGN_PRIVATE_KEY "$IMAGE_REF"
+
+      - name: Smoke-Test
+        shell: bash
+        env:
+          SMOKE_IMAGE: ${{ inputs.image }}@${{ steps.build.outputs.digest }}
+          SMOKE_COMMAND: ${{ inputs.smoke-command }}
+        run: bash -c "$SMOKE_COMMAND"
+
+      # PLATZHALTER: Ohne deploy-command wird hier bewusst abgebrochen. Es findet kein Deploy statt.
+      - name: Deploy - PLATZHALTER (Zielplattform offen)
+        if: ${{ inputs.deploy-command == '' }}
+        shell: bash
+        run: |
+          echo "::error::PLATZHALTER: Zielplattform ist offen (WS-22). deploy-command ist leer, es wurde kein Deploy ausgeführt."
+          exit 1
+
+      - name: Deploy
+        id: deploy
+        if: ${{ inputs.deploy-command != '' }}
+        shell: bash
+        env:
+          DEPLOY_IMAGE: ${{ inputs.image }}@${{ steps.build.outputs.digest }}
+          DEPLOY_COMMAND: ${{ inputs.deploy-command }}
+        run: bash -c "$DEPLOY_COMMAND"
+
+      - name: Health-Check
+        shell: bash
+        env:
+          HEALTH_URL: ${{ inputs.health-url }}
+        run: |
+          for attempt in $(seq 1 10); do
+            code="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 10 "$HEALTH_URL" || true)"
+            if [ "$code" = "200" ]; then
+              echo "Health-Check grün (Versuch $attempt)."
+              exit 0
+            fi
+            echo "Versuch $attempt: HTTP ${code:-keine Antwort}"
+            sleep 15
+          done
+          echo "::error::Health-Check nach 10 Versuchen rot."
+          exit 1
+
+      # WS-22 T4 (A-4, AK-2): release.deployed nach grünem Health-Check. Läuft nur im Erfolgsfall (Standard-if: success()).
+      - name: release.deployed senden
+        shell: bash
+        env:
+          EVENTS_URL: ${{ vars.COMPANY_MCP_EVENTS_URL }}
+          SERVICE_TOKEN: ${{ secrets.COMPANY_MCP_SERVICE_TOKEN }}
+          TENANT_ID: ${{ vars.COMPANY_MCP_TENANT_ID }}
+          COMMIT_FROM: ${{ inputs.commit-from }}
+          COMMIT_TO: ${{ github.sha }}
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+          MERGED_TASKS: ${{ inputs.merged-tasks }}
+        run: |
+          if [ -z "${EVENTS_URL:-}" ]; then
+            echo "::notice::COMPANY_MCP_EVENTS_URL nicht gesetzt: release.deployed wird nicht gesendet."
+            exit 0
+          fi
+          if [ -z "${SERVICE_TOKEN:-}" ] || [ -z "${TENANT_ID:-}" ]; then
+            echo "::error::COMPANY_MCP_SERVICE_TOKEN und COMPANY_MCP_TENANT_ID sind Pflicht, wenn COMPANY_MCP_EVENTS_URL gesetzt ist."
+            exit 1
+          fi
+          if [ -z "${COMMIT_FROM:-}" ]; then
+            echo "::error::commit-from fehlt: der Commit-Bereich für release.deployed ist unbekannt."
+            exit 1
+          fi
+          if ! printf '%s' "$MERGED_TASKS" | jq -e 'type == "array"' >/dev/null; then
+            echo "::error::merged-tasks ist kein JSON-Array."
+            exit 1
+          fi
+          body="$(jq -n \
+            --arg event_id "$(cat /proc/sys/kernel/random/uuid)" \
+            --arg trace_id "$(tr -d '-' < /proc/sys/kernel/random/uuid)" \
+            --arg occurred_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg instance "${GITHUB_REPOSITORY}#${GITHUB_RUN_ID}" \
+            --arg release_id "$VERSION" \
+            --arg environment "$ENVIRONMENT" \
+            --arg from "$COMMIT_FROM" \
+            --arg to "$COMMIT_TO" \
+            --arg image_digest "$IMAGE_DIGEST" \
+            --argjson merged_tasks "$MERGED_TASKS" '
+            {
+              event_id: $event_id,
+              event_type: "release.deployed",
+              occurred_at: $occurred_at,
+              trace_id: $trace_id,
+              source: {system: "github-actions", instance: $instance},
+              payload: {
+                release_id: $release_id,
+                environment: $environment,
+                commit_range: {from: $from, to: $to},
+                image_digest: $image_digest,
+                merged_tasks: $merged_tasks
+              }
+            }')"
+          code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 20 -X POST "$EVENTS_URL" \
+            -H 'Content-Type: application/json' \
+            -H "X-Company-Mcp-Token: ${SERVICE_TOKEN}" \
+            -H "X-SDLC-Tenant-Id: ${TENANT_ID}" \
+            --data-binary "$body" || true)"
+          if [ "$code" = "201" ] || [ "$code" = "200" ]; then
+            echo "release.deployed angenommen: HTTP ${code}."
+            exit 0
+          fi
+          echo "::error::release.deployed nicht angenommen: HTTP ${code:-keine Antwort}."
+          exit 1
+
+      # Rollback nur, wenn der Deploy-Schritt gestartet wurde (success oder failure) und danach etwas fehlschlug.
+      # Vor dem Deploy abgebrochene Läufe (Gate, Build, Signatur, Smoke-Test) lösen keinen Rollback aus.
+      - name: Rollback auf vorige Version
+        id: rollback
+        if: ${{ failure() && (steps.deploy.outcome == 'success' || steps.deploy.outcome == 'failure') }}
+        shell: bash
+        env:
+          PREVIOUS_VERSION: ${{ inputs.previous-version }}
+          ROLLBACK_COMMAND: ${{ inputs.rollback-command }}
+        run: |
+          if [ -z "${PREVIOUS_VERSION:-}" ]; then
+            echo "::error::previous-version fehlt, automatischer Rollback nicht möglich. Manuell eingreifen."
+            exit 1
+          fi
+          if [ -z "${ROLLBACK_COMMAND:-}" ]; then
+            echo "::error::rollback-command fehlt, automatischer Rollback nicht möglich. Manuell eingreifen."
+            exit 1
+          fi
+          bash -c "$ROLLBACK_COMMAND"
+          echo "Rollback auf ${PREVIOUS_VERSION} ausgeführt."
+
+      # WS-22 T4 (A-4, AK-3): nach erfolgreichem Rollback release.rolled_back statt release.deployed.
+      - name: release.rolled_back senden
+        if: ${{ always() && steps.rollback.outcome == 'success' }}
+        shell: bash
+        env:
+          EVENTS_URL: ${{ vars.COMPANY_MCP_EVENTS_URL }}
+          SERVICE_TOKEN: ${{ secrets.COMPANY_MCP_SERVICE_TOKEN }}
+          TENANT_ID: ${{ vars.COMPANY_MCP_TENANT_ID }}
+          PREVIOUS_VERSION: ${{ inputs.previous-version }}
+        run: |
+          if [ -z "${EVENTS_URL:-}" ]; then
+            echo "::notice::COMPANY_MCP_EVENTS_URL nicht gesetzt: release.rolled_back wird nicht gesendet."
+            exit 0
+          fi
+          if [ -z "${SERVICE_TOKEN:-}" ] || [ -z "${TENANT_ID:-}" ]; then
+            echo "::error::COMPANY_MCP_SERVICE_TOKEN und COMPANY_MCP_TENANT_ID sind Pflicht, wenn COMPANY_MCP_EVENTS_URL gesetzt ist."
+            exit 1
+          fi
+          body="$(jq -n \
+            --arg event_id "$(cat /proc/sys/kernel/random/uuid)" \
+            --arg trace_id "$(tr -d '-' < /proc/sys/kernel/random/uuid)" \
+            --arg occurred_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg instance "${GITHUB_REPOSITORY}#${GITHUB_RUN_ID}" \
+            --arg release_id "$VERSION" \
+            --arg environment "$ENVIRONMENT" \
+            --arg from_version "$VERSION" \
+            --arg to_version "$PREVIOUS_VERSION" '
+            {
+              event_id: $event_id,
+              event_type: "release.rolled_back",
+              occurred_at: $occurred_at,
+              trace_id: $trace_id,
+              source: {system: "github-actions", instance: $instance},
+              payload: {
+                release_id: $release_id,
+                environment: $environment,
+                from_version: $from_version,
+                to_version: $to_version,
+                reason: "deploy_or_health_check_failed"
+              }
+            }')"
+          code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 20 -X POST "$EVENTS_URL" \
+            -H 'Content-Type: application/json' \
+            -H "X-Company-Mcp-Token: ${SERVICE_TOKEN}" \
+            -H "X-SDLC-Tenant-Id: ${TENANT_ID}" \
+            --data-binary "$body" || true)"
+          if [ "$code" = "201" ] || [ "$code" = "200" ]; then
+            echo "release.rolled_back angenommen: HTTP ${code}."
+            exit 0
+          fi
+          echo "::error::release.rolled_back nicht angenommen: HTTP ${code:-keine Antwort}."
+          exit 1

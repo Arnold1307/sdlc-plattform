@@ -18,6 +18,11 @@ from steps.trace import (  # noqa: E402
 
 
 class TraceMatchTests(unittest.TestCase):
+    def test_similarly_named_services_do_not_prove_the_expected_services(self) -> None:
+        result = match_expected_services({"not-speclab", "actor-old", "fakeopenwiki", "pipeline-monitor"})
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["missing"], ["speclab", "actor", "openwiki", "pruefstand"])
+
     def test_collect_service_names_from_batches(self) -> None:
         payload = {
             "batches": [
