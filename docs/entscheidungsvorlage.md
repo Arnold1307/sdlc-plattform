@@ -419,3 +419,15 @@ Diese Liste beschreibt nur, was sich nach einer Entscheidung ändern würde. Umg
 - GLOSSAR Abschnitt 7 (Q-Status) und Abschnitt 9 (K-Status) auf „entschieden“ setzen, mit Datum und Rolle.
 - `catalog.yaml`: Besitzer und Bereitschaft aus Abschnitt 4 übertragen, sobald sie festgelegt sind.
 - `PROJEKTSTATUS.md`: Blocker aus Abschnitt 2 und Abschnitt 5 nach Entscheidung streichen oder ergänzen.
+
+## Getroffene Entscheidungen (13.11.2026)
+
+| Nr | Frage | Entscheidung | Folge |
+|---|---|---|---|
+| Q-1 | Wer gibt Gate 1 frei? | **A: Reviewer und PO** | Rolle Reviewer anlegen; SpecLab-Code (`ApprovalService`) an WORKFLOW.md angleichen |
+| Q-3 | Zielstufe nach Gate 1 | **A: APPROVED; IMPLEMENTATION erst mit Empfangsbestätigung `accepted`** | Verknüpfung Gate 1 zur Empfangsbestätigung in SpecLab |
+| Q-4 | Gate-3-Rolle | **A: neue Rolle Release-Manager** | Rolle in company-mcp und SpecLab; Nachweisbau getrennt von Freigabe |
+| Q-5 | AUDITOR im Rollenmodell | **A: in `iam.Role` aufnehmen** | Enum-Erweiterung in company-mcp; Golden Path ohne ADMIN-Token |
+| Q-7 | Ein Lückenvokabular | **A: Schema-Vokabular ist die Quelle** | SpecLab-Codes auf Schema abbilden; fehlende Fälle als neue Schema-Codes |
+
+Umsetzung: siehe Aufgabenlisten; die Entscheidungen sind verbindlich, bis sie ausdrücklich geändert werden.
