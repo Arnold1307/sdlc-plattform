@@ -1,0 +1,20 @@
+# WS-22 Auslieferung und Umgebungen – Aufgaben
+
+Spec: `specs/22-auslieferung-und-umgebungen.md` · Status: T1, T2, T7 als Dateien angelegt (lokal, nicht ausgeführt). Voraussetzung für Produktion: Zielplattform-Entscheidung (offen).
+
+**Stand 13.11.2026:**
+- T1: `deploy/environments/{dev,staging,production}.yaml` (nur Namen, Platzhalter-Adressen, nur `production` mit Gate-3-Pflicht).
+- T2: `.github/workflows/deploy.yml` (workflow_call): Gate 3, Build, cosign-Schritt, Smoke-Test, Deploy-Schritt als Platzhalter (ohne `deploy-command` bricht er vor dem Deploy ab), Health-Check, Rollback. Gate-3-Route `GET <SPECLAB_RELEASE_API>/releases/<version>/gates/3` mit `status == "approved"` ist angenommen, nicht mit SpecLab abgestimmt. Gate nur für `production`: Entscheidung offen.
+- T7: `docs/rollback-probe.md` als Vorlage.
+- Offen: T3 (SpecLab-API), T4 (`release.deployed`/`release.rolled_back`), T5 (Golden Path ohne Simulation), T6 (Feature-Flags), T8 (DORA). GitHub-Environments, Variable und Secrets müssen angelegt werden.
+
+| # | Aufgabe | Repo / Dateien | Nachweis | Deckt |
+|---|---|---|---|---|
+| T1 | Umgebungen `dev`, `staging`, `production` je Dienst beschreiben (Konfiguration ohne Geheimnisse) | je Dienst `deploy/` | Review | A-1 |
+| T2 | Wiederverwendbarer Workflow `deploy.yml`: Build, cosign-Signatur, Smoke-Test, Deploy-Schritt (gekapselt), Health-Check, Auto-Rollback | `sdlc-plattform/.github/workflows/deploy.yml` | Workflow-Test gegen lokale `staging` | A-2, AK-3 |
+| T3 | SpecLab-API für Release-Status (Gate 3) und Abfrage im Deploy-Job | SpecLab `release/`, `deploy.yml` | Integrationstest; AK-1 | A-3, AK-1 |
+| T4 | `release.deployed` und `release.rolled_back` senden (mit Image-Digest) | `deploy.yml`, `sdlc-contracts/fixtures/events/` | Ereignis in company-mcp; AK-2 | A-4, AK-2 |
+| T5 | Golden Path: Simulation durch Deploy gegen lokale `staging` ersetzen | `sdlc-plattform/golden-path/steps/protocol.py`, `run.py` | Lauf ohne `simulated`; AK-4 | A-4, AK-4 |
+| T6 | Konfigurationsbasierte Feature-Flags mit Besitzer und Ablaufdatum, Übernahme in den Nachweis | ein Pilotdienst, company-mcp `evidence/` | Test | A-5 |
+| T7 | Rollback-Probe in `staging` mit Protokoll | `sdlc-plattform/docs/rollback-probe.md` | Protokoll | A-6 |
+| T8 | DORA-Kennzahlen aus Ereignissen (Erweiterung WS-07) | company-mcp | Test mit Fixture-Ereignissen | A-7 |

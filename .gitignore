@@ -1,0 +1,10 @@
+# Python-Caches und Testläufe
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Ausgaben lokaler Läufe (nie einchecken)
+golden-path/out/
+eval/replay/out/

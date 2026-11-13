@@ -1,0 +1,314 @@
+# Projektübersicht SDLC-Workspace
+
+Stand: 13.11.2026 · Ersetzt `C:\Develop\SDLC\Projektuebersicht.docx` vom 05.11.2026 (dort noch mit `ki` und Flightdeck, ohne `sdlc-contracts` und `sdlc-plattform`).
+Word-Fassung: `Projektuebersicht.docx` im Workspace, erzeugt mit `node scripts/build-projektuebersicht.js PROJEKTUEBERSICHT.md ../Projektuebersicht.docx` (benötigt das npm-Paket `docx`).
+Grundlage: Doku und Code aller Repos, ADR-001 bis ADR-004, Specs WS-01 bis WS-23, lokale Testläufe vom 13.11.2026. Detailstände: [`PROJEKTSTATUS.md`](PROJEKTSTATUS.md), Produktgrenzen: [`PRODUKTKARTE.md`](PRODUKTKARTE.md).
+
+---
+
+## 1 Der rote Faden
+
+> **Jede KI-Änderung im Code lässt sich bis zur freigegebenen Anforderung zurückverfolgen – mit Beleg, Modell, Kosten und dem Menschen, der freigegeben hat.**
+
+Der Leitgedanke ist Spec-Driven Development: Nicht der Prompt, sondern die geprüfte Spezifikation ist die verbindliche Grundlage. Agenten bekommen Kontext (Specs, Code-Wissen, Skills), arbeiten unter Prüfstationen und hinterlassen Ereignisse. Der Mensch gibt frei. Am Ende jedes Releases steht ein Nachweis.
+
+Die 13 Projekte bilden **drei Ketten und eine Klammer**:
+
+| Kette | Projekte | Was sie leistet |
+|---|---|---|
+| **Liefer-Kette** (der eigentliche SDLC) | SpecLab → ACTOR / Pontix → Prüfstand → (Auslieferung) → Betrieb | Eine Anforderung wird zur freigegebenen Spec, zu Code, zur geprüften Änderung und zum Release. |
+| **Wissens-Kette** | openwiki, company-brain, contextchat | Wissen aus Code und Fachdoku wird lesbar für Menschen, Agenten und Prüfung; Abweichungen werden sichtbar. |
+| **Regel- und Modell-Kette** | company-skill-path → KANON → company-mcp | Regeln werden vorgeschlagen, als Skill freigegeben und über MCP ausgeliefert; Modelle laufen über ein Gateway mit Budget und Ledger. |
+| **Befähigung** | ai-learning | Freigegebene Specs und Incident-Lehren werden Lerneinheiten. |
+| **Klammer** | sdlc-contracts, sdlc-plattform | Gemeinsame Formate und Ereignisse; Specs, Golden Path, Observability und Nachweis-Plan für alle. |
+
+Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprechen die Projekte keine gemeinsame Sprache, ohne `sdlc-plattform` gibt es keinen geprüften Ende-zu-Ende-Lauf.
+
+---
+
+## 2 Alle Projekte auf einen Blick
+
+| Projekt | Ordner | Rolle in der Kette | Für sich allein nutzbar als | Stack | Lokaler Teststand 13.11. |
+|---|---|---|---|---|---|
+| **sdlc-contracts** | `sdlc-contracts` | Vertragspaket: `factory-spec/v1`, `sdlc-event/v1`, `sdlc-receipt/v1`, `sdlc-evidence/v1` | Bibliothek zum Parsen und Prüfen von Spec-Dateien mit Prüfsumme in Java und Python; CLI `sdlc-evidence verify` | Java 21, Python | Python 87, Java grün |
+| **sdlc-plattform** | `sdlc-plattform` | Specs WS-01…23, ADRs, Golden Path, Observability-Stack | Lokaler Observability-Stack (OTel, Tempo, Prometheus, Loki, Grafana) und Vorlage für Spec-Driven Planning | Markdown, Python, Compose | Golden Path 20 |
+| **SpecLab** | `SpecLab` | Anforderung → freigegebene Spec (Gates 1–3), Export `factory-spec/v1` | Spec-Werkstatt mit KI-Rückfragen, Qualitätsampel, Review, Freigabe und Audit-Log | Spring Boot 4.1, Modulith, React 19 | Frontend 238; Backend 743 (0 Fehler, nach Testkorrektur) |
+| **ACTOR** | `ACTOR` | Umsetzung ohne Jira-Zwang: Spec → Aufgaben → Agenten → Review-Feedback | KI-Kanban-Desktop-App mit Agenten-Pipeline und VCS-Anbindung | Electron 45, React 19, Spring Boot 4.1 | Backend 167 |
+| **Pontix** | `Pontix` | Umsetzung in Jira: Ticket-Veredelung, Superpowers-Workflow, Spec-Validator | Jira-Sidecar für Ticket-Veredelung mit Confluence-RAG und Feedback-Backlog | Java 25, Spring Boot 4.1, React 19, Node-MCP | Backend 1441, Frontend 533 |
+| **Prüfstand** | `Pipeline` | Änderung gegen Spec, Regeln und Tests prüfen (read-only) | Review-CLI für Diffs und GitLab-MRs, Secret-Scan, Offline-Replay | Python | 325 |
+| **openwiki** | `openwiki` | Wissen aus Code mit `spec_ref`, Kontext für Prüfung und Agenten | Lebendes Code-Wiki (npm-Paket) mit Hub und MCP | TypeScript, Node, React | Telemetrie 9/9 (Teilsuite) |
+| **company-brain** | `company-brain` | Abweichung Fachdoku (Vault) ↔ Code-Projekt | Drift-Erkennung zwischen GitLab-Vault und Projekt mit eigenem Eval-Korpus | Java 25, Spring Boot 4.1, React 19 | nicht neu geprüft |
+| **contextchat** | `contextchat` | Chat über Wissen aus openwiki und company-brain (MCP-Client) | Kontextgesteuerter KI-Chat mit Kontext-Ring | Spring Boot 4.1, React 19 | nicht neu geprüft |
+| **company-skill-path** | `company-skill-path` | Regelvorschläge aus Befunden, Weg nach KANON | Werkstatt für `SKILL.md` mit Versionen, Forks und Suche | Spring Boot 4.1, Angular 22 | nicht neu geprüft |
+| **KANON** | `KANON` | Einzige Wahrheit für freigegebene Skills (ADR-001) | Interner Paketmanager für Agenten-Skills mit Prüfkette und Vier-Augen-Freigabe | Spring Boot 4.1, React 19 | nicht neu geprüft |
+| **company-mcp** | `company-mcp` | Auslieferung (MCP), KI-Gateway `/llm/v1`, Ledger, Budget, Ereignisspeicher, Nachweis (Builder, JSON, HTML, PDF, Revisionen und Alertmanager-Webhook fertig; PDF-Renderer wird korrigiert) | MCP-Server mit Katalog für Tools, Prompts, Resources pro Mandant/Projekt/Person | Spring Boot 4.1, Angular 22 | 367 |
+| **ai-learning** | `ai-learning` | Freigegebene Specs und Lehren → Lerneinheiten | Microlearning aus einer Quelle (Video, Text, Fragenbank) | Spring Boot 3.5, Angular 22 | 907 (19 übersprungen) |
+
+„Nicht neu geprüft“ heißt: in dieser Runde keine Suite ausgeführt; kein Hinweis auf Fehler.
+
+---
+
+## 3 Wie die Projekte zusammenhängen
+
+### 3.1 Gesamtbild
+
+```mermaid
+flowchart LR
+  subgraph Klammer
+    C[sdlc-contracts<br/>Formate & Ereignisse]
+    P[sdlc-plattform<br/>Specs, Golden Path, Observability]
+  end
+  subgraph Liefer-Kette
+    SL[SpecLab<br/>Spec & Gates]
+    AC[ACTOR<br/>Umsetzung]
+    PX[Pontix<br/>Jira-Sidecar]
+    PR[Prüfstand<br/>Review]
+    DEP[(Auslieferung<br/>WS-22, fehlt)]
+    OPS[(Betrieb/Alarm<br/>WS-23, fehlt)]
+  end
+  subgraph Wissens-Kette
+    OW[openwiki]
+    CB[company-brain]
+    CC[contextchat]
+  end
+  subgraph Regel- und Modell-Kette
+    SP[company-skill-path]
+    KA[KANON]
+    MCP[company-mcp<br/>MCP, Gateway, Ereignisse, Nachweis]
+  end
+  AL[ai-learning]
+
+  SL -- factory-spec/v1 --> AC
+  SL -- factory-spec/v1 --> PX
+  SL -- factory-spec/v1 --> AL
+  SL -. Validator .-> PX
+  AC -- Diff/MR --> PR
+  PR -- review.feedback --> AC
+  PR -- Kontext lesen --> OW
+  AC -- Merge, spec_ref --> OW
+  OW -- MCP --> CC
+  CB -- MCP --> CC
+  PR -. Regelvorschlag, fehlt .-> SP
+  SP -- Vorschlag --> KA
+  KA -- Katalog-Sync --> MCP
+  MCP -- Skills via MCP --> AC
+  MCP -- Skills via MCP --> PX
+  MCP -- /llm/v1 --> SL & AC & PX & PR
+  SL & AC & PR & OW -. sdlc-event/v1 .-> MCP
+  AC --> DEP --> OPS
+  OPS -. incident.closed WS-10 .-> SP & AL & SL
+  C -.-> SL & AC & PX & PR & AL & MCP
+```
+
+Durchgezogen: umgesetzt (mindestens lokal belegt). Gestrichelt: vorbereitet oder geplant. Doppelte Linien sind gewollt: Ein Projekt kann Zulieferer mehrerer Ketten sein.
+
+### 3.2 Übergaben und ihr Stand
+
+| Von → An | Was | Vertrag / Schnittstelle | Stand 13.11. |
+|---|---|---|---|
+| SpecLab → ACTOR | Freigegebene Spec | `factory-spec/v1`, Receipt `sdlc-receipt/v1` | umgesetzt; im Golden Path lokal belegt |
+| SpecLab → Pontix | Spec prüfen bzw. übernehmen | `factory-spec/v1`, Validator-Endpunkt | umgesetzt (Validator optional) |
+| SpecLab → ai-learning | Spec als Lernquelle | `factory-spec/v1` Ingest | umgesetzt, Vertragstests grün |
+| ACTOR → Prüfstand → ACTOR | Review und Feedback | Handoff-CLI, `review.feedback` | lokal belegt im Golden Path |
+| ACTOR/Prüfstand → openwiki | Wiki-Seite zur Änderung | openwiki-Hub, `spec_ref` | lokal belegt |
+| Alle → Tempo | Trace über Dienste | W3C `traceparent`, OTLP | lokal belegt (speclab, actor, openwiki-hub, pruefstand) |
+| company-skill-path → KANON | Regelvorschlag | Service-Token-Einreichung | vorbereitet, nicht Ende-zu-Ende getestet |
+| KANON → company-mcp | Freigegebene Skills | Katalog-Sync | vorbereitet, nicht Ende-zu-Ende getestet |
+| company-mcp → Agenten | Skills | MCP `skill_search`, `load_skill` | umgesetzt |
+| Dienste → company-mcp Gateway | Modellaufrufe mit Budget | `/llm/v1` (OpenAI-kompatibel) | Gateway umgesetzt (58 Tests); Consumer-Umstellung offen (WS-03 T11–T14) |
+| Dienste → company-mcp Ereignisse | Ereignisse für Nachweis | `POST /api/v1/events`, `sdlc-event/v1` | Empfang umgesetzt (lokal); Absender fehlen (WS-06 T4/T5) |
+| Alertmanager → company-mcp | Alarm als Ereignis `alert.firing` / `alert.resolved` | `POST /api/v1/incidents/webhook` | Endpunkt fertig (5 Tests); Alertmanager sendet noch keine Header, AK-2 nicht erreicht (WS-23) |
+| Golden Path / CI → company-mcp | `test.completed`, `release.deployed`, `release.rolled_back` | `sdlc-event/v1`, Payload-Schemas vorläufig | Fixtures und Workflow-Schritte angelegt, nicht ausgeführt (WS-21 T6, WS-22 T4/T5) |
+| company-mcp → Auditor | Nachweis pro Release | `sdlc-evidence/v1`, `GET/POST /api/v1/evidence/releases/{id}` | Builder, JSON, HTML, Revisionen lokal fertig (WS-06 T6/T7); PDF-Abhängigkeit fehlt in der POM; Rolle `AUDITOR` nur als Konstante |
+| Golden Path → Nachweis | Schritt 8 prüft AK-1 | `golden-path/steps/evidence.py` | fertig (8 Tests), nur im Modus `staging`, gegen laufenden company-mcp noch nicht geprüft |
+| Prüfstand → company-skill-path | Wiederkehrende Befunde | Regelvorschlag | fehlt (Prüfstand schreibt nur lokal) |
+| openwiki / company-brain → contextchat | Wissen im Chat | MCP | laut ADR-003 vorgesehen; Ende-zu-Ende nicht belegt |
+| Betrieb → skill-path / ai-learning / SpecLab | Lehren aus Incidents | `incident.closed` (WS-10) | Entwurf; Erkennung des Incidents fehlt (WS-23) |
+| CI/CD → company-mcp | Release in Umgebung | `release.deployed` | nur simuliert (WS-22) |
+
+### 3.3 Die Verträge als Rückgrat
+
+| Format | Zweck | Produzent | Konsumenten |
+|---|---|---|---|
+| `factory-spec/v1` (Markdown + Prüfsumme, 2.0.0 mit Ticket-Plan) | Freigegebene Anforderung | SpecLab | ACTOR, Pontix, Prüfstand, ai-learning |
+| `sdlc-event/v1` | Ereignis-Umschlag mit `event_id`, `trace_id`, `spec_ref` | alle Dienste | company-mcp |
+| `sdlc-receipt/v1` | Empfangsbestätigung `accepted` / `duplicate` / `rejected` | Empfänger | Absender |
+| `sdlc-evidence/v1` (neu, 13.11.) | Nachweis pro Release mit Lücken und Hash-Kette | company-mcp | Auditor, CLI `sdlc-evidence verify` |
+| Observability-Muster | Spans, Metriken, Logs | alle Java-Dienste | Collector → Tempo/Prometheus/Loki |
+
+Wichtig: `sdlc-contracts 2.0.0` existiert bisher nur lokal (Commit `9bf158a`, nicht gepusht). Konsumenten-CI kann ihn erst nach dem Push auflösen.
+
+---
+
+## 4 SDLC-Abdeckung: Was ist da, was fehlt
+
+| Phase | Führend | Abdeckung | Lücke / Workstream |
+|---|---|---|---|
+| Idee, Bedarf, Priorisierung | Pontix (Feedback & Backlog) | teilweise | Keine portfolioweite Priorisierung; bewusst nicht im Scope (siehe 7.3) |
+| Anforderung und Spec | SpecLab | **gut** | Kriterien-IDs über Versionen (WS-19 T11) |
+| **Architektur und Design** | — | **fehlt** | **WS-20 (neu):** Design-Abschnitt, ADR-Register, Bedrohungsmodell light |
+| Umsetzung | ACTOR, Pontix | gut | ACTOR ohne openwiki-/MCP-Kontext; Gateway-Umstellung (WS-03) |
+| Code-Review | Prüfstand | gut (read-only) | Echte MRs (WS-14), Spec-Abdeckung (WS-09) |
+| **Testausführung, Testdaten, Umgebungen** | — | **Dateien angelegt** | **WS-21 (neu):** Teststufen-Workflow, Flaky-Erkennung, Prüfung personenbezogener Daten, `test.completed` (nicht ausgeführt); Teststufen-Trennung in den Repos und Toolchains offen |
+| Sicherheit im Build | Prüfstand (Secret-Scan) | **Dateien angelegt** | WS-12: `security.yml` (Gitleaks, Trivy, Semgrep, SBOM) und Dependabot-Vorlage; Action-Versionen ungeprüft, nicht in Repos eingebunden |
+| Build und CI | je Repo | teilweise | WS-12, plus Reproduzierbarkeit (WS-21 A-4) |
+| **Auslieferung und Umgebungen** | — | **fehlt** | **WS-22 (neu):** Deploy-Workflow, Gate-3-Bindung, echtes `release.deployed` |
+| Release-Nachweis | company-mcp | weit fortgeschritten | WS-06: Ereignisspeicher, Builder, Endpunkte, Revisionen fertig; offen: PDF, Absender (T4/T5), Oberfläche (T9 Dateien fertig), Muster-PDF (T11) |
+| **Betrieb, Alarmierung, Bereitschaft** | Observability-Stack (lokal) | **Dateien angelegt** | **WS-23 (neu):** Service-Ziele, Burn-Rate-Alarme, Dashboards, Runbooks, Prober (30 Tests); Webhook in Arbeit; Metriken für openwiki und Prüfstand fehlen, Bereitschaft offen |
+| **Auslieferung und Umgebungen** | — | **Dateien angelegt** | **WS-22 (neu):** Deploy-Workflow mit Gate-3-Abfrage, Umgebungsdateien, Rollback-Vorlage; keine Zielplattform, nichts ausgeführt |
+| Incident und Lernen | WS-10 (Entwurf) | geplant | Abhängig von WS-23 (Erkennung) |
+| Wirkung messen | WS-07 (Entwurf) | geplant | Abhängig von Ereignissen und WS-22 |
+| Querschnitt: Identität | WS-04 (Entwurf) | geplant | Entra-Mandant nötig |
+| Querschnitt: KI-Governance | company-mcp Gateway, Modell-Registry | gut im Aufbau | WS-17 Datenschutzbeschluss, WS-11 Regression |
+| Querschnitt: Wissen | openwiki, company-brain, contextchat | gut | Ende-zu-Ende-Nutzung im Prüfstand und Chat belegen |
+
+---
+
+## 5 Projektsteckbriefe
+
+Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und *Was liefert es dem Verbund?*
+
+### sdlc-contracts
+- **Allein:** Bibliotheken (Java, Python) zum Parsen von `factory-spec/v1` mit Prüfsummen-, Struktur- und Ticket-Plan-Prüfung; JSON-Schemas und Konformitätsfixtures.
+- **Im Verbund:** Einzige Quelle der Formate. Jede Formatänderung zuerst hier, dann in den Konsumenten.
+- **Eingang:** Änderungswünsche aus Specs. **Ausgang:** Versionen `1.0.0` (getaggt), `2.0.0` (lokal).
+- **Neu 13.11.:** CLI `sdlc-evidence verify` (Hash, Kette, Status; WS-06 T8, lokal).
+- **Neu 13.11.:** Outbox-Modul `java-outbox` mit JDBC-Speicher (16 Tests; WS-06 T3 weitgehend). Nachweis-Endpunkte JSON, HTML, `:build` mit Revisionen (V21; 28 Tests in den Nachweisklassen). Oberfläche „Nachweise“ im Admin-Frontend (170 Tests, Build grün). Fixtures für Ereignisse `test.completed`, `release.deployed`, `release.rolled_back` (sdlc-contracts Python 108 grün).
+- **Offen:** Push und Tag `v2.0.0`; Scheduler und Absender-Anbindung der Outbox (WS-06 T3/T4); Design-Abschnitt (WS-20 T1); `FOR UPDATE SKIP LOCKED` für parallele Relays.
+
+### sdlc-plattform
+- **Allein:** Spec- und Planungsarchiv mit Golden-Path-Runner und lokalem Observability-Stack.
+- **Im Verbund:** Hält die Workstreams, die ADRs und den Ende-zu-Ende-Lauf; künftig wiederverwendbare Workflows (Security, Test-Stufen, Deploy).
+- **Offen:** Realer CI-Lauf des Golden Path; Loki-Nachweis; Workflows aus WS-12, WS-21, WS-22.
+
+### SpecLab
+- **Allein:** Spec-Werkstatt: KI-Rückfragen, Workshops, Qualitätsampel, Review, Gates 1–3, Workflow-Vorlagen, Audit-Log mit Hash-Kette, Retro.
+- **Im Verbund:** Erzeugt `factory-spec/v1` für ACTOR, Pontix, ai-learning; künftig `spec.approved` und Gate-3-Status für den Deploy.
+- **Offen:** Doppelte Migration `V16` auf HEAD (lokal behoben als `V27`, nicht committet); Design-Stufe (WS-20); Ticket-Plan-Persistenz.
+
+### ACTOR
+- **Allein:** KI-Kanban als Desktop-App: Jede Spalte ein spezialisierter Agent, VCS-Anbindung, Review-Feedback.
+- **Im Verbund:** Importiert `factory-spec/v1` mit Empfangsbestätigung, nimmt Prüfstand-Feedback an, liefert Merge mit `spec_ref`.
+- **Offen:** Kontext aus openwiki und Skills über company-mcp; Absender `task.*`, `merge.approved` (WS-06 T4).
+
+### Pontix
+- **Allein:** Jira-Sidecar: Ticket-Veredelung (INVEST, Gherkin), Confluence-RAG, 7-Stufen-Workflow, Feedback & Backlog.
+- **Im Verbund:** Gleiche Verträge wie ACTOR für Jira-Teams; Spec-Validator für SpecLab.
+- **Offen:** `main` hängt an `sdlc-contracts 2.0.0` (nur lokal); JDK 25 als Voraussetzung dokumentieren und in CI festlegen.
+
+### Prüfstand (Pipeline)
+- **Allein:** Read-only Review-CLI für Diffs und GitLab-MRs, Secret-Scan, Offline-Replay bekannter Fehler.
+- **Im Verbund:** Prüft gegen Spec, Regeln und Tests; liefert `review.feedback` an ACTOR; künftig `review.completed`.
+- **Offen:** Echte MRs mit freigegebenem Anbieter (WS-14); Spec-Abdeckung (WS-09); Regelvorschläge an company-skill-path; CI-Pin auf `9bf158a`.
+
+### openwiki
+- **Allein:** Lebendes Wiki für Code und Agenten (npm-Paket, Hub, MCP).
+- **Im Verbund:** Kontext für Prüfstand und Agenten, Wiki-Seite pro Änderung mit `spec_ref`; Quelle für contextchat.
+- **Offen:** `wiki.updated`-Ereignis (WS-06 T5).
+
+### company-brain
+- **Allein:** Zeigt Drift zwischen fachlichem Vault und Code-Projekt; eigener Eval-Korpus (40 synthetische Fälle).
+- **Im Verbund:** Liefert Abweichungen an contextchat (ADR-003); kein zweites Wiki.
+- **Offen:** Spec-Freigabe („Entwurf“); MCP-Anbindung an contextchat belegen. (README seit 13.11. vorhanden; Remote `Arnold1307/company-brain` vorhanden.)
+
+### contextchat
+- **Allein:** KI-Chat mit kontrolliertem Kontext-Ring.
+- **Im Verbund:** MCP-Client für openwiki und company-brain; Eval-Export nur nach Freigabe (WS-17).
+- **Offen:** Ende-zu-Ende-Nachweis der MCP-Quellen.
+
+### company-skill-path
+- **Allein:** Werkstatt für `SKILL.md` mit Versionen, Forks, Suche.
+- **Im Verbund:** Regel-Workflow auf KANON (ADR-001); nimmt Regelvorschläge aus Befunden und Incidents an.
+- **Offen:** Dienstidentität und Herkunft (WS-16); Frontmatter-Erhalt; Budget nur im Gateway, nicht hier.
+
+### KANON
+- **Allein:** Paketmanager für Agenten-Skills mit fünfstufiger Prüfkette, Vier-Augen-Freigabe, Eval-Bescheinigung und Lizenzprüfung.
+- **Im Verbund:** Einzige Schreibstelle für freigegebene Skills; synchronisiert nach company-mcp.
+- **Offen:** Katalog-Sync Ende-zu-Ende. (Remote `Arnold1307/KANON` vorhanden.)
+
+### company-mcp
+- **Allein:** MCP-Server mit Katalog für Tools, Prompts und Resources pro Mandant, Projekt und Person.
+- **Im Verbund:** Liefert Skills, betreibt das KI-Gateway mit Ledger und Budget, nimmt Ereignisse an (neu, mit Mandantenprüfung) und wird den Nachweis bauen.
+- **Offen:** Consumer-Umstellung aufs Gateway; Nachweis-Zusammenbau, Endpunkte, Oberfläche (WS-06); CI mit Tag `sdlc-contracts@v1.0.0` nie gelaufen.
+
+### ai-learning
+- **Allein:** Aus Artikel, PDF oder Notizen entsteht eine Micro-Lerneinheit mit Video, Text und Fragenbank.
+- **Im Verbund:** Onboarding aus freigegebenen Specs; Lerneinheit-Entwürfe aus Incidents (WS-10).
+- **Offen:** Spring Boot 3.5 → 4.1 (WS-12 A-7).
+
+---
+
+## 6 Was in der SDLC-Kette noch fehlt
+
+### 6.1 Neue Workstreams (ergänzt am 13.11.2026)
+
+| WS | Titel | Warum | Erste Aufgabe |
+|---|---|---|---|
+| [WS-20](specs/20-architektur-und-design.md) | Architektur- und Design-Stufe | Zwischen Gate 1 und Umsetzung werden Entscheidungen und Risiken nirgends festgehalten | `## Design` im Vertrag (additiv) |
+| [WS-21](specs/21-testausfuehrung.md) | Testausführung, Umgebungen, Testdaten | WS-09 liest Ergebnisse, aber niemand definiert, wo und womit getestet wird; die Prüfung vom 13.11. zeigte umgebungsabhängige Tests | Umgebungsabhängige Tests beseitigen, Teststufen trennen |
+| [WS-22](specs/22-auslieferung-und-umgebungen.md) | Auslieferung und Umgebungen | `release.deployed` ist simuliert; ohne echten Deploy kein belastbarer Nachweis und keine DORA-Kennzahlen | Deploy-Workflow gegen lokale `staging` |
+| [WS-23](specs/23-betrieb-slo-und-alarmierung.md) | Betrieb: Service-Ziele, Alarmierung, Bereitschaft | WS-10 beginnt nach dem Incident; die Erkennung fehlt | `slo.yaml` und Alarm „nicht erreichbar“ |
+
+### 6.2 Offene Übergaben in bestehenden Workstreams
+
+1. Absender der Ereignisse (WS-06 T3–T5) – ohne sie bleibt der Nachweis leer.
+2. Consumer-Umstellung aufs Gateway (WS-03 T11–T14) – sonst laufen Modellaufrufe am Ledger vorbei.
+3. Prüfstand → company-skill-path – der Befund-Rückkanal ist der einzige Lernweg aus dem Review.
+4. KANON → company-mcp Ende-zu-Ende – heute nur vorbereitet.
+5. ACTOR-Kontext aus openwiki und company-mcp.
+
+---
+
+## 7 Verbesserungen
+
+### 7.1 Sofort (Risiko)
+- **Arbeit sichern:** Uncommittete Änderungen in neun Repos; SpecLab-HEAD startet wegen doppelter `V16` nicht. Commits und Pushes brauchen Freigabe und das richtige GitHub-Konto.
+- **Vertrag veröffentlichen:** `sdlc-contracts` pushen und `v2.0.0` taggen, bevor Pontix-`main` gepusht wird.
+- **WS-12 A-1 aktualisieren:** KANON und company-brain haben inzwischen ein Remote; offen ist nur, dass alle Remotes unter `Arnold1307` mit dem angemeldeten Konto nicht erreichbar sind.
+
+### 7.1a Befunde aus den Subagent-Läufen (13.11.)
+- **Rolle `AUDITOR`** fehlt im Java-Enum `iam.Role`. Der Nachweis-Endpunkt nutzt bisher nur eine Konstante. Eine Bindung mit diesem Wert scheitert beim Laden. Änderung in `iam` braucht Freigabe.
+- **Zuordnung Release → Ereignisse** hat keinen Vertrag: `release_id`, `commit_from`, `commit_to`, `tasks` sind im `release.deployed`-Payload nur Konvention. Gehört als Payload-Schema in `sdlc-contracts`; die Payload-Schemas sind heute vorläufig.
+- **PDF-Ausgabe** braucht den Eintrag `openhtmltopdf-pdfbox` in der POM von company-mcp. Der Cache ist vollständig, der Eintrag fehlt.
+- **Lücke im Nachweis-Bau:** Der automatische Bau bei `release.deployed` (A-3) ist nicht umgesetzt; heute nur manuell über `:build`. `previous_hash` gilt nur innerhalb eines Release.
+- **Namenskonflikt:** Zwei Dateien heißen `test_event_fixtures.py` (in `sdlc-contracts/python/tests` und `sdlc-contracts/tests`). Beide laufen, eine sollte umbenannt werden.
+- **Ungeprüft:** jq-Filter in den Workflows, Action-Versionen in `security.yml`, `POST /api/v1/events`-Verfügbarkeit im Golden Path. Der erste echte CI-Lauf muss das zeigen.
+- **Staging-Modus** des Golden Path braucht `GOLDEN_PATH_IMAGE_DIGEST`, weil der Lauf kein Image baut.
+- **Outbox:** `due()` sperrt keine Zeilen; bei parallelen Relays Doppelzustellung möglich (Empfänger muss über `event_id` idempotent sein). `FOR UPDATE SKIP LOCKED` fehlt.
+- **Pipeline-Branch:** Die uncommitteten Änderungen liegen im Stash `stash@{0}` (Backup im Scratchpad). Entscheidung: committen oder verwerfen.
+- **Testartefakt** `eval/replay/out/*.json` entsteht beim Pipeline-Test und ist nicht in `.gitignore`.
+
+### 7.2 Strukturell
+- **Ein Ort für Dienst-Metadaten:** `sdlc-plattform/catalog.yaml` mit Dienst, Besitzer, Repo, Ports, Verträgen, Versionen, Runbook, Dashboard. Heute ist dieses Wissen über README-Dateien verteilt. Wird von WS-13 (App-Leiste), WS-22 (Umgebungen) und WS-23 (Runbooks) gelesen.
+- **Toolchains festlegen:** Java 21 vs. 25 (Pontix, company-brain) und Spring Boot 3.5 vs. 4.1 (ai-learning) bewusst entscheiden und je Repo deklarieren (WS-21 A-4).
+- **Geheimnisse:** Das Service-Token von company-mcp ist ein einzelnes geteiltes Geheimnis für alle Absender. Ziel: Dienstidentitäten pro Absender (WS-04) und Rotation; bis dahin ein Token pro Dienst.
+- **Modulgrenzen in SpecLab:** `ProjectService` ist per `@NamedInterface` breit freigegeben; besser ein schmaler Port oder ein Ereignis (Regel in `SpecLab/CLAUDE.md`).
+- **Tests unabhängig von der Umgebung:** Keine Log-Assertions auf globale Ausgabe, keine festen Pfade, keine stillen Abhängigkeiten von lokalen Diensten (WS-21).
+- **Doku-Hygiene:** Einige READMEs nennen veraltete Teststände (SpecLab: Stand 26.10.). company-brain-README und company-mcp-Teststand am 13.11. nachgezogen.
+
+### 7.3 Bewusst nicht
+- Keine portfolioweite Priorisierung oder Roadmap-Software: Pontix-Backlog und SpecLab-Workflow reichen für den Pilot.
+- Kein zweites Wiki, kein zweites Budget, keine dritte Skill-Wahrheit (ADR-001, ADR-003, WS-18).
+- Keine Framework-Migration als Voraussetzung (ADR-004, WS-13).
+
+---
+
+## 8 Empfohlene Reihenfolge
+
+1. **Sichern:** Commits, Pushes, Tag `v2.0.0` (Entscheidungen D1–D4 im [Plan vom 13.11.](docs/superpowers/plans/2026-11-13-naechste-schritte.md)).
+2. **Nachweis-Kern:** WS-06 Outbox, Zusammenbau, Endpunkte, CLI.
+3. **Tests reproduzierbar:** WS-21 T2/T3 (klein, sofort wirksam), dann Teststufen.
+4. **Absender anschließen:** WS-06 T4/T5 und Gateway-Umstellung WS-03.
+5. **Auslieferung:** WS-22 gegen lokale `staging`, damit `release.deployed` echt wird.
+6. **Betrieb:** WS-23, danach WS-10 (Rückkanal) und WS-07 (Wirkung).
+7. **Design-Stufe:** WS-20, sobald der Vertrag ohnehin geändert wird.
+
+---
+
+## 9 Änderungen gegenüber der Übersicht vom 05.11.2026
+
+- **Entfernt:** `ki` (Spring-AI-Demo) und Flightdeck – beide nicht im Workspace; Flightdeck steuert keinen Golden Path (Produktkarte).
+- **Neu:** `sdlc-contracts` und `sdlc-plattform` als Klammer; Workstreams WS-01 bis WS-23; ADR-001 bis ADR-004.
+- **Präzisiert:** Prüfstand liegt im Ordner `Pipeline`; DORA-Kennzahlen kommen künftig aus Ereignissen (WS-07, WS-22) statt aus Flightdeck.
+- **13.11. abends:** Pontix- und Pipeline-Feature-Branches in `main` aufgegangen und gelöscht (Pipeline über Stash gesichert). Neue Workstreams WS-20 bis WS-23 mit Specs und Aufgaben; Plattform-README verweist auf diese Übersicht. Die Übersicht wurde am 13.11. mehrfach gegen den Ist-Stand aktualisiert.
+- **Erledigt seit 05.11.:** Vertragspaket und Integration in fünf Konsumenten (WS-01), Trace über vier Dienste lokal (WS-02), KI-Gateway mit Ledger, Budget, Rate-Limit, Fallback (WS-03 T1–T7), Golden Path lokal (WS-05), Ereignisspeicher und Nachweis-Schema (WS-06 T1–T2).
