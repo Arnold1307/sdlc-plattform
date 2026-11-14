@@ -1,6 +1,6 @@
 # SLO-Ziele openwiki hub (WS-23 T1, A-1). VORSCHLAG: Zielwerte sind nicht vereinbart.
 # Zentral in observability/slo/ statt im Repo des Dienstes (Abweichung, siehe observability/README.md).
-# Metriknamen und Labelname sind fuer Node ungeprueft (WS-23 T2 offen): Annahme nach dem Prometheus-Schema.
+# Hub-Exporter liefert Histogramm und status_code; service wird durch den Prometheus-Scrape-Job ergänzt.
 service: openwiki-hub
 window: 28d
 metrics:

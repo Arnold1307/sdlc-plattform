@@ -184,6 +184,11 @@ class CheckWorkflowsTest(unittest.TestCase):
             doc = self.mod.parse_yaml((WORKFLOWS / name).read_text(encoding="utf-8"))
             self.assertEqual(self.mod.event_problems(doc, name, events), [], name)
 
+    def test_deploy_commit_from_requires_full_lowercase_sha(self):
+        text = (WORKFLOWS / "deploy.yml").read_text(encoding="utf-8")
+        self.assertIn("Vollständige 40-stellige SHA-1 in Kleinbuchstaben", text)
+        self.assertIn('if [[ ! "$COMMIT_FROM" =~ ^[0-9a-f]{40}$ ]]; then', text)
+
     def test_missing_event_is_reported(self):
         self.write(
             "deploy.yml",

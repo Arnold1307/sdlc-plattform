@@ -72,7 +72,7 @@ on:
         type: string
         default: ""
       commit-from:
-        description: 'Commit-Anfang des Bereichs (vorige Version) für release.deployed; Pflicht, wenn COMPANY_MCP_EVENTS_URL gesetzt ist'
+        description: 'Vollständige 40-stellige SHA-1 in Kleinbuchstaben für den Anfang des Commit-Bereichs; Pflicht, wenn COMPANY_MCP_EVENTS_URL gesetzt ist'
         required: false
         type: string
         default: ""
@@ -248,6 +248,10 @@ jobs:
           fi
           if [ -z "${COMMIT_FROM:-}" ]; then
             echo "::error::commit-from fehlt: der Commit-Bereich für release.deployed ist unbekannt."
+            exit 1
+          fi
+          if [[ ! "$COMMIT_FROM" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::commit-from muss eine vollständige 40-stellige SHA-1 in Kleinbuchstaben sein."
             exit 1
           fi
           if ! printf '%s' "$MERGED_TASKS" | jq -e 'type == "array"' >/dev/null; then
