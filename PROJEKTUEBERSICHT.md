@@ -164,7 +164,7 @@ Wichtig: Der Quellstand `sdlc-contracts 2.0.0` einschließlich Commit `9bf158a` 
 | Build und CI | je Repo | teilweise | WS-12, plus Reproduzierbarkeit (WS-21 A-4) |
 | **Auslieferung und Umgebungen** | GitHub Actions / bestehendes lokales Compose-Staging | **teilweise** | **WS-22:** Umgebungsdateien, Deploy-Workflow, Release-/Rollback-Sender und Probevorlage vorhanden; kein konkreter Deploy-/Rollback-Aufruf oder echter Staging-Lauf |
 | Release-Nachweis | company-mcp | weit fortgeschritten | WS-06: Ereignisspeicher, Builder, Endpunkte, Revisionen fertig; offen: PDF, Absender (T4/T5), Oberfläche (T9 Dateien fertig), Muster-PDF (T11) |
-| **Betrieb, Alarmierung, Bereitschaft** | Observability-Stack (lokal) | **teilweise lokal** | **WS-23:** Service-Ziele, Burn-Rate-Regeln, Dashboards, Runbooks, Prober und Webhook vorhanden; Live-Scrape und authentifizierte Zustellung offen; Prüfstand- und Budget-Exporter fehlen; Bereitschaft offen |
+| **Betrieb, Alarmierung, Bereitschaft** | Observability-Stack (lokal) | **teilweise lokal** | **WS-23:** Service-Ziele, Regeln, Dashboards, Runbooks, Prober und Webhook vorhanden; Pruefstand-Eventexporter mit Start/Erfolg/Fehler im PostgreSQL/RLS-Integrationstest belegt; laufender Scrape, authentifizierte Zustellung, Budgetexport und Bereitschaft offen |
 | Incident und Lernen | WS-10 (Entwurf) | geplant | Abhängig von WS-23 (Erkennung) |
 | Wirkung messen | WS-07 (Entwurf) | geplant | Abhängig von Ereignissen und WS-22 |
 | Querschnitt: Identität | WS-04 (Entwurf) | geplant | Entra-Mandant nötig |

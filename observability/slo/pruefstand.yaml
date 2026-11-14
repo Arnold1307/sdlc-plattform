@@ -1,8 +1,6 @@
 # SLO-Ziele Pruefstand (WS-23 T1, A-1). VORSCHLAG: Zielwerte sind nicht vereinbart.
 # Der Pruefstand ist ein CLI ohne HTTP-Endpunkt; HTTP-RED wäre hier irreführend.
-# review.completed wird bei Versandfehlern/lokalem Betrieb als Eventdatei abgelegt.
-# Ein belastbares SLO braucht einen dauerhaft verfügbaren Event-Exporter, Deduplizierung
-# nach event_id und Regeln für fehlende Events/CLI-Läufe. Bis dahin keine SLO-Metriken behaupten.
+# Lifecycle-Events are tenant-scoped and deduplicated by the company-mcp EventStore. Counts are not availability.
 service: pruefstand
 window: 28d
 objectives:
@@ -16,4 +14,19 @@ event_metric:
   aggregation: count_distinct_event_id_last_28d
   tenant_scope: exporter_tenant_only
   purpose: throughput_only
-  limitation: completion_events_do_not_count_failed_or_unstarted_reviews
+  limitation: event_counts_do_not_measure_availability_or_reviews_lost_before_event_delivery
+  exporter: company-mcp.metrics.ReviewEventMetricsExporter
+  scrape_endpoint: /actuator/prometheus
+  configuration:
+    enabled: COMPANY_MCP_REVIEW_METRICS_ENABLED
+    tenant_id: COMPANY_MCP_REVIEW_METRICS_TENANT_ID
+  labels: []
+  companion_metrics:
+    - name: pruefstand_review_started_events_28d
+      event_type: review.started
+    - name: pruefstand_review_failed_events_28d
+      event_type: review.failed
+availability_measurement:
+  enabled: false
+  reason: event_counts_cannot_identify_missing_cli_runs_or_event_delivery_loss
+  required_follow_up: independent_synthetic_probe_or_durable_run_inventory
