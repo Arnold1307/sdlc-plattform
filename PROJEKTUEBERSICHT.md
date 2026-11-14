@@ -1,12 +1,14 @@
 # Projektübersicht SDLC-Workspace
 
+> **Statushinweis 14.11.2026:** Diese Datei beschreibt Architektur und Portfoliozusammenhang. Die Tabellen und Einzelstände mit Datum 13.11. sowie „Offen“-Listen sind historische Bestandsaufnahmen, keine aktuelle Laufzeitabnahme. Für den neuesten Integrationsstand gilt [PROJEKTSTATUS.md](PROJEKTSTATUS.md); ausführbare nächste Schritte stehen im [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). Während der letzten Statuskorrektur wurden keine Tests erneut ausgeführt.
+
 ## Ergänzung 13.11.2026: Rollen, Status und Ereignisse
 
 Die fachliche Bestandsaufnahme ist in `specs/20-rollenkontrollen-status-und-ereignisse.md` dokumentiert. Sie schlägt vor, Arbeitsstatus, fachliche Entscheidung und technischen Nachweis getrennt zu führen und die Rollen aus SpecLab, ACTOR, Pontix, company-mcp und Pipeline auf gemeinsame Verantwortungen abzubilden. Die Spec ist ein Vorschlag, keine organisationsweit freigegebene Policy.
 
-Für den Pilotfluss gilt als Ziel: SpecLab `APPROVED` → Versand `task.handoff` → bestätigte Annahme durch den Empfänger → Umsetzung, Review und Test → echtes Deployment- oder Rollback-Ereignis. Versand ist keine Annahme; Review und CI sind keine fachliche Freigabe; Demo-/Healthcheck-Daten belegen kein Produktionsdeployment. Die Ereignishülle `sdlc-event/v1` enthält bereits Idempotenz-ID und Trace-ID, aber die vollständige Statuswechsel- und Empfangsbestätigungskette muss noch integriert und nachgewiesen werden.
+Für den Pilotfluss gilt als Ziel: SpecLab `APPROVED` → Versand `task.handoff` → bestätigte Annahme durch den Empfänger → Umsetzung, Review und Test → echtes Deployment- oder Rollback-Ereignis. Versand ist keine Annahme; Review und CI sind keine fachliche Freigabe; Demo-/Healthcheck-Daten belegen kein Produktionsdeployment. Die SpecLab-Outbox und Receipt-Fälle sind lokal mit PostgreSQL und HTTP-Empfänger geprüft; die echte ACTOR-Zustellung, Live-Deployment-Ereignisse und vollständige Statuswechselkette sind noch nicht abgenommen.
 
-**Offen:** Pflichtfreigaben für Security, Datenschutz, QA und Release Manager risikobasiert festlegen; Status-Mapping versionieren; Spec-Handoff mit idempotentem Receipt verdrahten; reale Deploy-/Rollback-Ereignisse und Betriebsnachweise integrieren. Bis dahin sind diese Punkte als geplant/offen zu behandeln.
+**Offen:** Pflichtfreigaben für Security, Datenschutz, QA und Release Manager risikobasiert festlegen; Status-Mapping versionieren; echte ACTOR-Receipt-Zustellung sowie Deploy-/Rollback- und Betriebsnachweise integrieren. Bis dahin sind diese Punkte als geplant/offen zu behandeln.
 
 Stand: 13.11.2026 · Ersetzt `C:\Develop\SDLC\Projektuebersicht.docx` vom 05.11.2026 (dort noch mit `ki` und Flightdeck, ohne `sdlc-contracts` und `sdlc-plattform`).
 Word-Fassung: `Projektuebersicht.docx` im Workspace, erzeugt mit `node scripts/build-projektuebersicht.js PROJEKTUEBERSICHT.md ../Projektuebersicht.docx` (benötigt das npm-Paket `docx`).
@@ -20,7 +22,7 @@ Grundlage: Doku und Code aller Repos, ADR-001 bis ADR-004, Specs WS-01 bis WS-23
 
 Der Leitgedanke ist Spec-Driven Development: Nicht der Prompt, sondern die geprüfte Spezifikation ist die verbindliche Grundlage. Agenten bekommen Kontext (Specs, Code-Wissen, Skills), arbeiten unter Prüfstationen und hinterlassen Ereignisse. Der Mensch gibt frei. Am Ende jedes Releases steht ein Nachweis.
 
-Die 13 Projekte bilden **drei Ketten und eine Klammer**:
+Die Portfolio-Struktur bildet **drei Ketten und eine Klammer**. Bestands- und Testzahlen in der folgenden Tabelle stammen aus dem dokumentierten Stand vom 13.11.2026; sie wurden in dieser Aktualisierung nicht erneut ausgeführt:
 
 | Kette | Projekte | Was sie leistet |
 |---|---|---|
@@ -39,7 +41,7 @@ Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprec
 | Projekt | Ordner | Rolle in der Kette | Für sich allein nutzbar als | Stack | Lokaler Teststand 13.11. |
 |---|---|---|---|---|---|
 | **sdlc-contracts** | `sdlc-contracts` | Vertragspaket: `factory-spec/v1`, `sdlc-event/v1`, `sdlc-receipt/v1`, `sdlc-evidence/v1` | Bibliothek zum Parsen und Prüfen von Spec-Dateien mit Prüfsumme in Java und Python; CLI `sdlc-evidence verify` | Java 21, Python | Python 87, Java grün |
-| **sdlc-plattform** | `sdlc-plattform` | Specs WS-01…23, ADRs, Golden Path, Observability-Stack | Lokaler Observability-Stack (OTel, Tempo, Prometheus, Loki, Grafana) und Vorlage für Spec-Driven Planning | Markdown, Python, Compose | Golden Path 20 |
+| **sdlc-plattform** | `sdlc-plattform` | Specs WS-01…23, ADRs, Golden Path, Observability-Stack | Lokaler Observability-Stack (OTel, Tempo, Prometheus, Loki, Grafana) und Vorlage für Spec-Driven Planning | Markdown, Python, Compose | letzter dokumentierter Stand 13.11.; in dieser Runde nicht erneut ausgeführt |
 | **SpecLab** | `SpecLab` | Anforderung → freigegebene Spec (Gates 1–3), Export `factory-spec/v1` | Spec-Werkstatt mit KI-Rückfragen, Qualitätsampel, Review, Freigabe und Audit-Log | Spring Boot 4.1, Modulith, React 19 | Frontend 238; Backend 743 (0 Fehler, nach Testkorrektur) |
 | **ACTOR** | `ACTOR` | Umsetzung ohne Jira-Zwang: Spec → Aufgaben → Agenten → Review-Feedback | KI-Kanban-Desktop-App mit Agenten-Pipeline und VCS-Anbindung | Electron 45, React 19, Spring Boot 4.1 | Backend 167 |
 | **Pontix** | `Pontix` | Umsetzung in Jira: Ticket-Veredelung, Superpowers-Workflow, Spec-Validator | Jira-Sidecar für Ticket-Veredelung mit Confluence-RAG und Feedback-Backlog | Java 25, Spring Boot 4.1, React 19, Node-MCP | Backend 1441, Frontend 533 |
@@ -49,7 +51,7 @@ Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprec
 | **contextchat** | `contextchat` | Chat über Wissen aus openwiki und company-brain (MCP-Client) | Kontextgesteuerter KI-Chat mit Kontext-Ring | Spring Boot 4.1, React 19 | nicht neu geprüft |
 | **company-skill-path** | `company-skill-path` | Regelvorschläge aus Befunden, Weg nach KANON | Werkstatt für `SKILL.md` mit Versionen, Forks und Suche | Spring Boot 4.1, Angular 22 | nicht neu geprüft |
 | **KANON** | `KANON` | Einzige Wahrheit für freigegebene Skills (ADR-001) | Interner Paketmanager für Agenten-Skills mit Prüfkette und Vier-Augen-Freigabe | Spring Boot 4.1, React 19 | nicht neu geprüft |
-| **company-mcp** | `company-mcp` | Auslieferung (MCP), KI-Gateway `/llm/v1`, Ledger, Budget, Ereignisspeicher, Nachweis (Builder, JSON, HTML, PDF, Revisionen und Alertmanager-Webhook fertig; PDF-Renderer wird korrigiert) | MCP-Server mit Katalog für Tools, Prompts, Resources pro Mandant/Projekt/Person | Spring Boot 4.1, Angular 22 | 367 |
+| **company-mcp** | `company-mcp` | Auslieferung (MCP), KI-Gateway `/llm/v1`, Ledger, Budget, Ereignisspeicher, Nachweis (Builder, JSON/HTML/PDF, Revisionen) und Alertmanager-Webhook | MCP-Server mit Katalog für Tools, Prompts, Resources pro Mandant/Projekt/Person | Spring Boot 4.1, Angular 22 | letzter dokumentierter Stand 13.11.; in dieser Runde nicht erneut ausgeführt |
 | **ai-learning** | `ai-learning` | Freigegebene Specs und Lehren → Lerneinheiten | Microlearning aus einer Quelle (Video, Text, Fragenbank) | Spring Boot 3.5, Angular 22 | 907 (19 übersprungen) |
 
 „Nicht neu geprüft“ heißt: in dieser Runde keine Suite ausgeführt; kein Hinweis auf Fehler.
@@ -71,8 +73,8 @@ flowchart LR
     AC[ACTOR<br/>Umsetzung]
     PX[Pontix<br/>Jira-Sidecar]
     PR[Prüfstand<br/>Review]
-    DEP[(Auslieferung<br/>WS-22, fehlt)]
-    OPS[(Betrieb/Alarm<br/>WS-23, fehlt)]
+    DEP[(Auslieferung<br/>WS-22, teilweise lokal)]
+    OPS[(Betrieb/Alarm<br/>WS-23, Laufzeitabnahme offen)]
   end
   subgraph Wissens-Kette
     OW[openwiki]
@@ -114,7 +116,7 @@ Durchgezogen: umgesetzt (mindestens lokal belegt). Gestrichelt: vorbereitet oder
 
 | Von → An | Was | Vertrag / Schnittstelle | Stand 13.11. |
 |---|---|---|---|
-| SpecLab → ACTOR | Freigegebene Spec | `factory-spec/v1`, Receipt `sdlc-receipt/v1` | umgesetzt; im Golden Path lokal belegt |
+| SpecLab → ACTOR | Freigegebene Spec | `factory-spec/v1`, Receipt `sdlc-receipt/v1`, JDBC-Outbox | Outbox-Erfolg/Retry/Ablehnung/Duplicate-Receipt mit PostgreSQL und lokalem HTTP-Empfänger belegt; echter ACTOR-Lauf wartet auf Runtime-Secret und Receipt |
 | SpecLab → Pontix | Spec prüfen bzw. übernehmen | `factory-spec/v1`, Validator-Endpunkt | umgesetzt (Validator optional) |
 | SpecLab → ai-learning | Spec als Lernquelle | `factory-spec/v1` Ingest | umgesetzt, Vertragstests grün |
 | ACTOR → Prüfstand → ACTOR | Review und Feedback | Handoff-CLI, `review.feedback` | lokal belegt im Golden Path |
@@ -125,8 +127,8 @@ Durchgezogen: umgesetzt (mindestens lokal belegt). Gestrichelt: vorbereitet oder
 | company-mcp → Agenten | Skills | MCP `skill_search`, `load_skill` | umgesetzt |
 | Dienste → company-mcp Gateway | Modellaufrufe mit Budget | `/llm/v1` (OpenAI-kompatibel) | Gateway umgesetzt (58 Tests); Consumer-Umstellung offen (WS-03 T11–T14) |
 | Dienste → company-mcp Ereignisse | Ereignisse für Nachweis | `POST /api/v1/events`, `sdlc-event/v1` | Empfang umgesetzt (lokal); Absender fehlen (WS-06 T4/T5) |
-| Alertmanager → company-mcp | Alarm als Ereignis `alert.firing` / `alert.resolved` | `POST /api/v1/incidents/webhook` | Endpunkt fertig (5 Tests); Alertmanager sendet noch keine Header, AK-2 nicht erreicht (WS-23) |
-| Golden Path / CI → company-mcp | `test.completed`, `release.deployed`, `release.rolled_back` | `sdlc-event/v1`, Payload-Schemas vorläufig | Fixtures und Workflow-Schritte angelegt, nicht ausgeführt (WS-21 T6, WS-22 T4/T5) |
+| Alertmanager → company-mcp | Alarm als Ereignis `alert.firing` / `alert.resolved` | `POST /api/v1/incidents/webhook`, file-backed HTTP-Header | Webhook und Header konfiguriert; Compose-/Alertmanager-Syntax geprüft. Secret-Dateien fehlten beim Containerlauf; authentifizierte Zustellung/Recovery offen (WS-23) |
+| Golden Path / CI → company-mcp | `test.completed`, `release.deployed`, `release.rolled_back` | `sdlc-event/v1`, Payload-Schemas vorläufig | Sender/Workflow-Schritte vorhanden; echter Release-Lauf benötigt Zielbefehl, Runtime-Konfiguration und Receipt-/Eventnachweis (WS-21/22) |
 | company-mcp → Auditor | Nachweis pro Release | `sdlc-evidence/v1`, `GET/POST /api/v1/evidence/releases/{id}` | Builder, JSON, HTML, Revisionen lokal fertig (WS-06 T6/T7); PDF-Abhängigkeit fehlt in der POM; Rolle `AUDITOR` nur als Konstante |
 | Golden Path → Nachweis | Schritt 8 prüft AK-1 | `golden-path/steps/evidence.py` | fertig (8 Tests), nur im Modus `staging`, gegen laufenden company-mcp noch nicht geprüft |
 | Prüfstand → company-skill-path | Wiederkehrende Befunde | Regelvorschlag | fehlt (Prüfstand schreibt nur lokal) |
@@ -144,7 +146,7 @@ Durchgezogen: umgesetzt (mindestens lokal belegt). Gestrichelt: vorbereitet oder
 | `sdlc-evidence/v1` (neu, 13.11.) | Nachweis pro Release mit Lücken und Hash-Kette | company-mcp | Auditor, CLI `sdlc-evidence verify` |
 | Observability-Muster | Spans, Metriken, Logs | alle Java-Dienste | Collector → Tempo/Prometheus/Loki |
 
-Wichtig: `sdlc-contracts 2.0.0` existiert bisher nur lokal (Commit `9bf158a`, nicht gepusht). Konsumenten-CI kann ihn erst nach dem Push auflösen.
+Wichtig: Der Quellstand `sdlc-contracts 2.0.0` einschließlich Commit `9bf158a` ist auf `main` gepusht. Der lokale Tag-Bestand enthält weiterhin nur `v1.0.0`; Verbraucher können den Commit-Pin nutzen, eine veröffentlichte `v2.0.0`-Tag-/Paketfreigabe ist damit nicht belegt.
 
 ---
 
@@ -160,10 +162,9 @@ Wichtig: `sdlc-contracts 2.0.0` existiert bisher nur lokal (Commit `9bf158a`, ni
 | **Testausführung, Testdaten, Umgebungen** | — | **Dateien angelegt** | **WS-21 (neu):** Teststufen-Workflow, Flaky-Erkennung, Prüfung personenbezogener Daten, `test.completed` (nicht ausgeführt); Teststufen-Trennung in den Repos und Toolchains offen |
 | Sicherheit im Build | Prüfstand (Secret-Scan) | **Dateien angelegt** | WS-12: `security.yml` (Gitleaks, Trivy, Semgrep, SBOM) und Dependabot-Vorlage; Action-Versionen ungeprüft, nicht in Repos eingebunden |
 | Build und CI | je Repo | teilweise | WS-12, plus Reproduzierbarkeit (WS-21 A-4) |
-| **Auslieferung und Umgebungen** | — | **fehlt** | **WS-22 (neu):** Deploy-Workflow, Gate-3-Bindung, echtes `release.deployed` |
+| **Auslieferung und Umgebungen** | GitHub Actions / bestehendes lokales Compose-Staging | **teilweise** | **WS-22:** Umgebungsdateien, Deploy-Workflow, Release-/Rollback-Sender und Probevorlage vorhanden; kein konkreter Deploy-/Rollback-Aufruf oder echter Staging-Lauf |
 | Release-Nachweis | company-mcp | weit fortgeschritten | WS-06: Ereignisspeicher, Builder, Endpunkte, Revisionen fertig; offen: PDF, Absender (T4/T5), Oberfläche (T9 Dateien fertig), Muster-PDF (T11) |
-| **Betrieb, Alarmierung, Bereitschaft** | Observability-Stack (lokal) | **Dateien angelegt** | **WS-23 (neu):** Service-Ziele, Burn-Rate-Alarme, Dashboards, Runbooks, Prober (30 Tests); Webhook in Arbeit; Metriken für openwiki und Prüfstand fehlen, Bereitschaft offen |
-| **Auslieferung und Umgebungen** | — | **Dateien angelegt** | **WS-22 (neu):** Deploy-Workflow mit Gate-3-Abfrage, Umgebungsdateien, Rollback-Vorlage; keine Zielplattform, nichts ausgeführt |
+| **Betrieb, Alarmierung, Bereitschaft** | Observability-Stack (lokal) | **teilweise lokal** | **WS-23:** Service-Ziele, Burn-Rate-Regeln, Dashboards, Runbooks, Prober und Webhook vorhanden; Live-Scrape und authentifizierte Zustellung offen; Prüfstand- und Budget-Exporter fehlen; Bereitschaft offen |
 | Incident und Lernen | WS-10 (Entwurf) | geplant | Abhängig von WS-23 (Erkennung) |
 | Wirkung messen | WS-07 (Entwurf) | geplant | Abhängig von Ereignissen und WS-22 |
 | Querschnitt: Identität | WS-04 (Entwurf) | geplant | Entra-Mandant nötig |
@@ -172,7 +173,9 @@ Wichtig: `sdlc-contracts 2.0.0` existiert bisher nur lokal (Commit `9bf158a`, ni
 
 ---
 
-## 5 Projektsteckbriefe
+## 5 Projektsteckbriefe und historische Einzelstände
+
+Die Steckbriefe beschreiben die Produktrollen. Ihre damaligen „Offen“-Listen sind Snapshot-Aussagen vom 13.11.2026 und durch die aktuellen Statusquellen weiter oben bzw. in `PROJEKTSTATUS.md` zu ersetzen.
 
 Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und *Was liefert es dem Verbund?*
 
@@ -182,7 +185,7 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 - **Eingang:** Änderungswünsche aus Specs. **Ausgang:** Versionen `1.0.0` (getaggt), `2.0.0` (lokal).
 - **Neu 13.11.:** CLI `sdlc-evidence verify` (Hash, Kette, Status; WS-06 T8, lokal).
 - **Neu 13.11.:** Outbox-Modul `java-outbox` mit JDBC-Speicher (16 Tests; WS-06 T3 weitgehend). Nachweis-Endpunkte JSON, HTML, `:build` mit Revisionen (V21; 28 Tests in den Nachweisklassen). Oberfläche „Nachweise“ im Admin-Frontend (170 Tests, Build grün). Fixtures für Ereignisse `test.completed`, `release.deployed`, `release.rolled_back` (sdlc-contracts Python 108 grün).
-- **Offen:** Push und Tag `v2.0.0`; Scheduler und Absender-Anbindung der Outbox (WS-06 T3/T4); Design-Abschnitt (WS-20 T1); `FOR UPDATE SKIP LOCKED` für parallele Relays.
+- **Offen:** Scheduler- und Absender-Anbindung der Outbox (WS-06 T3/T4); Design-Abschnitt (WS-20 T1); sicheres paralleles Claiming/Locking für Relays. Der 2.0.0-Quellstand ist auf `main`; ein `v2.0.0`-Tag fehlt.
 
 ### sdlc-plattform
 - **Allein:** Spec- und Planungsarchiv mit Golden-Path-Runner und lokalem Observability-Stack.
@@ -202,7 +205,7 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 ### Pontix
 - **Allein:** Jira-Sidecar: Ticket-Veredelung (INVEST, Gherkin), Confluence-RAG, 7-Stufen-Workflow, Feedback & Backlog.
 - **Im Verbund:** Gleiche Verträge wie ACTOR für Jira-Teams; Spec-Validator für SpecLab.
-- **Offen:** `main` hängt an `sdlc-contracts 2.0.0` (nur lokal); JDK 25 als Voraussetzung dokumentieren und in CI festlegen.
+- **Offen (historischer Stand 13.11.):** Quellcommit `sdlc-contracts 2.0.0` ist inzwischen auf `main`; `v2.0.0` ist noch nicht getaggt. JDK 25 als Voraussetzung dokumentieren und in CI festlegen.
 
 ### Prüfstand (Pipeline)
 - **Allein:** Read-only Review-CLI für Diffs und GitLab-MRs, Secret-Scan, Offline-Replay bekannter Fehler.
@@ -246,7 +249,9 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 
 ---
 
-## 6 Was in der SDLC-Kette noch fehlt
+## 6 Was in der SDLC-Kette noch fehlt (historische Backlog-Sichtung vom 13.11.2026)
+
+Die nachfolgenden Vorschläge sind nicht gegen den Arbeitsstand vom 14.11.2026 neu priorisiert. Für aktuelle Blocker und Reihenfolge sind `PROJEKTSTATUS.md` und der Integrationsplan maßgeblich.
 
 ### 6.1 Neue Workstreams (ergänzt am 13.11.2026)
 
@@ -267,7 +272,7 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 
 ---
 
-## 7 Verbesserungen
+## 7 Verbesserungen (historische Empfehlungen vom 13.11.2026)
 
 ### 7.1 Sofort (Risiko)
 - **Arbeit sichern:** Uncommittete Änderungen in neun Repos; SpecLab-HEAD startet wegen doppelter `V16` nicht. Commits und Pushes brauchen Freigabe und das richtige GitHub-Konto.
@@ -301,9 +306,9 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 
 ---
 
-## 8 Empfohlene Reihenfolge
+## 8 Empfohlene Reihenfolge (historischer Planungsstand)
 
-1. **Sichern:** Commits, Pushes, Tag `v2.0.0` (Entscheidungen D1–D4 im [Plan vom 13.11.](docs/superpowers/plans/2026-11-13-naechste-schritte.md)).
+1. **Bereits erledigt:** Der 2.0.0-Quellcommit ist auf `sdlc-contracts/main`; der Tag `v2.0.0` ist noch offen und für den Pilotplan kein Laufzeitblocker.
 2. **Nachweis-Kern:** WS-06 Outbox, Zusammenbau, Endpunkte, CLI.
 3. **Tests reproduzierbar:** WS-21 T2/T3 (klein, sofort wirksam), dann Teststufen.
 4. **Absender anschließen:** WS-06 T4/T5 und Gateway-Umstellung WS-03.
@@ -327,7 +332,7 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 
 **Risiken:**
 - ACTOR: Umnummerierung V3→V7 bricht Datenbanken, die V3 bereits angewendet haben.
-- Alertmanager sendet keine Header, kein Alarm erreicht den Webhook.
+- Zu diesem Zeitpunkt fehlten Alertmanager-Header. Am 14.11. wurden file-backed Header konfiguriert; der Laufzeitversuch scheiterte an fehlenden Secret-Dateien. Authentifizierte Alarmzustellung bleibt offen.
 - Pipeline und openwiki ohne Token und Mandanten-ID landen still als Datei und nie im Nachweis.
 
 **Verbesserungen:** End-to-End-Test mit beiden Quellen gegen company-mcp; Warnung, wenn Ereignisse nur als Datei landen; die fünf Blocker entscheiden, damit viele Konflikte aus dem Glossar wegfallen.

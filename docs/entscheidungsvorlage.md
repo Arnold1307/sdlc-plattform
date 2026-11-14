@@ -4,6 +4,8 @@
 
 **Stand:** 13.11.2026
 
+**Statuskorrektur 14.11.2026:** Diese Vorlage ist eine Entscheidungsmomentaufnahme vom 13.11.; die Entscheidungspunkte bleiben nur dort offen, wo der aktuelle Stand es bestätigt. Der Quellcommit `sdlc-contracts` 2.0.0 wurde inzwischen nach `main` gepusht; ein `v2.0.0`-Tag fehlt. Alertmanager-Header sind inzwischen file-backed konfiguriert, aber der Laufzeitmount scheiterte an fehlenden Secret-Dateien. Für aktuellen Betriebsstatus gilt [PROJEKTSTATUS.md](../PROJEKTSTATUS.md).
+
 **Grundlage (gelesen):**
 
 - `GLOSSAR-UND-ROLLEN.md`, Abschnitte 1 bis 9 (Q-1 bis Q-23, K-1 bis K-23)
@@ -267,7 +269,7 @@ Quelle: `docs/dienstidentitaeten.md` (Entwurf). Q-19 aus Abschnitt 7 des Glossar
 | O3 | Zertifikat oder Client-Secret je Absender? | Vorschlag: Zertifikat. Client-Secret nur mit Ablaufdatum (DI 2.4). | | | Plattform-Owner, Security |
 | O4 | Lebensdauer der Dienst-Token? | **Keine Empfehlung:** Abwägung zwischen Widerrufsverzögerung und Betriebsaufwand. Die Quellen enthalten keinen Wert. | | | Security |
 | O5 | Rotationsintervall je Absender | **Keine Empfehlung:** Richtlinienwert, aus den Quellen nicht ableitbar. | | | Security |
-| O6 | App-Rolle für den Alertmanager-Webhook (in WS-04 fehlt sie) | Vorschlag: eigene App-Rolle für Incidents (Name zu wählen). Alertmanager sendet heute noch keine Header, AK-2 ist offen (PÜ 3.2). | | | Plattform-Owner |
+| O6 | App-Rolle für den Alertmanager-Webhook (in WS-04 fehlt sie) | Vorschlag: eigene App-Rolle für Incidents (Name zu wählen). Header sind file-backed konfiguriert; Secret-Dateien/Zustellung und AK-2-Laufzeitabnahme bleiben offen (PROJEKTSTATUS, 14.11.). | | | Plattform-Owner |
 | O7 | Reicht `events.write` für CI, Golden Path und Prüfstand? | Vorschlag: ja, eine Rolle für alle Ereignis-Absender. Die Herkunft wird über die App-ID unterschieden (O10). | | | Plattform-Owner |
 | O8 | Zielplattform des Secret-Speichers (WS-22) | **Keine Empfehlung:** hängt an der Zielplattform für den Deploy, die in WS-22 offen ist. | | | Projektleitung |
 | O9 | Dauer der Übergangszeit und Datum des Abschaltens | Vorschlag: höchstens ein Release-Zyklus (WS-04 A-6). **Kein Datum:** die Quellen nennen keinen Release-Termin. | | | Projektleitung |
@@ -316,7 +318,7 @@ Die Fakten stammen aus `catalog.yaml` und `PROJEKTSTATUS.md`. Die Remotes liegen
 |---|---|---|---|---|---|---|
 | R-1 | **openwiki**: Ziel-Remote | Zwei Remotes: `origin` (langchain-ai/openwiki) und `fork` (Arnold1307/openwiki). Im Katalog steht „unbekannt“ (KAT openwiki). Ein Upstream-Worktree wurde bereinigt (PS, Nachtrag). | Fork als Push-Ziel festlegen, `origin` als Upstream für den Abgleich. Danach den Katalog-Eintrag eindeutig setzen. | | | zu benennen |
 | R-2 | **Pontix**: Remote bestätigen | Ordner `Pontix`, Remote `Arnold1307/veritas`. Der Katalog-Kommentar lautet „Bitte bestätigen“ (KAT Pontix). | Bestätigen, dass `veritas` das Repo ist. Katalog anpassen. | | | zu benennen |
-| R-3 | **Zugang zu `Arnold1307`** | Pushes zu `Pruefstand`, `veritas` und `sdlc-contracts` sind mit dem angemeldeten Konto nicht möglich. Ursache offen: Konto oder Remote-URL. Folge: `sdlc-contracts` 2.0.0 existiert nur lokal, Pontix-`main` hängt daran (PS Blocker 1 und 2). | Ursache zuerst klären. Keine Remote-URL ohne Entscheidung ändern. Reihenfolge danach: Push `sdlc-contracts`, dann Tag, dann Pontix. | | | zu benennen (Zugang zum Konto) |
+| R-3 | **Zugang zu `Arnold1307` (historischer Blocker)** | Zum Stand 13.11. scheiterten Pushes zu `Pruefstand`, `veritas` und `sdlc-contracts`. Der Quellcommit `sdlc-contracts` 2.0.0 ist inzwischen auf `main`; die anderen zwei Ziele wurden hier nicht erneut geprüft. | Remote-URLs nicht ungeprüft ändern. `v2.0.0`-Tag-Strategie separat entscheiden. | | | zu benennen (Zugang zum Konto) |
 | R-4 | **ACTOR**: Commit-Freigabe | 5 uncommittete Dateien (PS Blocker 3). Backend-Teststand lokal 167 grün (PÜ 2). | Commit auf einen Branch, Tests laufen lassen, dann Merge. Nicht direkt auf `main`. | | | zu benennen |
 | R-5 | **ai-learning**: Commit-Freigabe | 5 uncommittete Dateien (PS Blocker 3). Backend-Teststand lokal 907 grün, 19 übersprungen (PÜ 2). | Wie R-4. | | | zu benennen |
 | R-6 | **contextchat**: Commit-Freigabe | 10 uncommittete Dateien. Status lokal, nicht neu geprüft (KAT, PÜ 2). | Vor dem Commit Tests laufen lassen, weil kein aktueller Teststand vorliegt. Commit auf einen Branch. | | | zu benennen |
@@ -332,20 +334,20 @@ Die Fakten stammen aus `catalog.yaml` und `PROJEKTSTATUS.md`. Die Remotes liegen
 
 **Fakten**
 
-- Der Baustein enthält Relay, Backoff, Dead-Letter und JDBC-Speicher. Die Tests mit Testcontainers sind laut Subagent-Lauf grün (16). Push und Tag `2.0.0` sind offen (PÜ 5, PS Subagent-Läufe).
+- Der Baustein enthält Relay, Backoff, Dead-Letter und JDBC-Speicher. Die Tests mit Testcontainers sind laut Subagent-Lauf grün (16). Der Quellcommit ist gepusht; der `v2.0.0`-Tag fehlt.
 - Widerspruch in PS: Die Angabe „JDBC-Speicher offen“ (Abschnitt „Schnelle Punkte“) steht neben „JDBC-Outbox 16 grün“ (Subagent-Läufe). Die spätere Angabe ist hier übernommen.
 - Offen: `FOR UPDATE SKIP LOCKED` fehlt. Bei parallelen Relays ist eine Doppelzustellung möglich. Der Empfänger muss über `event_id` idempotent sein (PÜ 7.1a).
-- Versionslage: `sdlc-contracts` 2.0.0 nur lokal (Commit `9bf158a`). Die Konsumenten deklarieren 2.0.0. Die Pipeline-CI pinnt `9bf158a`. Die company-mcp-CI soll den Tag `v1.0.0` auschecken, das ist nie gelaufen (PS, PÜ 5). company-mcp hängt im POM an `de.sdlc:sdlc-contracts:1.0.0` (PS Abend).
-- Ein Push nach `sdlc-contracts` ist blockiert (R-3).
+- Versionslage: Commit `9bf158a` mit `sdlc-contracts` 2.0.0 ist auf `main`; die Pipeline-CI pinnt diesen Commit. Ein `v2.0.0`-Tag ist nicht vorhanden. company-mcp hängt laut POM an `de.sdlc:sdlc-contracts:1.0.0`; ein neuer CI-Lauf ist separat nachzuweisen.
+- Der frühere Push-Blocker für `sdlc-contracts` ist behoben; R-3 ist für `Pruefstand` und `veritas` nicht erneut geprüft.
 
 **Auswirkung auf die CI-Pins**
 
-- **Tag:** Alle Konsumenten zeigen auf den Tag. company-mcp wechselt von 1.0.0, die Pipeline von `9bf158a` auf den Tag, Pontix, ACTOR, SpecLab und ai-learning auf den Tag 2.0.0. Der Tag braucht einen Push (R-3).
+- **Tag:** Ein Tag würde eine gemeinsame Release-Version liefern; die Konsumenten pinnen derzeit teils den Commit. Ein Tag und die dazu passende Verbraucherumstellung bleiben eine offene Release-Entscheidung, kein Push-Blocker für den aktuellen Commit-Pin.
 - **Lokaler Pfad:** GitHub-Actions-Läufe können keinen lokalen Pfad lesen. Die CI bricht, sobald der Baustein im Build gebraucht wird. Ein Repo-Checkout mit festem Commit wäre der Ausweg, das ist aber ein Pin wie ein Tag, nur ohne Version.
 
 | Option | Vorteile | Nachteile |
 |---|---|---|
-| **A** Als Tag veröffentlichen (Teil von sdlc-contracts 2.x) | CI ist reproduzierbar. Alle Konsumenten nutzen dieselbe Version. | Braucht Push und Tag, beides blockiert (R-3). Alle Pins müssen nachgezogen werden. |
+| **A** Als Tag veröffentlichen (Teil von sdlc-contracts 2.x) | CI ist reproduzierbar. Alle Konsumenten nutzen dieselbe Version. | Tag und Verbraucher-Pins müssen noch zusammen veröffentlicht/umgestellt werden. |
 | **B** Über einen lokalen Pfad einbinden | Sofort nutzbar, kein Release nötig. | Nicht CI-tauglich. Ohne Commit-Pin ist der Stand nicht nachvollziehbar. |
 | **C** Zurückstellen: Outbox nur lokal nutzen, CI ohne Outbox-Abhängigkeit, bis R-3 gelöst ist | Keine Entscheidung nötig. CI bleibt grün. | WS-06 T3 und T4 verzögern sich. Der Nachweis bleibt leer (PÜ 6.2, Punkt 1). |
 

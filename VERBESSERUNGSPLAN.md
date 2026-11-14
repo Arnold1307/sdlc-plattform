@@ -2,7 +2,7 @@
 
 ## Aktualisierung 14.11.2026
 
-Die nachfolgenden Abschnitte fassen eine ältere Momentaufnahme zusammen. Für die aktuelle Reihenfolge und die belegten Abhängigkeiten gilt der [Plan SDLC Integrationsreife nächste Schritte](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). Besonders WS-06, WS-22 und WS-23 enthalten inzwischen implementierte Bausteine, deren echte Zielumgebungs- und Laufzeitabnahme noch offen ist; „Code vorhanden“ ist nicht gleich „Betrieb nachgewiesen“.
+Die nachfolgenden Abschnitte fassen eine ältere Momentaufnahme zusammen. Für aktuelle Statusangaben gilt [PROJEKTSTATUS.md](PROJEKTSTATUS.md), für Reihenfolge und Beleggrenzen der [Plan SDLC Integrationsreife nächste Schritte](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). Stand 14.11.: SpecLab-Outbox/HTTP-Empfänger ist lokal mit PostgreSQL belegt, echter ACTOR-Receipt fehlt; Alertmanager-Konfiguration ist syntaktisch geprüft, Secret-Mount/Zustellung fehlen; OpenWiki-Metriken sind statisch abgeglichen, laufender Scrape fehlt; lokales Compose-Staging ist ausgewählt, aber ohne Deploy-/Rollback-Aufruf und für GitHub-hosted Runner nicht über `localhost` erreichbar. „Code vorhanden“ ist nicht gleich „Betrieb nachgewiesen“.
 
 Stand: 09.11.2026. Grundlage: Auswertung aller Projekte (Git-Stand, TODO-Dateien, Projektdokumente). Diese Liste ist der Arbeitsplan für die sieben Punkte aus der Gesamtbewertung.
 

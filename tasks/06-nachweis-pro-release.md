@@ -30,6 +30,10 @@ Der frühere Eintrag „lokal, nicht committet“ ist überholt: Schema/Fixtures
 
 Diese Einordnung bestätigt keine zuvor berichteten Testzahlen erneut; die ursprünglichen Testprotokolle bleiben historische lokale Nachweise.
 
+### Historische Arbeitsnotizen vom 13.11.2026
+
+Die folgenden Einzelpunkte beschreiben den damaligen Checkout und sind durch die Abschnitte „Aktueller Code- und Nachweisstand“ sowie „Nachprüfung 14.11.2026“ zu ersetzen, soweit sie widersprechen.
+
 - **T1 erledigt (lokal, nicht committet):** `sdlc-contracts/schemas/sdlc-evidence-v1.schema.json`; Fixtures `fixtures/evidence/valid/{complete,with-gaps}.json` (Kette über `integrity.previous_hash`) und sechs `invalid/`-Fälle; Test `python/tests/test_evidence.py`: 16 Tests grün, `sdlc-contracts`-Python-Suite 79/79. Hash-Regel: SHA-256 über `json.dumps(doc ohne integrity.hash, sort_keys=True, separators=(',',':'), ensure_ascii=False)`. Spec-Checksumme aus `SPEC-GP-PASSWD` übernommen; Review-Report-Hash ist ein Platzhalter-Fixture.
 - **T2 umgesetzt (lokal, nicht committet):** `company-mcp` Migration `V20__sdlc_event_store.sql`, `EventStoreService`, `EventController` (`POST /api/v1/events`), Freigabe in `SecurityConfig`, Abhängigkeit `sdlc-contracts:1.0.0`, CI-Checkout des Tags `v1.0.0`. `EventStoreIntegrationTest`: 8 Tests grün (Annahme 201, Duplikat 200 ohne zweite Zeile, Konflikt 409, Schema-Fehler 400, unbekanntes Feld 400, fehlendes Token 401, fehlender Mandant 400, Unveränderlichkeit per Berechtigung und Trigger). Gesamte company-mcp-Suite: 365 Tests grün.
 - **T2 Mandanten-Fall getestet:** Gleiche `event_id` in fremdem Mandanten ergibt 409 `EVENT_ID_CONFLICT`, keine zweite Zeile, RLS blendet die Zeile für den Fremdmandanten aus. Der Test (`sameEventIdInOtherTenant_is_conflict_and_is_not_stored_again`) war beim ersten Lauf grün, das Verhalten war also schon korrekt; der Test sichert es ab. `EventStoreIntegrationTest`: 9 Tests grün.

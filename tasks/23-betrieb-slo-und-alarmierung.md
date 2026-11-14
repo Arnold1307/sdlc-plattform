@@ -1,11 +1,13 @@
 # WS-23 Betrieb – Service-Ziele, Alarmierung und Bereitschaft – Aufgaben
 
-Spec: `specs/23-betrieb-slo-und-alarmierung.md` · Status: T1, T3 bis T7 umgesetzt (lokal, 30 Tests grün); T2 teilweise. Zentrale Ablage unter `sdlc-plattform/observability/` statt je Repo (Abweichung von A-1 und A-6).
+Spec: `specs/23-betrieb-slo-und-alarmierung.md` · Status: T1/T3/T5–T7 lokal umgesetzt; T4 konfiguriert, aber nicht zur Laufzeit abgenommen; T2 teilweise. Zentrale Ablage unter `sdlc-plattform/observability/` statt je Repo (Abweichung von A-1 und A-6).
 
-**Stand 13.11.2026:**
+**Aktueller Stand 14.11.2026:** OpenWiki-Metriknamen/Labels sind statisch mit dem SLO abgeglichen, aber nicht live gescrapt. Der company-mcp-Webhook und Alertmanager-Dateiheader sind implementiert; fehlende Secret-Dateien verhindern bisher die authentifizierte Zustell-/Recovery-Probe. Prüfstand-Durchsatz und Gateway-Budgetquote sind Metrikverträge, keine aktiven Prometheus-Metriken. Exporter, Bereitschaftszuordnung und Laufzeitabnahme bleiben offen. Die detaillierten Metrikgrenzen stehen weiter unten.
+
+**Historischer Stand 13.11.2026 (später ergänzt):**
 - T1: `observability/slo/{speclab,actor,openwiki-hub,company-mcp,pruefstand}.yaml` (Zielwerte sind Vorschläge).
 - T3: `scripts/slo-rules.py` mit engem YAML-Parser (kein PyYAML), erzeugt 24 Burn-Rate- und Erreichbarkeitsregeln in `alerting/rules/`.
-- T4: `alertmanager/alertmanager.yml`, `compose.alerting.yml`. `docker compose … config -q` läuft durch. Webhook `/api/v1/incidents/webhook` existiert in company-mcp noch nicht.
+- T4: `alertmanager/alertmanager.yml`, `compose.alerting.yml`. `docker compose … config -q` läuft durch. Der company-mcp-Webhook war zu diesem Zeitpunkt noch nicht umgesetzt; siehe aktuelle Einordnung oben und den Nachtrag vom 14.11.
 - T5: fünf Dashboards unter `dashboards/`. T6: `runbooks/RUNBOOK-TEMPLATE.md` plus Dienstdateien (Besitzer sind Platzhalter). T7: `scripts/probe.py`.
 - Nicht verifiziert: AK-2 (Alarm im laufenden Stack), AK-3 (Deploy-Annotation), `promtool`/`amtool` (nicht installiert).
 - **T4-Endpunkt umgesetzt (lokal):** `POST /api/v1/incidents/webhook` in company-mcp (`de.papplic.ccr.incidents`). Übersetzt Alertmanager-Alarme in `sdlc-event/v1` (`alert.firing`, `alert.resolved`), idempotent über den Fingerprint, Auth über `ServiceTokenGuard`. 5 Integrationstests grün.

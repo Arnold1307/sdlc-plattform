@@ -2,6 +2,8 @@
 
 Spec: `specs/21-testausfuehrung.md` · Status: T1, T5, T8 erledigt (lokal), T2 teilweise, übrige geplant.
 
+**Nachweisgrenze 14.11.2026:** Die Workflow-Datei für vier Teststufen ist vorhanden, wurde aber nicht in CI abgenommen. T5 und T8 sind lokale Skripte; CI-Einbindung und die Wiederholung/Commit-Zuordnung für Flaky-Tests bleiben offen. Die nachfolgenden Testzahlen sind datierte Läufe und wurden bei dieser Statuskorrektur nicht neu ausgeführt.
+
 **T1 erledigt (lokal):** `.github/workflows/test-stages.yml` mit den Jobs `unit`, `service`, `contract`, `e2e`; Befehle kommen als Eingaben, die Repos verdrahten sie selbst. Nicht gelaufen (nur Datei und YAML-Prüfung).
 **T8 erledigt (lokal):** `scripts/flaky-detect.py`, 8 Tests grün (zuerst rot). Offen: der zweite Lauf bei Rot ist nicht in `test-stages.yml` verdrahtet; das Skript prüft nicht selbst, dass alle Berichte vom selben Commit stammen.
 **T2 teilweise:** SpecLab-Log-Assertions korrigiert (`WorkflowEventListenerTest`, volle Suite 743/0). Pipeline (`SDLC_CONTRACTS_FIXTURES`) und Pontix (JDK 25) noch nicht bereinigt. Erste Befunde aus der Prüfung vom 13.11.2026 sind die Ausgangslage für T2.

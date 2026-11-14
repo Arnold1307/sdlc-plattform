@@ -1,10 +1,12 @@
 # WS-19: Aufgaben zur Abnahme und Bedienqualität
 
-Stand: 12.11.2026 · Status: geplant; keine der folgenden Aufgaben wird mit diesem Dokument als umgesetzt markiert.
+Stand der Aufgabenliste: 12.11.2026 · Die Tabelle bleibt das Arbeits-Backlog, nicht der aktuelle Implementierungsstatus.
 
 Spec: [WS-19](../specs/19-abnahme-und-bedienqualitaet.md) · Begründung und Nachweise: [Prüfbericht](../docs/reviews/2026-11-12-produkt-technologie-ux.md).
 
 Die Aufgaben koordinieren bestehende Arbeitsbereiche. Technische Umsetzung bleibt in den jeweils genannten Repositories; vorhandene Tickets werden ergänzt statt dupliziert. Umfang und Prüfbefehle sind vor jedem Implementierungsschritt gegen den dann aktuellen Checkout zu konkretisieren.
+
+**Aktuelle Einordnung 14.11.2026:** T1 bleibt teilweise (repräsentative Datenbank-Upgrade-Abnahme fehlt). T2/T3 sind lokal teilweise belegt; Trace-/Golden-Path-Lauf ist vorhanden, GitHub-CI- und Loki-Nachweis fehlen. T4 (Statusabgleich) ist in den aktuellen Übersichten bearbeitet. T5 ist lokal umgesetzt/geprüft; Screenshots und Rollenbreitenprüfung bleiben offen. T6 ist durch lokale Gateway-Suites belegt. Diese Zusammenfassung aktualisiert keine weiteren Tasks und behauptet keinen neuen Testlauf; die Quellnachweise bleiben bei den jeweiligen Repos und im [Projektstatus](../PROJEKTSTATUS.md).
 
 | ID | Priorität | Konkretes Ergebnis / Repo | Abhängigkeit | Abnahme |
 |---|---|---|---|---|
