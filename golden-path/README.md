@@ -35,9 +35,10 @@ python run.py --steps-6-7
 # Schritt 8 + Schema-Check (mit Merge):
 python run.py --steps-6-7 --steps-8
 # Trace-Prüfung (Profil obs, Tempo :3200):
-$env:OTEL_EXPORTER_OTLP_ENDPOINT = "http://otel-collector:4318/v1/traces"
+$env:OTEL_EXPORTER_OTLP_ENDPOINT = "http://127.0.0.1:4318/v1/traces" # Runner läuft auf dem Host; Container verwenden den Compose-DNS-Namen.
 $env:SDLC_OTEL_ENABLED = "true"
 docker compose --profile obs --env-file .env up -d --wait
+python -m pip install -e "../../sdlc-contracts/python" -e "../../Pipeline[otel]"
 python run.py --check-trace
 ```
 
