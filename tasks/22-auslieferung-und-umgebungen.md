@@ -1,12 +1,14 @@
 # WS-22 Auslieferung und Umgebungen – Aufgaben
 
-Spec: `specs/22-auslieferung-und-umgebungen.md` · Status: T1, T2 und T7 vorhanden; T2 sendet Deploy-/Rollback-Ereignisse nach erfolgreicher Prüfung. Echter Deployment-Lauf und Produktionsreife sind wegen offener Zielplattform-/Environment-Konfiguration nicht belegt.
+Spec: `specs/22-auslieferung-und-umgebungen.md` · Status: T1/T2/T4/T7 als Artefakte vorhanden; `staging` ist der lokale Golden-Path-Compose-Stack. Echter Deploy, Rollback und Produktionsreife sind nicht belegt.
 
-**Stand 13.11.2026:**
+**Aktueller Stand 14.11.2026:** `.github/workflows/deploy.yml` enthält die Release-/Rollback-Ereignissender; der Golden Path kann im Modus `staging` ein `release.deployed` senden. In `deploy/environments/staging.yaml` ist der lokale Stack unter `http://localhost:8081` beschrieben. Ein GitHub-hosted Runner würde `localhost` auf sich selbst auflösen; die lokale URL ist dort nicht als Host-Staging erreichbar. Der wiederverwendbare Workflow hat außerdem kein konfiguriertes `deploy-command` oder `rollback-command` und bricht ohne Deploy-Befehl absichtlich ab. Ein echter Deploy-/Rollback-Lauf, ein bestätigter SpecLab-Gate-3-Vertrag sowie Environment-/Secret-Konfiguration bleiben offen. Das lokale Compose-Staging ist kein Produktionsnachweis.
+
+**Historischer Stand 13.11.2026:**
 - T1: `deploy/environments/{dev,staging,production}.yaml` (nur Namen, Platzhalter-Adressen, nur `production` mit Gate-3-Pflicht).
 - T2: `.github/workflows/deploy.yml` (workflow_call): Gate 3, Build, cosign-Schritt, Smoke-Test, Deploy-Schritt als Platzhalter (ohne `deploy-command` bricht er vor dem Deploy ab), Health-Check, Rollback. Gate-3-Route `GET <SPECLAB_RELEASE_API>/releases/<version>/gates/3` mit `status == "approved"` ist angenommen, nicht mit SpecLab abgestimmt. Gate nur für `production`: Entscheidung offen.
 - T7: `docs/rollback-probe.md` als Vorlage.
-- Offen: T3 (SpecLab-API), T4 (`release.deployed`/`release.rolled_back`), T5 (Golden Path ohne Simulation), T6 (Feature-Flags), T8 (DORA). GitHub-Environments, Variable und Secrets müssen angelegt werden.
+- Offen laut damaligem Stand: T3 (SpecLab-API), T5 (Golden Path ohne Simulation), T6 (Feature-Flags), T8 (DORA). Spätere Implementierungen sind oben eingeordnet; Laufzeitabnahme bleibt separat offen.
 
 | # | Aufgabe | Repo / Dateien | Nachweis | Deckt |
 |---|---|---|---|---|
