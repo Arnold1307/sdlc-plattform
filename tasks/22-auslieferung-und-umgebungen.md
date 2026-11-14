@@ -1,6 +1,6 @@
 # WS-22 Auslieferung und Umgebungen – Aufgaben
 
-Spec: `specs/22-auslieferung-und-umgebungen.md` · Status: T1, T2, T7 als Dateien angelegt (lokal, nicht ausgeführt). Voraussetzung für Produktion: Zielplattform-Entscheidung (offen).
+Spec: `specs/22-auslieferung-und-umgebungen.md` · Status: T1, T2 und T7 vorhanden; T2 sendet Deploy-/Rollback-Ereignisse nach erfolgreicher Prüfung. Echter Deployment-Lauf und Produktionsreife sind wegen offener Zielplattform-/Environment-Konfiguration nicht belegt.
 
 **Stand 13.11.2026:**
 - T1: `deploy/environments/{dev,staging,production}.yaml` (nur Namen, Platzhalter-Adressen, nur `production` mit Gate-3-Pflicht).

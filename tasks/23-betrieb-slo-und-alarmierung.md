@@ -1,6 +1,6 @@
 # WS-23 Betrieb – Service-Ziele, Alarmierung und Bereitschaft – Aufgaben
 
-Spec: `specs/23-betrieb-slo-und-alarmierung.md` · Status: T1, T3 bis T7 umgesetzt (lokal, 30 Tests grün); T2 offen. Zentrale Ablage unter `sdlc-plattform/observability/` statt je Repo (Abweichung von A-1 und A-6).
+Spec: `specs/23-betrieb-slo-und-alarmierung.md` · Status: T1, T3 bis T7 umgesetzt (lokal, 30 Tests grün); T2 teilweise. Zentrale Ablage unter `sdlc-plattform/observability/` statt je Repo (Abweichung von A-1 und A-6).
 
 **Stand 13.11.2026:**
 - T1: `observability/slo/{speclab,actor,openwiki-hub,company-mcp,pruefstand}.yaml` (Zielwerte sind Vorschläge).
@@ -11,6 +11,8 @@ Spec: `specs/23-betrieb-slo-und-alarmierung.md` · Status: T1, T3 bis T7 umgeset
 - **T4-Endpunkt umgesetzt (lokal):** `POST /api/v1/incidents/webhook` in company-mcp (`de.adesso.ccr.incidents`). Übersetzt Alertmanager-Alarme in `sdlc-event/v1` (`alert.firing`, `alert.resolved`), idempotent über den Fingerprint, Auth über `ServiceTokenGuard`. 5 Integrationstests grün.
 - **Offen für AK-2:** `alertmanager.yml` sendet die Header `X-Company-Mcp-Token` und `X-SDLC-Tenant-Id` noch nicht. Der Token darf nicht im Klartext in der Datei stehen; der Weg dafür ist eine Entscheidung. Außerdem: `resolved` nutzt `startsAt` statt `endsAt` als Zeitstempel (Entscheidung offen).
 - Offen: T2 (Metriken openwiki und Prüfstand), Gateway-Budget-Alarm (Metrik fehlt), Bereitschaftszuordnung (WS-10 T1).
+
+**Nachprüfung 14.11.2026 – T2 teilweise:** OpenWiki Hub exportiert unter `GET /metrics` das Histogramm `http_request_duration_seconds` mit `_bucket`, `_sum` und `_count`; Label `status_code` stimmt mit `observability/slo/openwiki-hub.yaml` überein. Unit-Test und Quellcodeabgleich belegen die Namen; ein Scrape im laufenden Prometheus-Stack wurde nicht ausgeführt. Der Prüfstand bleibt eine CLI ohne HTTP-Request-Metriken; für ihn sind Laufzeitereignisse statt HTTP-RED erforderlich. T2 ist daher teilweise und noch nicht abgenommen.
 
 | # | Aufgabe | Repo / Dateien | Nachweis | Deckt |
 |---|---|---|---|---|

@@ -1,5 +1,9 @@
 # Verbesserungsplan SDLC-Workspace
 
+## Aktualisierung 14.11.2026
+
+Die nachfolgenden Abschnitte fassen eine ältere Momentaufnahme zusammen. Für die aktuelle Reihenfolge und die belegten Abhängigkeiten gilt der [Plan SDLC Integrationsreife nächste Schritte](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). Besonders WS-06, WS-22 und WS-23 enthalten inzwischen implementierte Bausteine, deren echte Zielumgebungs- und Laufzeitabnahme noch offen ist; „Code vorhanden“ ist nicht gleich „Betrieb nachgewiesen“.
+
 Stand: 09.11.2026. Grundlage: Auswertung aller Projekte (Git-Stand, TODO-Dateien, Projektdokumente). Diese Liste ist der Arbeitsplan für die sieben Punkte aus der Gesamtbewertung.
 
 ## Die sieben Punkte

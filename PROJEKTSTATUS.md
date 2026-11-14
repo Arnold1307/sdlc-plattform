@@ -1,5 +1,9 @@
 # Projektstatus SDLC-Workspace
 
+## Synchronisationsstand 14.11.2026
+
+Alle 13 Projekt-Repositories im Workspace stehen auf `main` und sind lokal mit dem jeweils konfigurierten Remote synchronisiert. Details der vorherigen Momentaufnahme vom 09.11.2026 und deren Commit-Zahlen sind historisch; sie sind keine aktuelle Bestandsaufnahme. Der nächste fachliche Arbeitsplan ist [SDLC Integrationsreife nächste Schritte](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). Lokale Änderungen in `sdlc-plattform` nach diesem Stand bleiben gesondert auszuweisen.
+
 ## Ergänzung 13.11.2026 – Rollen-, Status- und Ereignismodell
 
 Die fachliche Bestandsaufnahme ist in [Spec 20](specs/20-rollenkontrollen-status-und-ereignisse.md) festgehalten und in [der Projektübersicht](PROJEKTUEBERSICHT.md) zusammengefasst. Das Modell trennt Arbeitsstatus, fachliche Entscheidung und Ausführungsnachweis. Es bleibt ein Vorschlag zur fachlichen Freigabe; organisationsweite Pflichtfreigaben und Ausnahmeregeln sind offen.
