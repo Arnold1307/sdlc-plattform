@@ -19,13 +19,16 @@ services:
       - alertmanager
 
   alertmanager:
-    image: prom/alertmanager:v0.27.0
+    image: prom/alertmanager:v0.35.0
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml
       - --storage.path=/alertmanager
     volumes:
       - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager-data:/alertmanager
+    secrets:
+      - company-mcp-token
+      - company-mcp-tenant-id
     ports:
       - "9093:9093"
 
@@ -36,3 +39,9 @@ services:
 
 volumes:
   alertmanager-data:
+
+secrets:
+  company-mcp-token:
+    file: ${COMPANY_MCP_TOKEN_FILE:-./alertmanager/secrets/company-mcp-token}
+  company-mcp-tenant-id:
+    file: ${COMPANY_MCP_TENANT_ID_FILE:-./alertmanager/secrets/tenant-id}

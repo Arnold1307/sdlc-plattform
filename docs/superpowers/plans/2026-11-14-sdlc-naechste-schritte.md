@@ -10,9 +10,9 @@
 
 **Grundlagen:** `specs/19-abnahme-und-bedienqualitaet.md`, `specs/20-rollenkontrollen-status-und-ereignisse.md`, `specs/21-testausfuehrung.md`, `specs/22-auslieferung-und-umgebungen.md`, `specs/23-betrieb-slo-und-alarmierung.md`, `tasks/06-nachweis-pro-release.md` und die bestehenden Produkt-Workflows.
 
-**Umsetzungsstand 14.11.2026:** Task 1 erledigt (Statusdokumentation abgeglichen); Task 2 erledigt (Release-Payloads gegen Workflow abgesichert, `commit-from` validiert); Task 4 teilweise erledigt (OpenWiki-RED-Metriken implementiert und SLO abgeglichen; laufender Prometheus-Scrape und Alertmanager-Secret-Konfiguration offen). Task 3 ist durch Outbox-CI-Prüfung vorbereitet, SpecLab-Senderintegration wartet auf Ziel-URL/Team und anschließende Laufzeitkonfiguration. Task 5 wartet auf Zielplattform und Staging-Zugang.
+**Umsetzungsstand 14.11.2026:** Task 1 erledigt (Statusdokumentation abgeglichen); Task 2 erledigt (Release-Payloads gegen Workflow abgesichert, `commit-from` validiert); Task 3 technisch umgesetzt und mit PostgreSQL/HTTP-Empfänger-Integrationstests belegt, der echte ACTOR-Zustellnachweis wartet auf Runtime-Secret und Receipt. Task 4 teilweise erledigt (OpenWiki-RED-Metriken implementiert und SLO abgeglichen; Alertmanager-Dateiheader sind konfiguriert, Secret-Mount und Laufzeitprobe offen). Task 5 wartet auf Zielplattform und Staging-Zugang.
 
-**Nachtrag 14.11.2026:** Task 3: SpecLab-Outbox ist atomar mit dem Export und durch Integrationstests mit PostgreSQL sowie lokalem HTTP-Empfänger für Erfolg, Retry, Ablehnung und Duplicate-Receipt belegt. ACTOR-URL/Team sind im lokalen Golden Path konfiguriert; der echte ACTOR-Lauf bleibt ohne Runtime-Secret und Receipt-Nachweis offen. Task 4 teilweise: OpenWiki-RED-Metriknamen und `status_code`-Label stimmen mit dem SLO überein; company-mcp-WebHook existiert; `alert.resolved` verwendet `endsAt`. Offen sind Alertmanager-Token-/Tenant-Header, laufender Scrape/Alarmnachweis, Prüfstand-Laufmetriken und Gateway-Budget-Metrik.
+**Nachtrag 14.11.2026:** Task 3: SpecLab-Outbox ist atomar mit dem Export und durch Integrationstests mit PostgreSQL sowie lokalem HTTP-Empfänger für Erfolg, Retry, Ablehnung und Duplicate-Receipt belegt. ACTOR-URL/Team sind im lokalen Golden Path konfiguriert; der echte ACTOR-Lauf bleibt ohne Runtime-Secret und Receipt-Nachweis offen. Task 4 teilweise: OpenWiki-RED-Metriknamen und `status_code`-Label stimmen mit dem SLO überein; company-mcp-WebHook existiert; `alert.resolved` verwendet `endsAt`. Alertmanager `v0.35.0` liest Dienst-Token und Tenant-ID über file-backed HTTP-Header aus Compose-Secrets; `docker compose config -q` und `amtool check-config` sind grün. Beim Containerlauf meldet Docker, dass die Secret-Dateien nicht existieren; Mount sowie authentifizierter Zustell-/Recovery-Lauf bleiben unbestätigt. Ebenfalls offen sind laufender Scrape/Alarmnachweis, Prüfstand-Laufmetriken und Gateway-Budget-Metrik.
 
 ## Leitplanken
 
@@ -72,13 +72,13 @@
 
 **Dateien:** OpenWiki Hub `src/telemetry.ts`, `observability/slo/openwiki-hub.yaml`, `observability/slo/pruefstand.yaml`, Pipeline-Review-Ereignisse, `observability/alertmanager/alertmanager.yml`.
 
-- [ ] Tatsächliche OpenWiki-Metriknamen, Statuscode-Labels und Histogrammbuckets aus `/metrics` mit SLO-Abfragen abgleichen.
+- [x] Tatsächliche OpenWiki-Metriknamen, Statuscode-Labels und Histogrammbuckets aus `/metrics` mit SLO-Abfragen abgleichen (Quellcode und Unit-Test; laufender Scrape steht separat aus).
 - [ ] Für Prüfstand-Ausführungen geeignete Metriken aus `review.completed` oder gleichwertigen Laufereignissen definieren; keine HTTP-Anfragen vortäuschen.
 - [ ] Fehlende Gateway-Budget-Metrik als eigener WS-03/WS-23 Vertrag mit Besitzer und Quelle behandeln.
-- [ ] Alertmanager-Webhook-Authentifizierung per sicherer Runtime-Secret-Interpolation und Tenant-ID vervollständigen.
-- [ ] `resolved` auf fachlich korrektes Ereignisende abbilden; `startsAt`/`endsAt`-Entscheidung dokumentieren.
+- [x] Alertmanager-Webhook-Authentifizierung über file-backed `http_headers` und Compose-Secrets sowie Tenant-ID vervollständigen; Compose-Konfiguration geprüft, Laufzeitprobe offen.
+- [x] `resolved` auf Alertmanager-`endsAt` abbilden; Ereignis-ID bleibt für Idempotenz an Status und Start gebunden.
 
-**Abnahme:** Scrape und Prometheus-Abfragen funktionieren im laufenden lokalen Stack; Alarm erzeugt authentifizierten Incident und Recovery schließt denselben Incident. Ohne erreichbaren Docker-Daemon nur statische Konfiguration, keine Laufzeitabnahme behaupten.
+**Abnahme:** Compose-Overlay und Alertmanager-Syntax validiert. Scrape und Prometheus-Abfragen im laufenden lokalen Stack sowie Alarm-/Recovery-Zustellung mit echtem company-mcp bleiben offen, bis der Secret-Mount nachweislich funktioniert und der Zielservice verfügbar ist.
 
 ## Task 5: Zielumgebung und produktionsnahe Nachweise
 

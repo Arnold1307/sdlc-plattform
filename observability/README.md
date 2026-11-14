@@ -79,7 +79,7 @@ Keine Prompt-Inhalte, Spec-Texte oder personenbezogenen Daten in Span-Attributen
 |---|---|
 | `slo/<dienst>.yaml` | Service-Ziele je Golden-Path-Dienst (Vorschlag, nicht vereinbart) |
 | `scripts/slo-rules.py` | erzeugt `alerting/rules/slo-<dienst>.yml` (Burn-Rate schnell und langsam, Erreichbarkeit, Fehlerquote) |
-| `alertmanager/alertmanager.yml` | Weiterleitung nach Schwere an Webhook in company-mcp (Platzhalter, noch nicht implementiert) |
+| `alertmanager/alertmanager.yml` | Weiterleitung nach Schwere an authentifizierten company-mcp-Incident-Webhook |
 | `compose.alerting.yml` | Overlay: Alertmanager, Prometheus mit Regeln, Grafana-Dashboards |
 | `dashboards/sdlc-slo-<dienst>.json` | Grafana-Standard-Dashboard je Dienst (RED, Service-Ziel, Fehlerbudget, Deploy-Annotation) |
 | `runbooks/` | `RUNBOOK-TEMPLATE.md` und je Dienst eine Seite (Besitzer als Platzhalter) |
@@ -100,6 +100,22 @@ Stack mit Alerting (Konfiguration prüfen, ohne Start):
 docker compose -f observability/compose.yml -f observability/compose.alerting.yml config -q
 ```
 
+Für den Incident-Webhook erwartet Alertmanager die Header `X-Company-Mcp-Token` und
+`X-SDLC-Tenant-Id`. Alertmanager 0.35 liest beide Werte aus Dateien; das Overlay stellt
+sie als Compose-Secrets bereit. Vor dem Start die Dateien lokal anlegen (Token ohne
+Anführungszeichen, Tenant als UUID, jeweils eine Zeile):
+
+```powershell
+New-Item -ItemType Directory -Force observability/alertmanager/secrets | Out-Null
+Set-Content -NoNewline -Path observability/alertmanager/secrets/company-mcp-token -Value '<lokales-service-token>'
+Set-Content -NoNewline -Path observability/alertmanager/secrets/tenant-id -Value '<tenant-uuid>'
+```
+
+Alternativ können `COMPANY_MCP_TOKEN_FILE` und `COMPANY_MCP_TENANT_ID_FILE` auf
+verwaltete Secret-Dateien zeigen. Die Standarddateien sind durch `.gitignore`
+ausgeschlossen. `config -q` prüft die Compose-Konfiguration; der echte Webhook-Nachweis
+erfordert laufenden Alertmanager, erreichbares company-mcp und gültige Werte.
+
 **Abweichungen von `specs/23-betrieb-slo-und-alarmierung.md`:**
 
 - A-1: `slo.yaml` liegt zentral in `observability/slo/` und nicht im Repo jedes Dienstes. Damit bleiben die uncommitteten Repos unberührt. Die Dateien lassen sich bei Bedarf in die Repos verschieben.
@@ -107,4 +123,4 @@ docker compose -f observability/compose.yml -f observability/compose.alerting.ym
 - `slo-rules.py` liest die YAML-Dateien mit einem engen Parser (`scripts/slo_yaml.py`), weil PyYAML nicht installiert ist. Der Parser kann nur Mappings und Skalare. Listen und Flow-Syntax werden abgelehnt.
 - Die bestehende `prometheus.yml` bleibt unverändert. Das Overlay bindet `alerting/prometheus.alerting.yml` ein, eine Kopie mit `rule_files`, `alerting` und `service`-Labels. Bei Änderungen an `prometheus.yml` diese Kopie mitziehen.
 
-**Offen:** Zielwerte und Schwellen sind Vorschläge. Metriknamen und Labels für openwiki sind ungeprüft (WS-23 T2). Der Webhook in company-mcp fehlt. Der Alarm für das Gateway-Budget (WS-03) ist nicht erzeugt, weil dessen Metrik noch nicht existiert. Der Prüfstand hat keinen Endpunkt und daher keine Metriken oder Probe.
+**Offen:** Zielwerte und Schwellen sind Vorschläge. Compose- und Alertmanager-Syntax sind geprüft; Docker meldete beim Containerlauf fehlende Secret-Dateien, der Secret-Mount und die lokale Incident-Zustellung sind nicht abgenommen. Der Alarm für das Gateway-Budget (WS-03) ist nicht erzeugt, weil dessen Metrik noch nicht existiert. Der Prüfstand hat keinen Endpunkt und daher keine HTTP-Metriken oder Probe.
