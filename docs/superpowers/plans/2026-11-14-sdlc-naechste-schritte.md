@@ -12,7 +12,7 @@
 
 **Umsetzungsstand 14.11.2026:** Task 1 erledigt (Statusdokumentation abgeglichen); Task 2 erledigt (Release-Payloads gegen Workflow abgesichert, `commit-from` validiert); Task 3 technisch umgesetzt und mit PostgreSQL/HTTP-Empfänger-Integrationstests belegt, der echte ACTOR-Zustellnachweis wartet auf Runtime-Secret und Receipt. Task 4 teilweise erledigt (OpenWiki-RED-Metriken implementiert und SLO abgeglichen; Alertmanager-Dateiheader sind konfiguriert, Secret-Mount und Laufzeitprobe offen). Task 5 wartet auf Zielplattform und Staging-Zugang.
 
-**Nachtrag 14.11.2026:** Task 3: SpecLab-Outbox ist atomar mit dem Export und durch Integrationstests mit PostgreSQL sowie lokalem HTTP-Empfänger für Erfolg, Retry, Ablehnung und Duplicate-Receipt belegt. ACTOR-URL/Team sind im lokalen Golden Path konfiguriert; der echte ACTOR-Lauf bleibt ohne Runtime-Secret und Receipt-Nachweis offen. Task 4 teilweise: OpenWiki-RED-Metriknamen und `status_code`-Label stimmen mit dem SLO überein; company-mcp-WebHook existiert; `alert.resolved` verwendet `endsAt`. Alertmanager `v0.35.0` liest Dienst-Token und Tenant-ID über file-backed HTTP-Header aus Compose-Secrets; `docker compose config -q` und `amtool check-config` sind grün. Beim Containerlauf meldet Docker, dass die Secret-Dateien nicht existieren; Mount sowie authentifizierter Zustell-/Recovery-Lauf bleiben unbestätigt. Ebenfalls offen sind laufender Scrape/Alarmnachweis, Prüfstand-Laufmetriken und Gateway-Budget-Metrik.
+**Nachtrag 14.11.2026:** Task 3: SpecLab-Outbox ist atomar mit dem Export und durch Integrationstests mit PostgreSQL sowie lokalem HTTP-Empfänger für Erfolg, Retry, Ablehnung und Duplicate-Receipt belegt. ACTOR-URL/Team sind im lokalen Golden Path konfiguriert; der echte ACTOR-Lauf bleibt ohne Runtime-Secret und Receipt-Nachweis offen. Task 4 teilweise: OpenWiki-RED-Metriknamen und `status_code`-Label stimmen mit dem SLO überein; company-mcp-WebHook existiert; `alert.resolved` verwendet `endsAt`. Alertmanager `v0.35.0` liest Dienst-Token und Tenant-ID über file-backed HTTP-Header aus Compose-Secrets; `docker compose config -q` und `amtool check-config` sind grün. Beim Containerlauf meldet Docker, dass die Secret-Dateien nicht existieren; Mount sowie authentifizierter Zustell-/Recovery-Lauf bleiben unbestätigt. Ebenfalls offen sind laufender Scrape/Alarmnachweis, Pruefstand-Eventexporter samt Start-/Fehlerereignissen und Gateway-Budget-Exporter mit RLS-konformem Aggregatpfad.
 
 ## Leitplanken
 
@@ -73,8 +73,9 @@
 **Dateien:** OpenWiki Hub `src/telemetry.ts`, `observability/slo/openwiki-hub.yaml`, `observability/slo/pruefstand.yaml`, Pipeline-Review-Ereignisse, `observability/alertmanager/alertmanager.yml`.
 
 - [x] Tatsächliche OpenWiki-Metriknamen, Statuscode-Labels und Histogrammbuckets aus `/metrics` mit SLO-Abfragen abgleichen (Quellcode und Unit-Test; laufender Scrape steht separat aus).
-- [ ] Für Prüfstand-Ausführungen geeignete Metriken aus `review.completed` oder gleichwertigen Laufereignissen definieren; keine HTTP-Anfragen vortäuschen.
-- [ ] Fehlende Gateway-Budget-Metrik als eigener WS-03/WS-23 Vertrag mit Besitzer und Quelle behandeln.
+- [x] Pruefstand-Durchsatzkennzahl pruefstand_review_completed_events_28d aus deduplizierten review.completed-Events definiert; nicht als Verfuegbarkeitsmetrik ausgeben.
+- [ ] Dauerhaften EventStore-zu-Prometheus-Exporter bauen und Start-/Fehlerevents definieren, bevor eine Verfügbarkeitsquote berechnet wird.
+- [x] Gateway-Budget-Metrik als WS-03/WS-23-Vertrag definieren: `gateway_budget_usage_ratio_max`, Quelle `tpr_llm_budget`, Owner `company-mcp.gateway.BudgetGuard`, aktuelle Monatsbudgets, Maximalquote ohne Tenant-/Projektlabels; RLS-konformer Aggregatpfad und Export bleiben offen.
 - [x] Alertmanager-Webhook-Authentifizierung über file-backed `http_headers` und Compose-Secrets sowie Tenant-ID vervollständigen; Compose-Konfiguration geprüft, Laufzeitprobe offen.
 - [x] `resolved` auf Alertmanager-`endsAt` abbilden; Ereignis-ID bleibt für Idempotenz an Status und Start gebunden.
 

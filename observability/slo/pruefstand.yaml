@@ -8,3 +8,12 @@ window: 28d
 objectives:
   availability:
     target: 0.995          # VORSCHLAG; Messung noch nicht moeglich
+event_metric:
+  name: pruefstand_review_completed_events_28d
+  source: company-mcp.sdlc_event
+  event_type: review.completed
+  source_system: pruefstand
+  aggregation: count_distinct_event_id_last_28d
+  tenant_scope: exporter_tenant_only
+  purpose: throughput_only
+  limitation: completion_events_do_not_count_failed_or_unstarted_reviews

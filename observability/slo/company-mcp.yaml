@@ -17,3 +17,15 @@ probe:
   health_url: http://localhost:8080/actuator/health
   functional_url: http://localhost:8080/api/v1/analytics/stats
   functional_expect: 401   # authentifiziert; 401 zeigt Routing und Security an
+gateway_budget_metric:
+  owner: company-mcp.gateway.BudgetGuard
+  name: gateway_budget_usage_ratio_max
+  type: gauge
+  source: tpr_llm_budget.spent_eur/tpr_llm_budget.limit_eur
+  scope: current_year_month
+  aggregation: maximum_ratio_across_configured_budgets
+  threshold: 0.8
+  labels: none
+  privacy: no_tenant_or_project_dimensions
+  export_status: not_implemented
+  access_requirement: rls_compliant_aggregate_read
