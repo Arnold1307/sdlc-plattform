@@ -25,6 +25,7 @@ gateway_budget_metric:
   scope: current_year_month
   aggregation: maximum_ratio_across_configured_budgets
   threshold: 0.8
+  zero_limit: undefined
   labels: none
   privacy: no_tenant_or_project_dimensions
   export_status: not_implemented

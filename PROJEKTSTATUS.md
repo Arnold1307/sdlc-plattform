@@ -1,16 +1,28 @@
 # Projektstatus SDLC-Workspace
 
-## Synchronisationsstand 14.11.2026
+## Aktueller Stand 14.11.2026
 
-Alle 13 Projekt-Repositories im Workspace stehen auf `main` und sind lokal mit dem jeweils konfigurierten Remote synchronisiert. Details der vorherigen Momentaufnahme vom 09.11.2026 und deren Commit-Zahlen sind historisch; sie sind keine aktuelle Bestandsaufnahme. Der nächste fachliche Arbeitsplan ist [SDLC Integrationsreife nächste Schritte](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). Lokale Änderungen in `sdlc-plattform` nach diesem Stand bleiben gesondert auszuweisen.
+Dies ist die führende Übersicht für den aktuellen Umsetzungs- und Nachweisstand. Die detaillierten Einträge ab „Stand: 09.11.2026“ sind chronologische Arbeitsnotizen; sie sind keine aktuelle Statusquelle, sofern ein späterer Nachtrag sie nicht ausdrücklich bestätigt. Der ausführbare Arbeitsplan ist [SDLC Integrationsreife nächste Schritte](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). Die aggregierte Portfolio-Beschreibung steht in [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md).
+
+| Bereich | Implementierungsstand | Nachweisstand und offene Grenze |
+|---|---|---|
+| SpecLab → ACTOR | PostgreSQL-Outbox und HTTP-Empfänger sind im Quellstand; ACTOR-Ziel/Team sind im lokalen Golden Path konfiguriert. | PostgreSQL-/HTTP-Integration prüft Erfolg, Retry, Ablehnung und Duplicate-Receipt. Echte ACTOR-Zustellung samt Runtime-Secret und Receipt fehlt. |
+| Release-/Rollback-Ereignisse | Wiederverwendbarer Deploy-Workflow enthält `release.deployed` und `release.rolled_back`; Golden Path unterstützt einen Staging-Ereignismodus. | Der Workflow führt ohne `deploy-command` keinen Deploy aus. Kein tatsächlicher Staging-Deploy oder Rollback ist belegt. |
+| Incident-Weiterleitung | company-mcp-Webhook und Alertmanager-Dateiheader mit Compose-Secrets sind implementiert; `resolved` verwendet `endsAt`. | Compose-/Alertmanager-Konfiguration ist geprüft. Secret-Dateien fehlten beim Lauf; authentifizierte Zustellung und Recovery sind offen. |
+| Metriken | OpenWiki-RED-Metrik und SLO-Namen/Labels sind im Quellcode abgeglichen. Prüfstand-Durchsatz und Gateway-Budgetquote sind als Metrikverträge beschrieben. | Kein laufender Prometheus-Scrape; Prüfstand-Exporter/Start-/Fehlerereignisse und RLS-konformer Budget-Export fehlen. Durchsatz ist keine Verfügbarkeit. |
+| Rollen, Freigaben und Umgebungen | Specs WS-20 bis WS-23 und lokale Konfigurationsartefakte sind vorhanden. | WS-20 wartet auf fachliche Freigabe. `staging` ist der lokale Compose-Stack; konkrete Deploy-/Rollback-Befehle und Zielumgebungs-Secrets sind noch nicht konfiguriert. GitHub-hosted Runner können die lokale `localhost`-URL nicht erreichen. |
+
+**Repository-Nachweis:** `sdlc-plattform` verwendet den Branch `main`; der exakte Commit- und Synchronisationsstand ergibt sich aus Git. Zwei ungetrackte Dateien im Repo-Root gehören nicht zu den dokumentierten SDLC-Artefakten und wurden nicht aufgenommen. Der Stand der übrigen Repositories muss jeweils anhand ihres eigenen aktuellen Commits geprüft werden; die Tabelle vom 09.11. unten ist historisch.
 
 ## Ergänzung 13.11.2026 – Rollen-, Status- und Ereignismodell
 
 Die fachliche Bestandsaufnahme ist in [Spec 20](specs/20-rollenkontrollen-status-und-ereignisse.md) festgehalten und in [der Projektübersicht](PROJEKTUEBERSICHT.md) zusammengefasst. Das Modell trennt Arbeitsstatus, fachliche Entscheidung und Ausführungsnachweis. Es bleibt ein Vorschlag zur fachlichen Freigabe; organisationsweite Pflichtfreigaben und Ausnahmeregeln sind offen.
 
-Vorhandene `sdlc-event/v1`-Hülle unterstützt Event-ID und Trace-ID, bildet aber allein noch keine vollständige Statuswechselkette ab. Insbesondere ist Versand (`task.handoff`) nicht gleich Empfängerannahme. SpecLab→Empfänger-Receipt sowie echte Deployment-/Rollback-Ereignisse bleiben Integrationsaufgaben und sind nicht als abgeschlossen zu melden.
+Vorhandene `sdlc-event/v1`-Hülle unterstützt Event-ID und Trace-ID, bildet aber allein noch keine vollständige Statuswechselkette ab. Insbesondere ist Versand (`task.handoff`) nicht gleich Empfängerannahme. Die Outbox- und Deploy-Ereignisbausteine sind inzwischen implementiert; echte ACTOR-Zustellung und Zielumgebungs-Deployment-/Rollback-Nachweise bleiben offen.
 
-Stand: 09.11.2026. Grundlage: Git-Status, Commits und die Projektdokumente (README, CLAUDE.md, TODO.md, CHANGELOG.md, ROADMAP.md) aller Repos unter `C:\Develop\SDLC`. Alle Änderungen dieses Standes sind **vollständig committet und auf GitHub (Arnold1307) synchronisiert**.
+### Historische Momentaufnahme: 09.11.2026
+
+Die folgende Tabelle bewahrt die damaligen Commit-Zahlen und Statusangaben auf. Sie ist kein aktueller Git- oder Abnahmenachweis.
 
 ## Übersicht
 
@@ -101,10 +113,9 @@ Diese Punkte sind Teilergebnisse, keine E2E- oder Releasefreigabe. Details und G
 - *(Historisch, überholt durch den Nachtrag „Gateway T6“ weiter unten.)* **WS-19 T6 Nachprüfung:** `mvn -B -Dtest=GatewayEndpointsTest test` erreichte die Testausführung, brach aber in `BaseIntegrationTest` vor dem Spring-Kontext ab, weil Testcontainers keine Docker-Umgebung findet. Der Mapper-Befund bleibt unbestätigt; Kontextstart und Endpunktfälle sind weiterhin offen.
 
 
-### Checkout-Abgleich 13.11.2026
+### Checkout-Abgleich 13.11.2026 (historisch)
 
-- Pipeline steht lokal auf eature/sdlc-contracts-spec; WS-02 T7 (src/pruefstand/telemetry.py, 	ests/test_telemetry.py) ist im lokalen main vorhanden, aber nicht in diesem Checkout-Branch.
-- Pontix steht lokal auf ix/main-build-ticket-plan, nicht auf main. Statusaussagen zum veröffentlichten main sind daher nicht automatisch Belege für diese beiden Arbeitsbäume.
+- Pipeline stand damals lokal auf `feature/sdlc-contracts-spec`; Pontix auf `fix/main-build-ticket-plan`. Beide Befunde sind historische Checkout-Angaben und sagen nichts über den heutigen Branchstand aus.
 
 - **WS-02 T6 Nachprüfung:** `openwiki/hub/server`: `npm test -- test/telemetry.test.ts` nach `npm rebuild better-sqlite3` erfolgreich, 9/9 Tests. Dies belegt die lokale Node-Telemetrie, nicht den OTLP-Liveexport.
 
@@ -177,14 +188,16 @@ Dieser Abschnitt ersetzt die Einzelstände dieses Tages, soweit sie unten widers
 - **SpecLab:** `ProjectService` per `@NamedInterface` für das Modul `identity` freigegeben (`ModularityTest` grün). `WorkflowEventListenerTest`: Die Prüfung `doesNotContain("ERROR")` las die gemeinsame Ausgabe und fing in der vollen Suite Exporter-Fehler anderer Kontexte und den absichtlichen ERROR-Fall eines Nachbartests ein. Die Assertions prüfen jetzt nur die Ids des eigenen Szenarios; zusätzlich `management.tracing.enabled=false` für diese Klasse. Volle Suite danach 743/0.
 - **Worktrees:** Temporäre Merge-Worktrees entfernt. Verwaister Eintrag `openwiki-upstream` mit `git worktree prune` entfernt; sein Commit `305599f` ist von `main` erreichbar.
 
-### Stand nach dem zweiten Subagent-Durchlauf (13.11.2026, spät)
+### Historischer Stand nach dem zweiten Subagent-Durchlauf (13.11.2026, spät)
+
+Die Tabelle und Befunde darunter halten den damaligen Zwischenstand fest. Sie wurden durch den aktuellen Status oben und die späteren Nachträge überholt, soweit diese widersprechen.
 
 | Aufgabe | Stand | Nachweis |
 |---|---|---|
 | WS-06 T7, Endpunkte JSON, HTML, PDF, `:build`, Revisionen (V21) | lokal fertig | 36 Tests in den Nachweis- und Webhook-Klassen grün |
 | WS-06 T7, PDF-Renderer | Korrektur läuft | Renderer liefert kein wohlgeformtes XHTML; Umgehung `toXhtml()` im Controller |
 | WS-06 T10, Golden-Path-Schritt 8 | lokal fertig | 8 neue Tests, Golden-Path-Suite 36/36; nur Modus `staging` |
-| WS-23 T4, Alertmanager-Webhook | Endpunkt fertig | 5 Tests; Alertmanager sendet keine Header, AK-2 offen |
+| WS-23 T4, Alertmanager-Webhook (damaliger Stand 13.11.) | Endpunkt fertig | 5 Tests; Header und Secret-Mount noch offen (am 14.11. konfiguriert, Laufzeitprobe weiterhin offen) |
 | WS-06 T11, Muster-PDF | läuft im Subagent | — |
 | WS-22 T8 und WS-07, DORA-Kennzahlen | läuft im Subagent | — |
 
@@ -234,8 +247,8 @@ Alle Ergebnisse lokal, nichts committet, nichts gepusht. Jede Aufgabe wurde zuer
 
 ### Blocker
 
-1. **Keine Pushes möglich.** `Arnold1307/Pruefstand`, `Arnold1307/veritas` und `Arnold1307/sdlc-contracts` sind mit dem angemeldeten GitHub-Konto (`Arnold-Papplic`) nicht erreichbar. Ursache offen: Konto oder Remote-URL. Keine Änderung an Remotes vorgenommen.
-2. **`sdlc-contracts 2.0.0` nur lokal.** Konsumenten (ACTOR, SpecLab, ai-learning, Pontix, Pipeline) deklarieren 2.0.0; der Commit `9bf158a` fehlt auf GitHub. Pontix-`main` ist davon abhängig und baut auf GitHub erst nach dem Push. Pipeline-CI pinnt weiter `9bf158a`.
+1. **Push-Problem vom 13.11. (überholt):** Ein Konto-Konflikt verhinderte damals den Push. `sdlc-contracts` Commit `9bf158a` liegt inzwischen auf `main`; der Tag `v2.0.0` wurde nicht angelegt.
+2. **`sdlc-contracts 2.0.0`-Release:** Der Quellcommit ist auf GitHub verfügbar und die Konsumenten pinnen ihn. Eine veröffentlichte Tag-/Paketfreigabe `v2.0.0` ist weiterhin offen.
 3. **Uncommittete Arbeit** in fast allen Repos (SpecLab 9, company-mcp 25 plus neue Dateien, sdlc-plattform 20, sdlc-contracts 3, ACTOR 5, ai-learning 5, Pontix 4, Pipeline 10, contextchat 10). Keine Commits ohne Freigabe.
 4. **SpecLab-Migration:** Im Commit ist `V16` doppelt vorhanden; Flyway bricht den Kontext ab. Im Arbeitsbaum als `V27` umbenannt. Das muss committet werden, sonst scheitern alle Backend-Tests auf HEAD.
 

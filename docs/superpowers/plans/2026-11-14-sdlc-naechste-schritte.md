@@ -10,7 +10,7 @@
 
 **Grundlagen:** `specs/19-abnahme-und-bedienqualitaet.md`, `specs/20-rollenkontrollen-status-und-ereignisse.md`, `specs/21-testausfuehrung.md`, `specs/22-auslieferung-und-umgebungen.md`, `specs/23-betrieb-slo-und-alarmierung.md`, `tasks/06-nachweis-pro-release.md` und die bestehenden Produkt-Workflows.
 
-**Umsetzungsstand 14.11.2026:** Task 1 erledigt (Statusdokumentation abgeglichen); Task 2 erledigt (Release-Payloads gegen Workflow abgesichert, `commit-from` validiert); Task 3 technisch umgesetzt und mit PostgreSQL/HTTP-Empfänger-Integrationstests belegt, der echte ACTOR-Zustellnachweis wartet auf Runtime-Secret und Receipt. Task 4 teilweise erledigt (OpenWiki-RED-Metriken implementiert und SLO abgeglichen; Alertmanager-Dateiheader sind konfiguriert, Secret-Mount und Laufzeitprobe offen). Task 5 wartet auf Zielplattform und Staging-Zugang.
+**Umsetzungsstand 14.11.2026:** Task 1 ist für die in diesem Plan referenzierten Statusquellen konsolidiert. Task 2 ist anhand der Sender-/Schema-Änderungen und `commit-from`-Validierung umgesetzt. Task 3: SpecLab-Outbox atomar angebunden; PostgreSQL/HTTP-Empfänger-Integration belegt Erfolg, Retry, Ablehnung und Duplicate-Receipt. Echter ACTOR-Lauf samt Runtime-Secret und Empfänger-Receipt fehlt. Task 4 teilweise: OpenWiki-Metrikvertrag abgeglichen, Prüfstand-Durchsatz und Gateway-Budget als Verträge definiert, Alertmanager-Header und `endsAt` umgesetzt; laufender Scrape, verfügbare Secret-Dateien und authentifizierter Alarm-/Recovery-Lauf fehlen. Task 5: Vorhandenes lokales Compose-Staging ist als Ziel gewählt; konkrete Deploy-/Rollback-Aufrufe fehlen, daher kein echter Lauf.
 
 **Nachtrag 14.11.2026:** Task 3: SpecLab-Outbox ist atomar mit dem Export und durch Integrationstests mit PostgreSQL sowie lokalem HTTP-Empfänger für Erfolg, Retry, Ablehnung und Duplicate-Receipt belegt. ACTOR-URL/Team sind im lokalen Golden Path konfiguriert; der echte ACTOR-Lauf bleibt ohne Runtime-Secret und Receipt-Nachweis offen. Task 4 teilweise: OpenWiki-RED-Metriknamen und `status_code`-Label stimmen mit dem SLO überein; company-mcp-WebHook existiert; `alert.resolved` verwendet `endsAt`. Alertmanager `v0.35.0` liest Dienst-Token und Tenant-ID über file-backed HTTP-Header aus Compose-Secrets; `docker compose config -q` und `amtool check-config` sind grün. Beim Containerlauf meldet Docker, dass die Secret-Dateien nicht existieren; Mount sowie authentifizierter Zustell-/Recovery-Lauf bleiben unbestätigt. Ebenfalls offen sind laufender Scrape/Alarmnachweis, Pruefstand-Eventexporter samt Start-/Fehlerereignissen und Gateway-Budget-Exporter mit RLS-konformem Aggregatpfad.
 
@@ -35,11 +35,11 @@
 
 **Dateien:** `PROJEKTSTATUS.md`, `PROJEKTUEBERSICHT.md`, `VERBESSERUNGSPLAN.md`, `tasks/06-nachweis-pro-release.md`, `tasks/19-abnahme-und-bedienqualitaet.md`, `tasks/21-testausfuehrung.md`, `tasks/22-auslieferung-und-umgebungen.md`, `tasks/23-betrieb-slo-und-alarmierung.md`.
 
-- [ ] Jeden Status gegen aktuellen Quelltext, Git-Status und vorliegende Laufprotokolle abgleichen.
-- [ ] WS-23 T2 als teilweise markieren: OpenWiki Hub hat `/metrics`; Exportnamen/Labels müssen noch gegen `slo/openwiki-hub.yaml` abgeglichen werden; Prüfstand ist CLI und braucht Laufzeit-/Review-Ereignisse statt HTTP-RED.
-- [ ] WS-22 T4 und WS-06 Release-Ereignisse als im Code vorhanden markieren, Laufzeit-/Zielumgebungsnachweis jedoch offen lassen.
-- [ ] WS-06 Java-Outbox und company-mcp Evidence-Builder nach aktuellem Commit-Stand bewerten; veraltete „lokal, nicht committet“-Aussagen korrigieren.
-- [ ] Tabellenkopf, Datum und Commit-/Remote-Stand in `PROJEKTSTATUS.md` aktualisieren, ohne nicht geprüfte Tests als grün auszugeben.
+- [x] Status der in diesem Plan genannten WS-06/19/21/22/23-Artefakte mit aktuellem Git-Stand und dokumentierten Laufprotokollen abgleichen.
+- [x] WS-23 T2 als teilweise markieren: OpenWiki-Metriken stimmen statisch mit dem SLO überein; Scrape offen. Prüfstand ist CLI und braucht Laufzeit-/Review-Ereignisse statt HTTP-RED.
+- [x] WS-22 T4 und WS-06 Release-Ereignisse als implementierte Sender markieren; Laufzeit-/Zielumgebungsnachweis offen lassen.
+- [x] WS-06 Java-Outbox und company-mcp Evidence-Builder am aktuellen Commit-Stand einordnen; veraltete „lokal, nicht committet“-Aussagen im aktuellen Statusbericht korrigieren.
+- [x] Aktuellen Status, Datum und Plattform-Commit in `PROJEKTSTATUS.md` ergänzen; ältere Tabellen ausdrücklich als historische Momentaufnahme kennzeichnen.
 
 **Abnahme:** Jede Statusaussage nennt Quelle, Datum und Prüfebene; keine widersprüchlichen „offen/erledigt“-Aussagen zwischen Task und Gesamtübersicht.
 
@@ -47,10 +47,10 @@
 
 **Dateien:** `sdlc-contracts/schemas/payloads/release-deployed.payload.schema.json`, `release-rolled-back.payload.schema.json`, dazugehörige Fixtures/Tests, `sdlc-plattform/.github/workflows/deploy.yml`.
 
-- [ ] Felder des tatsächlichen Workflow-Payloads mit Schema und Fixtures vergleichen.
-- [ ] Fehlende Pflichtfelder für Umgebung, Release-Version und Image-Digest ergänzen oder begründet optional halten.
-- [ ] Contract-Tests so erweitern, dass Sender-Fixture und Schema dieselbe Feldform verwenden.
-- [ ] `sdlc-receipt/v1` als Empfängerbestätigung für Handoffs beibehalten; keinen zweiten, inhaltlich doppelten Receipt-Typ erfinden.
+- [x] Felder des tatsächlichen Workflow-Payloads mit Schema und Fixtures vergleichen.
+- [x] Pflichtfelder für Umgebung, Release-Version und Image-Digest gegen die Senderform absichern.
+- [x] Contract-Prüfung für Sender-Fixture und Schema ergänzen.
+- [x] `sdlc-receipt/v1` als Empfängerbestätigung für Handoffs beibehalten; keinen zweiten, inhaltlich doppelten Receipt-Typ erfinden.
 
 **Abnahme:** Reale Workflow-Payloads validieren gegen die versionierten Schemas; Simulationen sind als solche markiert.
 
@@ -58,11 +58,11 @@
 
 **Dateien:** `sdlc-contracts/java-outbox/`, SpecLab `backend/pom.xml`, SpecLab-Migrationen, Export-Service und Konfiguration.
 
-- [ ] Vor Integration prüfen, ob `de.sdlc:sdlc-outbox` aus CI reproduzierbar gebaut und im Zielsystem verfügbar ist; lokale Maven-Cache-Artefakte gelten nicht als Release.
-- [ ] JDBC-Outbox mit SpecLab-Datenbanktransaktion verbinden; Exportpersistenz und Outbox-Eintrag müssen atomar sein.
-- [ ] Mehrinstanz-Relay durch Claiming/Locking absichern und Backoff/Dead-Letter/4xx-Policy dokumentieren.
-- [ ] Senderkonfiguration für ACTOR-Endpunkt, Dienst-Token-Secret, Tenant sowie Team-/Backlog-Zuordnung über Runtime-Konfiguration bereitstellen.
-- [ ] Integration hinter Feature-/Konfigurationsschalter starten; Empfänger-Receipt `accepted`, `duplicate` und `rejected` korrelieren und sichtbar speichern.
+- [ ] `de.sdlc:sdlc-outbox` als versioniertes Paket für Zielsysteme verfügbar machen; CI-Quellbau ist kein veröffentlichter Release.
+- [x] JDBC-Outbox mit SpecLab-Datenbanktransaktion verbinden; Exportpersistenz und Outbox-Eintrag sind atomar.
+- [ ] Mehrinstanz-Relay durch Claiming/Locking absichern und Backoff/Dead-Letter/4xx-Policy vollständig dokumentieren.
+- [ ] Senderkonfiguration für ACTOR-Endpunkt, Runtime-Token, Tenant und Team-/Backlog-Zuordnung für die Zielumgebung bereitstellen. URL/Team sind nur im lokalen Golden Path konfiguriert.
+- [ ] Echte ACTOR-Zustellung mit Empfänger-Receipt `accepted`, `duplicate` und `rejected` korrelieren und sichtbar speichern. Lokale HTTP-Empfänger-Tests ersetzen diese Probe nicht.
 
 **Externer Konfigurationsblocker:** Vor echtem End-to-End-Lauf müssen ACTOR-URL, Team-/Backlog-ID und Bereitstellungsweg des Dienst-Tokens in der Zielumgebung vorliegen. Fehlen sie, darf der Sender nicht stillschweigend als zugestellt melden.
 
@@ -85,7 +85,8 @@
 
 **Dateien:** `deploy/environments/`, `.github/workflows/deploy.yml`, GitHub Environment-Konfiguration, `observability/NACHWEIS.md`, Rollback-Protokoll.
 
-- [ ] Zielplattform sowie `deploy-command`, Health-URL, Gate-3-Quelle und Rollback-Quelle festlegen.
+- [x] Vorhandenes Staging als lokalen Compose-Stack (`http://localhost:8081`) festlegen; es ist kein Produktionsziel.
+- [ ] Ausführungsweg und erreichbare Health-URL festlegen: GitHub-hosted Runner kann das lokale `localhost:8081` nicht erreichen. Zusätzlich konkreten sicheren `deploy-command`, Gate-3-Quelle und Rollback-Quelle verifizieren. Das Workflow-Input `deploy-command` ist derzeit nicht konfiguriert und bricht sonst vor dem Deploy ab.
 - [ ] GitHub Environments, Freigaben und Secrets konfigurieren; keine Geheimnisse versionieren.
 - [ ] Erst in Staging deployen; Digest, Freigabe, Healthcheck und Deployment-Ereignis vergleichen.
 - [ ] Rollback in Staging tatsächlich ausführen und `release.rolled_back` samt Zielversion verifizieren.
