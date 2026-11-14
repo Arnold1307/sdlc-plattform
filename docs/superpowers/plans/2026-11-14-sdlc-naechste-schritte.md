@@ -12,6 +12,8 @@
 
 **Umsetzungsstand 14.11.2026:** Task 1 erledigt (Statusdokumentation abgeglichen); Task 2 erledigt (Release-Payloads gegen Workflow abgesichert, `commit-from` validiert); Task 4 teilweise erledigt (OpenWiki-RED-Metriken implementiert und SLO abgeglichen; laufender Prometheus-Scrape und Alertmanager-Secret-Konfiguration offen). Task 3 ist durch Outbox-CI-Prüfung vorbereitet, SpecLab-Senderintegration wartet auf Ziel-URL/Team und anschließende Laufzeitkonfiguration. Task 5 wartet auf Zielplattform und Staging-Zugang.
 
+**Nachtrag 14.11.2026:** Task 3: SpecLab-Outbox ist atomar mit dem Export und durch Integrationstests mit PostgreSQL sowie lokalem HTTP-Empfänger für Erfolg, Retry, Ablehnung und Duplicate-Receipt belegt. ACTOR-URL/Team sind im lokalen Golden Path konfiguriert; der echte ACTOR-Lauf bleibt ohne Runtime-Secret und Receipt-Nachweis offen. Task 4 teilweise: OpenWiki-RED-Metriknamen und `status_code`-Label stimmen mit dem SLO überein; company-mcp-WebHook existiert; `alert.resolved` verwendet `endsAt`. Offen sind Alertmanager-Token-/Tenant-Header, laufender Scrape/Alarmnachweis, Prüfstand-Laufmetriken und Gateway-Budget-Metrik.
+
 ## Leitplanken
 
 - Bestehende lokale Änderungen erhalten; kein Reset, keine ungezielte Bereinigung und keine stillen Flyway-Reparaturen.
