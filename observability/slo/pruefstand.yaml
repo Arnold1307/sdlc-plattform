@@ -1,6 +1,8 @@
 # SLO-Ziele Pruefstand (WS-23 T1, A-1). VORSCHLAG: Zielwerte sind nicht vereinbart.
-# Der Pruefstand ist ein CLI ohne HTTP-Endpunkt und ohne Request-Metriken.
-# Deshalb keine Metrik-Angaben, keine Regeln und keine Probe. Offen: Messung ueber Laufzeitereignisse.
+# Der Pruefstand ist ein CLI ohne HTTP-Endpunkt; HTTP-RED wäre hier irreführend.
+# review.completed wird bei Versandfehlern/lokalem Betrieb als Eventdatei abgelegt.
+# Ein belastbares SLO braucht einen dauerhaft verfügbaren Event-Exporter, Deduplizierung
+# nach event_id und Regeln für fehlende Events/CLI-Läufe. Bis dahin keine SLO-Metriken behaupten.
 service: pruefstand
 window: 28d
 objectives:

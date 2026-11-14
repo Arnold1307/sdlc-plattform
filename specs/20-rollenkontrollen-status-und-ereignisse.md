@@ -58,6 +58,10 @@ Die vorhandene `sdlc-event/v1`-Hülle enthält bereits `event_id`, `event_type`,
 | `release.deployed` | Deployment wurde ausgeführt | Quelle muss Deployment-System sein; Digest und Zielumgebung erforderlich |
 | `release.rolled_back` | Rollback wurde ausgeführt | Quelle, Auslöser, alte/neue Version und Ergebnis erforderlich |
 
+**Ist-Abgleich 14.11.2026:** Der wiederverwendbare Deploy-Workflow sendet `release.deployed` nach erfolgreichem Health-Check und `release.rolled_back` nach erfolgreichem Rollback. company-mcp verarbeitet beide Ereignisse; `sdlc-contracts` enthält Payload-Schemas und Fixtures, die noch als vorläufig gekennzeichnet sind. Ohne `COMPANY_MCP_EVENTS_URL` wird Versand absichtlich übersprungen. Der Workflow bricht ohne konfigurierten `deploy-command` vor einem echten Deployment ab. Damit ist die Funktion vorhanden, aber kein Produktivlauf nachgewiesen; Payload-Abgleich und Zielumgebungskonfiguration bleiben Abnahmepunkte.
+
+ACTOR nimmt Spec-Importe idempotent entgegen und liefert ein Receipt. SpecLab exportiert und protokolliert derzeit lokal, sendet aber nicht an ACTOR. Für diese Verbindung fehlen Empfänger-URL, Token, Zielteam/Backlog und festgelegte Outbox-/Retry-Konfiguration. Ein synchroner Netzwerkaufruf im Exportvorgang wird daher nicht als Ersatz implementiert.
+
 Die Empfängerbestätigung soll als `handoff.accepted` oder `handoff.rejected` versioniert werden. Sie referenziert die ursprüngliche `event_id`, die Empfängerinstanz und eine Entscheidung mit Zeit und Begründung. Wiederholte Zustellung derselben `event_id` erzeugt keinen zweiten fachlichen Vorgang. Vor der Einführung ist zu prüfen, dass Event-Namenskonvention und Empfänger-Registry diese Namen zulassen.
 
 ### Minimales Status-Mapping für Pilot
