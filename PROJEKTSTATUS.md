@@ -16,6 +16,8 @@ Dies ist die führende Übersicht für den aktuellen Umsetzungs- und Nachweissta
 
 ## Arbeitsstand 15.11.2026
 
+- **Golden Path lokal (CI-Schritte nachgestellt):** Unit-Tests 36/36 grün; Compose `--profile obs --build --wait` alle Dienste healthy; Lauf `2026-11-15T115626Z-87a5f482` mit `--steps-1-2 --steps-3-5 --steps-6-7 --steps-8 --check-trace` Exit 0. Tempo liefert `actor`, `openwiki-hub`, `pruefstand`, `speclab` ohne fehlende Dienste; Protokoll besteht die Schema-Prüfung. `release.deployed` ist **simuliert**. Dies ist ein lokaler Lauf, **kein GitHub-Actions-Lauf**; der CI-Nachweis bleibt offen, bis das GitHub-Konto Zugriff hat.
+
 Umsetzung der Punkte aus der Statusbewertung vom 15.11.:
 
 - **Stashes:** Die Stashes von SpecLab (`foreign-session-wip`) und company-brain (`wip-other-run-task34`) enthielten Arbeit, die nicht in HEAD steckt. Sie wurden als lokale Branches erhalten: `wip/stash-foreign-session-2026-11-06` (SpecLab) und `wip/stash-drift-findingopened-2026-11-06` (company-brain). Die Stash-Einträge sind entfernt, die Commits bleiben erreichbar.
