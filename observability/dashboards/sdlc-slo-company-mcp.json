@@ -464,6 +464,48 @@
           "placement": "bottom"
         }
       }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Gateway-Budget: hoechste konfigurierte Nutzungsquote",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 16,
+        "x": 0,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(gateway_budget_usage_ratio_max{service=\"company-mcp\"})",
+          "legendFormat": "Maximale Quote"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 0.8 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
     }
   ]
 }
