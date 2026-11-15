@@ -40,6 +40,7 @@ SPEEDS = {
 ERROR_WINDOW = "10m"
 ERROR_RATIO_THRESHOLD = 0.05
 SERVICE_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+METRIC_RE = re.compile(r"^[a-zA-Z_:][a-zA-Z0-9_:]*$")
 KNOWN_OBJECTIVES = ("availability", "latency")
 
 
@@ -80,6 +81,13 @@ def validate(cfg):
             raise ValueError(f"{service}: metrics.error_selector fehlt (fuer availability)")
         if "latency" in objectives and not metrics.get("requests_bucket"):
             raise ValueError(f"{service}: metrics.requests_bucket fehlt (fuer latency)")
+    budget_metric = cfg.get("gateway_budget_metric")
+    if budget_metric is not None:
+        if not isinstance(budget_metric, dict) or not METRIC_RE.fullmatch(str(budget_metric.get("name", ""))):
+            raise ValueError(f"{service}: gateway_budget_metric.name muss ein Prometheus-Metrikname sein")
+        threshold = budget_metric.get("threshold")
+        if not isinstance(threshold, (int, float)) or isinstance(threshold, bool) or threshold <= 0:
+            raise ValueError(f"{service}: gateway_budget_metric.threshold muss > 0 sein")
 
 
 def _selector(service, extra=None):
@@ -166,6 +174,20 @@ def build_alerts(cfg):
             "annotations": {
                 "summary": f"{service}: 5xx-Anteil ueber {ERROR_RATIO_THRESHOLD:.0%}",
                 "description": "Nur Dashboard, keine Benachrichtigung (siehe Spec WS-23, Risiko Alarmflut).",
+            },
+        })
+
+    budget_metric = cfg.get("gateway_budget_metric")
+    if budget_metric is not None:
+        alerts.append({
+            "alert": f"SLO_{service.replace('-', '_')}_gateway_budget",
+            "expr": f"{budget_metric['name']}{_selector(service)} >= {_num(budget_metric['threshold'])}",
+            "for": "5m",
+            "labels": {"service": service, "severity": "warning", "kind": "budget"},
+            "annotations": {
+                "summary": f"{service}: Gateway-Budgetauslastung ueber {budget_metric['threshold']}",
+                "description": "Hoechste Monatsquote der explizit konfigurierten Budgets. Runbook: observability/runbooks/"
+                + service + ".md",
             },
         })
     return alerts

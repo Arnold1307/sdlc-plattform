@@ -1,6 +1,6 @@
 # SLO-Ziele company-mcp (WS-23 T1, A-1). VORSCHLAG: Zielwerte sind nicht vereinbart.
 # Zentral in observability/slo/ statt im Repo des Dienstes (Abweichung, siehe observability/README.md).
-# Actuator bei company-mcp ist nicht bestaetigt; Health-URL ist eine Annahme (offen).
+# Actuator Prometheus is implemented; live scrape validation in the local stack remains pending.
 service: company-mcp
 window: 28d
 metrics:
@@ -28,5 +28,10 @@ gateway_budget_metric:
   zero_limit: undefined
   labels: none
   privacy: no_tenant_or_project_dimensions
-  export_status: not_implemented
-  access_requirement: rls_compliant_aggregate_read
+  export_status: implemented_as_gateway_budget_prometheus_gauge
+  scrape_endpoint: /actuator/prometheus
+  access_requirement: explicit_tenant_allowlist_and_rls_scoped_per_tenant_aggregate
+  configuration:
+    enabled: COMPANY_MCP_BUDGET_METRICS_ENABLED
+    tenant_ids: COMPANY_MCP_BUDGET_METRICS_TENANT_IDS
+  no_budget_value: NaN

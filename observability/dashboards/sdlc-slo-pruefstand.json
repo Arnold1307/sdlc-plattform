@@ -36,7 +36,7 @@
       }
     ]
   },
-  "description": "Pruefstand ist ein CLI ohne HTTP-Endpunkt; keine RED-Metriken. Panels folgen, sobald eine Messung besteht (offen).",
+  "description": "Pruefstand ist ein CLI ohne HTTP-RED-Metriken. Die Lifecycle-Zaehler zeigen Durchsatz, aber keine Verfuegbarkeit.",
   "panels": [
     {
       "id": 1,
@@ -50,7 +50,52 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Der Pruefstand hat keinen HTTP-Endpunkt und keine Request-Metriken. Service-Ziele sind in `slo/pruefstand.yaml` als Vorschlag hinterlegt. Offen: Messung ueber Laufzeitereignisse."
+        "content": "Der Pruefstand hat keinen HTTP-Endpunkt. Die Ereigniszaehler messen Reviews, die den company-mcp EventStore erreicht haben; verlorene Ereignisse und nie gestartete Laeufe bleiben unsichtbar. Deshalb wird aus diesen Zaehlern keine Verfuegbarkeit abgeleitet."
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Prueflaeufe: gestartet, abgeschlossen, fehlgeschlagen (28 Tage)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(pruefstand_review_started_events_28d)",
+          "legendFormat": "Gestartet"
+        },
+        {
+          "refId": "B",
+          "expr": "max(pruefstand_review_completed_events_28d)",
+          "legendFormat": "Abgeschlossen"
+        },
+        {
+          "refId": "C",
+          "expr": "max(pruefstand_review_failed_events_28d)",
+          "legendFormat": "Fehlgeschlagen"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
       }
     }
   ]

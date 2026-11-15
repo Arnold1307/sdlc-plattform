@@ -20,12 +20,11 @@ event_metric:
   configuration:
     enabled: COMPANY_MCP_REVIEW_METRICS_ENABLED
     tenant_id: COMPANY_MCP_REVIEW_METRICS_TENANT_ID
-  labels: []
-  companion_metrics:
-    - name: pruefstand_review_started_events_28d
-      event_type: review.started
-    - name: pruefstand_review_failed_events_28d
-      event_type: review.failed
+  labels: none
+  started_metric: pruefstand_review_started_events_28d
+  started_event_type: review.started
+  failed_metric: pruefstand_review_failed_events_28d
+  failed_event_type: review.failed
 availability_measurement:
   enabled: false
   reason: event_counts_cannot_identify_missing_cli_runs_or_event_delivery_loss

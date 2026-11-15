@@ -66,3 +66,13 @@ groups:
         annotations:
           summary: "company-mcp: 5xx-Anteil ueber 5%"
           description: "Nur Dashboard, keine Benachrichtigung (siehe Spec WS-23, Risiko Alarmflut)."
+      - alert: SLO_company_mcp_gateway_budget
+        expr: "gateway_budget_usage_ratio_max{service=\"company-mcp\"} >= 0.8"
+        for: 5m
+        labels:
+          service: "company-mcp"
+          severity: "warning"
+          kind: "budget"
+        annotations:
+          summary: "company-mcp: Gateway-Budgetauslastung ueber 0.8"
+          description: "Hoechste Monatsquote der explizit konfigurierten Budgets. Runbook: observability/runbooks/company-mcp.md"

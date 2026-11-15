@@ -126,6 +126,13 @@ class BuildAlertsTest(unittest.TestCase):
         self.assertEqual(len(err), 1)
         self.assertEqual(err[0]["labels"]["severity"], "info")
 
+    def test_gateway_budget_contract_generates_threshold_alert(self):
+        cfg = sample_cfg(gateway_budget_metric={"name": "gateway_budget_usage_ratio_max", "threshold": 0.8})
+        alert = next(a for a in slo_rules.build_alerts(cfg) if a["labels"].get("kind") == "budget")
+        self.assertEqual(alert["expr"], 'gateway_budget_usage_ratio_max{service="speclab"} >= 0.8')
+        self.assertEqual(alert["for"], "5m")
+        self.assertEqual(alert["labels"]["severity"], "warning")
+
     def test_service_without_metrics_yields_no_alerts(self):
         cfg = sample_cfg(metrics=None)
         with self.assertRaises(slo_rules.NoMetricsError):
