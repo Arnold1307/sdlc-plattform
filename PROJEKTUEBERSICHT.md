@@ -184,7 +184,8 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 - **Im Verbund:** Einzige Quelle der Formate. Jede Formatänderung zuerst hier, dann in den Konsumenten.
 - **Eingang:** Änderungswünsche aus Specs. **Ausgang:** Versionen `1.0.0` (getaggt), `2.0.0` (lokal).
 - **Neu 13.11.:** CLI `sdlc-evidence verify` (Hash, Kette, Status; WS-06 T8, lokal).
-- **Neu 13.11.:** Outbox-Modul `java-outbox` mit JDBC-Speicher (16 Tests; WS-06 T3 weitgehend). Nachweis-Endpunkte JSON, HTML, `:build` mit Revisionen (V21; 28 Tests in den Nachweisklassen). Oberfläche „Nachweise“ im Admin-Frontend (170 Tests, Build grün). Fixtures für Ereignisse `test.completed`, `release.deployed`, `release.rolled_back` (sdlc-contracts Python 108 grün).
+- **Outbox-Nachtrag 15.11.2026:** Modul `java-outbox` ist auf `0.2.0` versioniert; PostgreSQL-Relay nutzt `FOR UPDATE SKIP LOCKED` mit Lease und dokumentiert Retry/Dead-Letter. Ein expliziter Release-Tag fehlt; Dienst-Scheduler und ACTOR-Absender sind weiterhin offen. Historische Testzahlen unten sind kein aktueller Laufnachweis.
+- **Historisch 13.11.:** Outbox-Modul `java-outbox` mit JDBC-Speicher (16 Tests; WS-06 T3 weitgehend). Nachweis-Endpunkte JSON, HTML, `:build` mit Revisionen (V21; 28 Tests in den Nachweisklassen). Oberfläche „Nachweise“ im Admin-Frontend (170 Tests, Build grün). Fixtures für Ereignisse `test.completed`, `release.deployed`, `release.rolled_back` (sdlc-contracts Python 108 grün).
 - **Offen:** Scheduler- und Absender-Anbindung der Outbox (WS-06 T3/T4); Design-Abschnitt (WS-20 T1); sicheres paralleles Claiming/Locking für Relays. Der 2.0.0-Quellstand ist auf `main`; ein `v2.0.0`-Tag fehlt.
 
 ### sdlc-plattform
