@@ -1,6 +1,6 @@
 # Projektstatus SDLC-Workspace
 
-## Aktueller Stand 14.11.2026
+## Aktueller Stand 15.11.2026
 
 Dies ist die führende Übersicht für den aktuellen Umsetzungs- und Nachweisstand. Die detaillierten Einträge ab „Stand: 09.11.2026“ sind chronologische Arbeitsnotizen; sie sind keine aktuelle Statusquelle, sofern ein späterer Nachtrag sie nicht ausdrücklich bestätigt. Der ausführbare Arbeitsplan ist [SDLC Integrationsreife nächste Schritte](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). Die aggregierte Portfolio-Beschreibung steht in [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md).
 
@@ -12,7 +12,19 @@ Dies ist die führende Übersicht für den aktuellen Umsetzungs- und Nachweissta
 | Metriken | OpenWiki-RED und Pruefstand-Lifecycle-Zaehler sind statisch abgeglichen; PostgreSQL/RLS und `/actuator/prometheus` fuer den tenant-gebundenen Exporter sind im Integrationstest belegt. | Gateway-Budget-Gauge und RLS-gefilterter Aggregatpfad sind implementiert und mit JDK 25 kompilierbar; der PostgreSQL/RLS-Integrationstest konnte mangels Docker nicht laufen. Laufender Prometheus-Scrape und Runtime-Tenantkonfiguration bleiben offen. Eventzaehler sind keine Verfuegbarkeitsmessung. |
 | Rollen, Freigaben und Umgebungen | Specs WS-20 bis WS-23 und lokale Konfigurationsartefakte sind vorhanden. | WS-20 wartet auf fachliche Freigabe. `staging` ist der lokale Compose-Stack; konkrete Deploy-/Rollback-Befehle und Zielumgebungs-Secrets sind noch nicht konfiguriert. GitHub-hosted Runner können die lokale `localhost`-URL nicht erreichen. |
 
-**Repository-Nachweis:** `sdlc-plattform` verwendet den Branch `main`; der exakte Commit- und Synchronisationsstand ergibt sich aus Git. Zwei ungetrackte Dateien im Repo-Root gehören nicht zu den dokumentierten SDLC-Artefakten und wurden nicht aufgenommen. Der Stand der übrigen Repositories muss jeweils anhand ihres eigenen aktuellen Commits geprüft werden; die Tabelle vom 09.11. unten ist historisch.
+**Repository-Nachweis (Stand 15.11.2026):** Alle 13 Repositories liegen auf `main` oder, bei Stash-Wiederherstellung, auf dem dokumentierten Branch. Die Git-Aussagen aus 13.11. („uncommittete Arbeit in fast allen Repos“) sind überholt. Am 15.11. gilt: Commits und Tags, die lokal angelegt wurden, sind **nicht gepusht**, weil das aktive GitHub-Konto (`Arnold-Papplic`) die Repositories unter `Arnold1307` nicht sehen kann (HTTP 404). Die Tabelle vom 09.11. unten ist historisch.
+
+## Arbeitsstand 15.11.2026
+
+Umsetzung der Punkte aus der Statusbewertung vom 15.11.:
+
+- **Stashes:** Die Stashes von SpecLab (`foreign-session-wip`) und company-brain (`wip-other-run-task34`) enthielten Arbeit, die nicht in HEAD steckt. Sie wurden als lokale Branches erhalten: `wip/stash-foreign-session-2026-11-06` (SpecLab) und `wip/stash-drift-findingopened-2026-11-06` (company-brain). Die Stash-Einträge sind entfernt, die Commits bleiben erreichbar.
+- **Pipeline-Stash:** Die drei eindeutigen Teile (CI-Checkout von `sdlc-contracts` in `pruefstand.yml` und `release.yml`, Ticket-Plan-Tests) wurden als Commit `eba7b27` auf `main` übernommen. Konflikte in `handoff_cli.py` und `pyproject.toml` wurden zugunsten von `main` aufgelöst, weil `main` dort neuer ist. Unit-Tests nach CI-Befehl: 348 bestanden. Der Stash ist entfernt.
+- **Vertragsversion:** Lokaler Tag `v2.0.0` in `sdlc-contracts` auf Commit `9bf158a` (Quelle der Version 2.0.0). Geprüft im temporären Worktree: Python-Tests (`pytest tests` 15, `python/` 63) grün, `mvn verify` Exit 0. **Der Tag ist nicht gepusht.**
+- **company-mcp:** `sdlc-contracts` in `backend/pom.xml` von `1.0.0` auf `2.0.0`; CI-Checkout auf Tag `v2.0.0`. Installation des Tags in den lokalen Maven-Cache erfolgt; Backend-Lauf: 420 Tests, 0 Fehler, BUILD SUCCESS (15.11.).
+- **Ungetrackte Dateien in `sdlc-plattform`:** Die beiden Dateien `a1a1a1a1-…` und `validation-only-not-a-real-token` enthielten nur den Pfad `observability\alertmanager\secrets\…` (fehlgeleitete Umleitung) und wurden entfernt.
+- **Verifizierte Stände:** Die Alertmanager-Secret-Pfade `observability/alertmanager/secrets/tenant-id` und `…/company-mcp-token` existieren als **leere Verzeichnisse**, nicht als Dateien. Das erklärt sehr wahrscheinlich die fehlenden Secret-Dateien beim Containerlauf (Docker legt bei fehlender Bind-Mount-Quelle ein Verzeichnis an; nicht im Container-Log geprüft). Echte Werte fehlen; sie müssen vom Betreiber bereitgestellt werden.
+- **GitHub-Zugang (Blocker):** `gh` ist als `Arnold-Papplic` angemeldet. Repositories unter `Arnold1307/*` (`sdlc-plattform`, `sdlc-contracts`, `Pipeline` usw.) liefern HTTP 404. Damit sind Push, Tag-Push und ein GitHub-Actions-Lauf des Golden Path nicht möglich. Zu klären: Konto mit Zugriff auf `Arnold1307` bereitstellen oder Repositories unter dem aktiven Konto anlegen.
 
 ## Ergänzung 13.11.2026 – Rollen-, Status- und Ereignismodell
 
@@ -97,12 +109,14 @@ Alle 11 Implementierungs-Tasks von Workstream 01 sind vollständig umgesetzt, ge
 ## Offene Entscheidungen & Nächste Schritte
 
 1. **GitHub Remote & Push für `sdlc-contracts` (Task 12):**
-   - Gemäß Spezifikation A-11 und Task 5 darf das Push / Tag `v1.0.0` auf einem Remote erst nach Bestätigung durch den Benutzer erfolgen.
+   - Stand 15.11.: Tag `v2.0.0` lokal gesetzt (auf `9bf158a`). Der Push ist nach Spezifikation A-11 nur mit Bestätigung des Benutzers zulässig und scheitert derzeit am GitHub-Zugriff (siehe oben).
 2. **Merge der Feature-Branches:**
    - Die Feature-Branches (`feature/sdlc-contracts-*`) in den Repos liegen sauber committet vor und können in die jeweiligen Hauptbranches gemergt werden.
 3. **Nächste Workstreams (WS-02 bis WS-13):**
    - Gemäß Roadmap stehen die nächsten Pakete (z. B. WS-02 Prüfstand-Härtung, WS-03 Multi-Tenant-Isolation etc.) zur Umsetzung bereit.
 ## Arbeitsstand 13.11.2026
+
+> Historisch: Die Einträge dieses Abschnitts stammen vom 13.11. und sind teils überholt. Der aktuelle Stand steht oben unter „Arbeitsstand 15.11.2026“.
 
 - **WS-19 T1 (Migrationen):** Die lokalen Umnummerierungen sind im Checkout vorhanden (SpecLab `V16` → `V27`, ACTOR `V3` → `V7`) und uncommittet. In beiden CI-Workflows ist eine Prüfung auf doppelte Flyway-Versionen ergänzt. In den Repositories wurden keine repräsentativen DB-Snapshots gefunden; Upgrade-Abnahme und CI-Lauf sind offen. Die lokalen Migrationen wurden nicht verändert.
 - *(Historischer Befund vom 13.11.2026, überholt durch den Nachtrag „Trace-Abnahme“ weiter unten.)* **WS-19 T2 / WS-02 T9 (Trace-Export):** Golden Path und Observability verwenden nun den Compose-Netznamen `sdlc-observability_default`; OpenWiki-Telemetrie ist im Golden-Path-Compose standardmäßig aktiviert. `docker compose config -q` war für beide Compose-Dateien erfolgreich. Live-DNS, Export und Tempo-Abfrage sind offen, da der Docker-Daemon in dieser Sitzung nicht erreichbar war.
@@ -140,12 +154,6 @@ Diese Punkte sind Teilergebnisse, keine E2E- oder Releasefreigabe. Details und G
 - Die Teständerungen (`App.test.tsx`, `Navbar.test.tsx`, `roles.test.ts`) ergänzen den Reiter „Feedback & Backlog“ und die Rollenmatrix. Die Matrix stimmt mit `SecurityConfig.java` (`/api/platform/backlog-feedback/**`) überein; Erwartungen wurden nicht gelockert, nur um den neuen Reiter erweitert.
 - Offen: Änderungen sind nicht committet; Branch weicht von `main` ab.
 
-## Nachtrag 13.11.2026, WS-19 T5 (SpecLab responsive)
-
-- Auf HEAD (ohne die uncommitteten Änderungen in `SpecLab/frontend/src/app`) scheitern die neuen Tests `e2e/responsive.spec.ts`: Seite 705 px breit bei 390 px Viewport, Navigation sichtbar. Mit den Änderungen: grün.
-- Änderungen (uncommitted): Drawer-Navigation unter 768 px (`Sheet`), Header umbrechend, Hauptinhalt `min-w-0`, `h-dvh`.
-- Belege: `npm run build` 0; `vitest run` 63 Dateien, 238 Tests grün; Playwright gesamt 18/18 grün; Kontrast-Skript grün.
-- Offen: 200 
 ## Nachtrag 13.11.2026, WS-19 T5 (SpecLab responsive)
 
 - Auf HEAD (ohne die uncommitteten Änderungen in `SpecLab/frontend/src/app`) scheitern die neuen Tests `e2e/responsive.spec.ts`: Seite 705 px breit bei 390 px Viewport, Navigation sichtbar. Mit den Änderungen: grün.
@@ -249,8 +257,8 @@ Alle Ergebnisse lokal, nichts committet, nichts gepusht. Jede Aufgabe wurde zuer
 
 1. **Push-Problem vom 13.11. (überholt):** Ein Konto-Konflikt verhinderte damals den Push. `sdlc-contracts` Commit `9bf158a` liegt inzwischen auf `main`; der Tag `v2.0.0` wurde nicht angelegt.
 2. **`sdlc-contracts 2.0.0`-Release:** Der Quellcommit ist auf GitHub verfügbar und die Konsumenten pinnen ihn. Eine veröffentlichte Tag-/Paketfreigabe `v2.0.0` ist weiterhin offen.
-3. **Uncommittete Arbeit** in fast allen Repos (SpecLab 9, company-mcp 25 plus neue Dateien, sdlc-plattform 20, sdlc-contracts 3, ACTOR 5, ai-learning 5, Pontix 4, Pipeline 10, contextchat 10). Keine Commits ohne Freigabe.
-4. **SpecLab-Migration:** Im Commit ist `V16` doppelt vorhanden; Flyway bricht den Kontext ab. Im Arbeitsbaum als `V27` umbenannt. Das muss committet werden, sonst scheitern alle Backend-Tests auf HEAD.
+3. ~~**Uncommittete Arbeit** in fast allen Repos~~ — **überholt (15.11.):** Alle Repos sind sauber; die offenen Punkte sind die Stashes (siehe „Arbeitsstand 15.11.2026“).
+4. ~~**SpecLab-Migration:** doppelte `V16`~~ — **erledigt (15.11.):** `V16__app_settings.sql` und `V27__persona_email.sql` sind getrackt.
 
 ### Offen (technisch)
 

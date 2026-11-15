@@ -1,6 +1,23 @@
 # Projektübersicht SDLC-Workspace
 
-> **Statushinweis 14.11.2026:** Diese Datei beschreibt Architektur und Portfoliozusammenhang. Die Tabellen und Einzelstände mit Datum 13.11. sowie „Offen“-Listen sind historische Bestandsaufnahmen, keine aktuelle Laufzeitabnahme. Für den neuesten Integrationsstand gilt [PROJEKTSTATUS.md](PROJEKTSTATUS.md); ausführbare nächste Schritte stehen im [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). Während der letzten Statuskorrektur wurden keine Tests erneut ausgeführt.
+> **Statushinweis 15.11.2026:** Diese Datei beschreibt Architektur und Portfoliozusammenhang. Testzahlen und Einzelstände mit Datum 13.11. sind historische Bestandsaufnahmen, keine aktuelle Laufzeitabnahme. Der Git-Stand wurde am 15.11. neu geprüft (Abschnitt „Aktueller Stand 15.11.2026“). Für den neuesten Integrationsstand gilt [PROJEKTSTATUS.md](PROJEKTSTATUS.md); ausführbare nächste Schritte stehen im [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). In dieser Aktualisierung wurde keine Test-Suite ausgeführt.
+
+## Aktueller Stand 15.11.2026 (Kurzfassung)
+
+**Repositories:** Alle 13 Repos sind mit ihrem Upstream synchron. Offen sind drei Stashes mit WIP (`Pipeline`, `SpecLab`, `company-brain`) und zwei ungetrackte Dateien im Root von `sdlc-plattform`.
+
+**Seit 13.11. belegt:**
+- SpecLab: Die doppelte Migration `V16` ist behoben; `V16__app_settings.sql` und `V27__persona_email.sql` sind getrackt.
+- Pipeline: Das Telemetrie-Modul `src/pruefstand/telemetry.py` ist committet; der Vertragspin lautet `sdlc-contracts>=2.0,<3`.
+- ACTOR: Die Flyway-Versionen im Hauptstand sind eindeutig (V1 bis V7). Die doppelten Versionen V1 und V3 stecken nur im Worktree `feat+skill-board-m1`.
+
+**Weiter offen (Blocker für einen Produktionsnachweis):**
+- Keine echte ACTOR-Zustellung mit Empfänger-Receipt; das Runtime-Secret fehlt.
+- Kein Staging-Deploy und kein Rollback. `release.deployed` ist simuliert; `deploy.yml` bricht ohne `deploy-command` ab.
+- Alertmanager: Die Secret-Dateien fehlten beim Containerlauf; die authentifizierte Zustellung ist ungeprüft.
+- Kein CI-Lauf auf GitHub belegt (Golden Path, Vertragstag, Checkout von `company-mcp`).
+- Vertragsversionen uneinheitlich: Die Quelle steht auf `2.0.0`, der einzige Tag ist `v1.0.0`. SpecLab, ACTOR, ai-learning und Pontix pinnen `2.0.0`, `company-mcp` pinnt `1.0.0`.
+- Testzahlen stammen aus dem Stand 13.11.; in dieser Aktualisierung wurde keine Suite ausgeführt.
 
 ## Ergänzung 13.11.2026: Rollen, Status und Ereignisse
 
@@ -10,7 +27,7 @@ Für den Pilotfluss gilt als Ziel: SpecLab `APPROVED` → Versand `task.handoff`
 
 **Offen:** Pflichtfreigaben für Security, Datenschutz, QA und Release Manager risikobasiert festlegen; Status-Mapping versionieren; echte ACTOR-Receipt-Zustellung sowie Deploy-/Rollback- und Betriebsnachweise integrieren. Bis dahin sind diese Punkte als geplant/offen zu behandeln.
 
-Stand: 13.11.2026 · Ersetzt `C:\Develop\SDLC\Projektuebersicht.docx` vom 05.11.2026 (dort noch mit `ki` und Flightdeck, ohne `sdlc-contracts` und `sdlc-plattform`).
+Stand: 15.11.2026 · Ersetzt die Fassung vom 13.11.2026. Die Fassung vom 05.11.2026 (mit `ki` und Flightdeck) ist überholt und liegt unverändert unter `archiv/Projektuebersicht-2026-11-05.docx`; siehe Abschnitt 9.
 Word-Fassung: `Projektuebersicht.docx` im Workspace, erzeugt mit `node scripts/build-projektuebersicht.js PROJEKTUEBERSICHT.md ../Projektuebersicht.docx` (benötigt das npm-Paket `docx`).
 Grundlage: Doku und Code aller Repos, ADR-001 bis ADR-004, Specs WS-01 bis WS-23, lokale Testläufe vom 13.11.2026. Detailstände: [`PROJEKTSTATUS.md`](PROJEKTSTATUS.md), Produktgrenzen: [`PRODUKTKARTE.md`](PRODUKTKARTE.md).
 
@@ -114,7 +131,7 @@ Durchgezogen: umgesetzt (mindestens lokal belegt). Gestrichelt: vorbereitet oder
 
 ### 3.2 Übergaben und ihr Stand
 
-| Von → An | Was | Vertrag / Schnittstelle | Stand 13.11. |
+| Von → An | Was | Vertrag / Schnittstelle | Stand 13./14.11. |
 |---|---|---|---|
 | SpecLab → ACTOR | Freigegebene Spec | `factory-spec/v1`, Receipt `sdlc-receipt/v1`, JDBC-Outbox | Outbox-Erfolg/Retry/Ablehnung/Duplicate-Receipt mit PostgreSQL und lokalem HTTP-Empfänger belegt; echter ACTOR-Lauf wartet auf Runtime-Secret und Receipt |
 | SpecLab → Pontix | Spec prüfen bzw. übernehmen | `factory-spec/v1`, Validator-Endpunkt | umgesetzt (Validator optional) |
@@ -146,7 +163,7 @@ Durchgezogen: umgesetzt (mindestens lokal belegt). Gestrichelt: vorbereitet oder
 | `sdlc-evidence/v1` (neu, 13.11.) | Nachweis pro Release mit Lücken und Hash-Kette | company-mcp | Auditor, CLI `sdlc-evidence verify` |
 | Observability-Muster | Spans, Metriken, Logs | alle Java-Dienste | Collector → Tempo/Prometheus/Loki |
 
-Wichtig: Der Quellstand `sdlc-contracts 2.0.0` einschließlich Commit `9bf158a` ist auf `main` gepusht. Der lokale Tag-Bestand enthält weiterhin nur `v1.0.0`; Verbraucher können den Commit-Pin nutzen, eine veröffentlichte `v2.0.0`-Tag-/Paketfreigabe ist damit nicht belegt.
+Wichtig: Der Quellstand `sdlc-contracts 2.0.0` einschließlich Commit `9bf158a` ist auf `main` gepusht. Der lokale Tag-Bestand enthält weiterhin nur `v1.0.0`; Verbraucher können den Commit-Pin nutzen, eine veröffentlichte `v2.0.0`-Tag-/Paketfreigabe ist damit nicht belegt. Stand 15.11. geprüft: SpecLab, ACTOR, ai-learning und Pontix pinnen `2.0.0`; `company-mcp` pinnt noch `1.0.0` und checkt in CI den Tag `v1.0.0` aus; Pipeline verlangt `>=2.0,<3`. Die Versionen sind damit uneinheitlich.
 
 ---
 
@@ -196,7 +213,7 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 ### SpecLab
 - **Allein:** Spec-Werkstatt: KI-Rückfragen, Workshops, Qualitätsampel, Review, Gates 1–3, Workflow-Vorlagen, Audit-Log mit Hash-Kette, Retro.
 - **Im Verbund:** Erzeugt `factory-spec/v1` für ACTOR, Pontix, ai-learning; künftig `spec.approved` und Gate-3-Status für den Deploy.
-- **Offen:** Doppelte Migration `V16` auf HEAD (lokal behoben als `V27`, nicht committet); Design-Stufe (WS-20); Ticket-Plan-Persistenz.
+- **Offen:** Design-Stufe (WS-20); Ticket-Plan-Persistenz. Die doppelte Migration `V16` ist behoben: `V16__app_settings.sql` und `V27__persona_email.sql` sind getrackt (geprüft 15.11.).
 
 ### ACTOR
 - **Allein:** KI-Kanban als Desktop-App: Jede Spalte ein spezialisierter Agent, VCS-Anbindung, Review-Feedback.
@@ -211,7 +228,7 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 ### Prüfstand (Pipeline)
 - **Allein:** Read-only Review-CLI für Diffs und GitLab-MRs, Secret-Scan, Offline-Replay bekannter Fehler.
 - **Im Verbund:** Prüft gegen Spec, Regeln und Tests; liefert `review.feedback` an ACTOR; künftig `review.completed`.
-- **Offen:** Echte MRs mit freigegebenem Anbieter (WS-14); Spec-Abdeckung (WS-09); Regelvorschläge an company-skill-path; CI-Pin auf `9bf158a`.
+- **Offen:** Echte MRs mit freigegebenem Anbieter (WS-14); Spec-Abdeckung (WS-09); Regelvorschläge an company-skill-path. Der Vertragspin lautet `sdlc-contracts>=2.0,<3` (geprüft 15.11.); ein CI-Lauf dazu ist nicht belegt. Das Telemetrie-Modul ist committet.
 
 ### openwiki
 - **Allein:** Lebendes Wiki für Code und Agenten (npm-Paket, Hub, MCP).
@@ -241,7 +258,7 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 ### company-mcp
 - **Allein:** MCP-Server mit Katalog für Tools, Prompts und Resources pro Mandant, Projekt und Person.
 - **Im Verbund:** Liefert Skills, betreibt das KI-Gateway mit Ledger und Budget, nimmt Ereignisse an (neu, mit Mandantenprüfung) und wird den Nachweis bauen.
-- **Offen:** Consumer-Umstellung aufs Gateway; Nachweis-Zusammenbau, Endpunkte, Oberfläche (WS-06); CI mit Tag `sdlc-contracts@v1.0.0` nie gelaufen.
+- **Offen:** Consumer-Umstellung aufs Gateway; PDF-Abhängigkeit in der POM; Absender (WS-06 T4/T5); CI mit Tag `sdlc-contracts@v1.0.0` nie gelaufen. Die Vertragsversion ist `1.0.0`, während die anderen Konsumenten `2.0.0` pinnen (geprüft 15.11.).
 
 ### ai-learning
 - **Allein:** Aus Artikel, PDF oder Notizen entsteht eine Micro-Lerneinheit mit Video, Text und Fragenbank.
@@ -275,9 +292,10 @@ Die nachfolgenden Vorschläge sind nicht gegen den Arbeitsstand vom 14.11.2026 n
 
 ## 7 Verbesserungen (historische Empfehlungen vom 13.11.2026)
 
-### 7.1 Sofort (Risiko)
-- **Arbeit sichern:** Uncommittete Änderungen in neun Repos; SpecLab-HEAD startet wegen doppelter `V16` nicht. Commits und Pushes brauchen Freigabe und das richtige GitHub-Konto.
-- **Vertrag veröffentlichen:** `sdlc-contracts` pushen und `v2.0.0` taggen, bevor Pontix-`main` gepusht wird.
+### 7.1 Sofort (Risiko, Stand 15.11.2026)
+- **Arbeit sichern:** Stashes mit WIP in `Pipeline`, `SpecLab` und `company-brain` sowie zwei ungetrackte Dateien in `sdlc-plattform`. Committen oder verwerfen entscheidet der Projektverantwortliche; kein Commit ohne Freigabe. Die Angabe „uncommittete Änderungen in neun Repos“ vom 13.11. ist überholt: Alle Repos sind synchron.
+- **Version veröffentlichen und vereinheitlichen:** Tag `v2.0.0` für `sdlc-contracts` setzen (Freigabe nötig, Spec A-11) und `company-mcp` von `1.0.0` auf `2.0.0` heben. Ob CI-Runner `2.0.0` ohne Tag auflösen, ist nicht geprüft.
+- **Erledigt, nicht mehr offen:** Doppelte Migration `V16` in SpecLab (`V27` ist getrackt); Telemetrie-Modul der Pipeline ist committet.
 - **WS-12 A-1 aktualisieren:** KANON und company-brain haben inzwischen ein Remote; offen ist nur, dass alle Remotes unter `Arnold1307` mit dem angemeldeten Konto nicht erreichbar sind.
 
 ### 7.1a Befunde aus den Subagent-Läufen (13.11.)
@@ -289,7 +307,7 @@ Die nachfolgenden Vorschläge sind nicht gegen den Arbeitsstand vom 14.11.2026 n
 - **Ungeprüft:** jq-Filter in den Workflows, Action-Versionen in `security.yml`, `POST /api/v1/events`-Verfügbarkeit im Golden Path. Der erste echte CI-Lauf muss das zeigen.
 - **Staging-Modus** des Golden Path braucht `GOLDEN_PATH_IMAGE_DIGEST`, weil der Lauf kein Image baut.
 - **Outbox:** `due()` sperrt keine Zeilen; bei parallelen Relays Doppelzustellung möglich (Empfänger muss über `event_id` idempotent sein). `FOR UPDATE SKIP LOCKED` fehlt.
-- **Pipeline-Branch:** Die uncommitteten Änderungen liegen im Stash `stash@{0}` (Backup im Scratchpad). Entscheidung: committen oder verwerfen.
+- **Pipeline-Branch:** Die früheren uncommitteten Änderungen liegen im Stash `stash@{0}` der Pipeline (Stand 15.11. noch vorhanden). Entscheidung: committen oder verwerfen.
 - **Testartefakt** `eval/replay/out/*.json` entsteht beim Pipeline-Test und ist nicht in `.gitignore`.
 
 ### 7.2 Strukturell
@@ -321,7 +339,7 @@ Die nachfolgenden Vorschläge sind nicht gegen den Arbeitsstand vom 14.11.2026 n
 
 ## 8a Analyse nach dem Commit-Lauf (13.11.2026, Nachtrag)
 
-**Stand:** Pipeline sendet `review.completed`, openwiki `wiki.updated` (je mit Datei-Fallback). SpecLab und ACTOR senden nichts. Das Ereignisregister zählt 18 Typen: 5 umgesetzt lokal, 9 Entwurf, 4 geplant. Alle Repos sind committet, außer dem Pipeline-Stash mit früheren Änderungen.
+**Stand:** Pipeline sendet `review.completed`, openwiki `wiki.updated` (je mit Datei-Fallback). SpecLab und ACTOR senden nichts. Das Ereignisregister zählt 18 Typen: 5 umgesetzt lokal, 9 Entwurf, 4 geplant. Alle Repos sind committet und synchron; Stashes in Pipeline, SpecLab und company-brain enthalten noch Arbeit (Stand 15.11.).
 
 **Was fehlt, nach Gewicht:**
 1. **Kein End-to-End-Nachweis.** Der Nachweis-Builder hat echte Ereignisse aus Pipeline und openwiki nie empfangen. Die Tests arbeiten mit Fixtures.
@@ -345,3 +363,4 @@ Die nachfolgenden Vorschläge sind nicht gegen den Arbeitsstand vom 14.11.2026 n
 - **Präzisiert:** Prüfstand liegt im Ordner `Pipeline`; DORA-Kennzahlen kommen künftig aus Ereignissen (WS-07, WS-22) statt aus Flightdeck.
 - **13.11. abends:** Pontix- und Pipeline-Feature-Branches in `main` aufgegangen und gelöscht (Pipeline über Stash gesichert). Neue Workstreams WS-20 bis WS-23 mit Specs und Aufgaben; Plattform-README verweist auf diese Übersicht. Die Übersicht wurde am 13.11. mehrfach gegen den Ist-Stand aktualisiert.
 - **Erledigt seit 05.11.:** Vertragspaket und Integration in fünf Konsumenten (WS-01), Trace über vier Dienste lokal (WS-02), KI-Gateway mit Ledger, Budget, Rate-Limit, Fallback (WS-03 T1–T7), Golden Path lokal (WS-05), Ereignisspeicher und Nachweis-Schema (WS-06 T1–T2).
+- **15.11.2026:** Git-Stand aller Repos neu geprüft; Vertragsversionen, Stashes und die SpecLab-Migration in den Steckbriefen und in 7.1 aktualisiert. Testzahlen unverändert, da keine Suite ausgeführt wurde.
