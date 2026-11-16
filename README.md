@@ -67,7 +67,7 @@ Phase 3 (Ausbau)
 |---|---|---|---|
 | E1 | Quelle der Wahrheit für Skills | KANON führt, company-mcp liefert aus, company-skill-path wird Regel-Workflow auf KANON | 08, 10, 11 |
 | E2 | Umsetzungssystem: ACTOR oder Pontix | ACTOR für Teams ohne Jira, Pontix als Jira-Sidecar; nur **ein** Golden Path (ACTOR) | 05, 08 |
-| E3 | Rolle von contextchat, company-brain, openwiki | openwiki = Wissen aus Code, company-brain = Abweichungsprüfung zwischen Doku und Code, contextchat = Chat-Oberfläche auf beiden | 08 |
+| E3 | Rolle von contextchat, company-brain, openwiki | **Revidiert 16.11.2026 (ADR-003):** `company-brain` (Open Brain) vereint Code-Wiki, `docgen`, Abweichungsprüfung, Chat/Context-Ring/Uploads/Agenten und `/mcp`; `openwiki` und `contextchat` werden auf GitHub archiviert | 08 |
 | E4 | Ort des Nachweis-Moduls | company-mcp (hat Run-Ledger und Kosten) | 06 |
 | E5 | Identitätsanbieter | Entra ID für alle Dienste; lokales Login nur im Profil `dev` | 04 |
 | E6 | Verteilung der Bibliotheken | **Beschlossen & Umgesetzt:** Git-Repository `Arnold1307/sdlc-contracts` mit Release-Tag `v1.0.0`; Maven & Python-Parser lokal & CI-fähig | – |

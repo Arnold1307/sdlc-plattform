@@ -14,5 +14,5 @@ Spec: `specs/08-portfolio-bereinigung.md`. T1–T5 sind Entscheidungsarbeit (Pha
 | T8 | company-skill-path: Regelvorschläge erzeugen KANON-Vorschläge; eigene Skill-Ablage nur noch lesend | company-skill-path `backend` | Test: Vorschlag → KANON-API-Aufruf (WireMock) | A-3 |
 | T9 | Pontix: Review über Prüfstand (Container-Aufruf oder CI-Job), eigene Review-Prompts entfernen | Pontix `jira-agent-sidecar` | AK-3 als Integrationstest mit Prüfstand-Fixture | A-4, AK-3 |
 | T10 | ACTOR: `review-pr` über Prüfstand | ACTOR `backend` | Test wie T9 | A-4 |
-| T11 | contextchat: MCP-Client auf openwiki und company-brain; Hinweis „Quelle: openwiki/brain“ in Antworten | contextchat `backend` | Test: Frage → MCP-Aufrufe an beide (Mock) | A-5 |
-| T12 | company-brain auf Phase 1 reduzieren (Verbesserungsplan Punkt 4), sobald Spec freigegeben | company-brain | laut dortigem Plan | ADR-003 |
+| T11 | *(abgelöst durch revidierten ADR-003)* Integration von `openwiki` (`wiki` + `docgen`) und `contextchat` (`context`, `chat`, `agent`, `mcpclient`) in `company-brain`, Golden Path + GitHub-Archivierung beider Alt-Repos | `company-brain`, `sdlc-plattform` | `./mvnw verify`, `npm run check`, Golden Path grün | A-5, A-6 |
+| T12 | *(obsolet)* `company-brain`-Verkleinerung entfallen — `company-brain` wird stattdessen zur einheitlichen Wissens-Plattform ausgebaut | `company-brain` | ADR-003 (16.11.2026) | ADR-003 |
