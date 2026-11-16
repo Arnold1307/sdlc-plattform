@@ -202,7 +202,9 @@ def _pruefe_eintrag(key, felder, plattform_root, workspace_root, bekannte, repor
 
     if "ordner" in felder:
         ordner = felder["ordner"]
-        if not isinstance(ordner, str) or not (workspace_root / ordner).is_dir():
+        if not isinstance(ordner, str) or (
+            felder.get("status") != "archiviert" and not (workspace_root / ordner).is_dir()
+        ):
             report.fehler.append(f"{key}: Projektordner existiert nicht: {ordner}")
 
     if "repo_remote" in felder:
