@@ -1,15 +1,15 @@
 # Projektübersicht SDLC-Workspace
 
-> **Statushinweis 16.11.2026:** Diese Datei beschreibt Architektur und Portfoliozusammenhang. Am 16.11.2026 wurden `openwiki` und `contextchat` gemäß revidiertem [ADR-003](adr/ADR-003-wissen.md) vollständig in **`company-brain` (Open Brain)** konsolidiert (Spring Boot 4.1.2 Modulith, Java 25, React 19, PostgreSQL 17 mit `pgvector`). `openwiki` und `contextchat` sind mit Deprecation-Banner versehen und zur schreibgeschützten GitHub-Archivierung vorgesehen (Portfolio: **11 aktive Repositories** + 2 archivierte). Für den neuesten Integrationsstand gilt [PROJEKTSTATUS.md](PROJEKTSTATUS.md); ausführbare nächste Schritte stehen im [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md).
+> **Statushinweis 16.11.2026:** Diese Datei beschreibt Architektur und Portfoliozusammenhang. Am 16.11.2026 wurden `openwiki` und `contextchat` gemäß revidiertem [ADR-003](adr/ADR-003-wissen.md) vollständig in **`company-brain` (Open Brain)** konsolidiert (Spring Boot 4.1.2 Modulith, Java 25, React 19, PostgreSQL 17 mit `pgvector`). `openwiki` und `contextchat` sind mit Deprecation-Banner versehen, auf GitHub schreibgeschützt archiviert (`isArchived: true`) und lokal bereinigt (Portfolio: **11 aktive Repositories** + 2 archivierte). Für den neuesten Integrationsstand gilt [PROJEKTSTATUS.md](PROJEKTSTATUS.md); ausführbare nächste Schritte stehen im [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md).
 
 ## Aktueller Stand 16.11.2026 (Kurzfassung)
 
 **Konsolidierung Wissens-Plattform (`company-brain`, 16.11.2026):**
 - `company-brain` vereint nun alle drei bisherigen Wissens-Werkzeuge in einem Spring-Boot-4.1.2-Modulith (`catalog`, `ingestion`, `drift`, `changes`, `proposals`, `knowledge`, `assistant`, `identity`, `platform`, `settings`, `setup`, `docgen`, `mcp`, `context`, `agent`, `mcpclient`, `wiki`) mit einer PostgreSQL-17-(`pgvector`)-Datenbank (Flyway V1–V20) und einem React-19-Frontend (88 Frontend-Tests, 347+ Backend-Unit-/Architektur-Tests + Testcontainers-ITs grün).
 - `openwiki` (`wiki`, `docgen`, `/mcp`, `/api/ref`, `/api/projects/{id}/context`) und `contextchat` (Context-Ring, Kontext-Zirkel, PostgreSQL-Uploads `bytea`, Agenten, verschlüsselte persönliche MCP-Tokens, optionale SearXNG-Websuche) sind vollständig unter strikter `AccessScope`- und `owner_id`-Isolation integriert.
-- `openwiki` und `contextchat` sind im Dienstkatalog ([`catalog.yaml`](catalog.yaml)) auf `archiviert` gesetzt und mit Deprecation-Bannern versehen.
+- `openwiki` und `contextchat` sind im Dienstkatalog ([`catalog.yaml`](catalog.yaml)) auf `archiviert` gesetzt, auf GitHub schreibgeschützt archiviert (`Arnold1307/openwiki`, `Arnold1307/contextchat`) und lokal entfernt.
 
-**Repositories (Stand 15./16.11.2026):** 11 aktive Repositories + 2 archivierte (`openwiki`, `contextchat`).
+**Repositories (Stand 16.11.2026):** 11 aktive Repositories + 2 auf GitHub archivierte (`openwiki`, `contextchat`).
 
 **Seit 13.11. belegt:**
 - SpecLab: Die doppelte Migration `V16` ist behoben; `V16__app_settings.sql` und `V27__persona_email.sql` sind getrackt.
