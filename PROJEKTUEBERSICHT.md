@@ -1,10 +1,15 @@
 # Projektübersicht SDLC-Workspace
 
-> **Statushinweis 15.11.2026:** Diese Datei beschreibt Architektur und Portfoliozusammenhang. Testzahlen und Einzelstände mit Datum 13.11. sind historische Bestandsaufnahmen, keine aktuelle Laufzeitabnahme. Der Git-Stand wurde am 15.11. neu geprüft (Abschnitt „Aktueller Stand 15.11.2026“). Für den neuesten Integrationsstand gilt [PROJEKTSTATUS.md](PROJEKTSTATUS.md); ausführbare nächste Schritte stehen im [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). In dieser Aktualisierung wurde keine Test-Suite ausgeführt.
+> **Statushinweis 16.11.2026:** Diese Datei beschreibt Architektur und Portfoliozusammenhang. Am 16.11.2026 wurden `openwiki` und `contextchat` gemäß revidiertem [ADR-003](adr/ADR-003-wissen.md) vollständig in **`company-brain` (Open Brain)** konsolidiert (Spring Boot 4.1.2 Modulith, Java 25, React 19, PostgreSQL 17 mit `pgvector`). `openwiki` und `contextchat` sind mit Deprecation-Banner versehen und zur schreibgeschützten GitHub-Archivierung vorgesehen (Portfolio: **11 aktive Repositories** + 2 archivierte). Für den neuesten Integrationsstand gilt [PROJEKTSTATUS.md](PROJEKTSTATUS.md); ausführbare nächste Schritte stehen im [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md).
 
-## Aktueller Stand 15.11.2026 (Kurzfassung)
+## Aktueller Stand 16.11.2026 (Kurzfassung)
 
-**Repositories:** Alle 13 Repos sind mit ihrem Upstream synchron. Offen sind drei Stashes mit WIP (`Pipeline`, `SpecLab`, `company-brain`) und zwei ungetrackte Dateien im Root von `sdlc-plattform`.
+**Konsolidierung Wissens-Plattform (`company-brain`, 16.11.2026):**
+- `company-brain` vereint nun alle drei bisherigen Wissens-Werkzeuge in einem Spring-Boot-4.1.2-Modulith (`catalog`, `ingestion`, `drift`, `changes`, `proposals`, `knowledge`, `assistant`, `identity`, `platform`, `settings`, `setup`, `docgen`, `mcp`, `context`, `agent`, `mcpclient`, `wiki`) mit einer PostgreSQL-17-(`pgvector`)-Datenbank (Flyway V1–V20) und einem React-19-Frontend (88 Frontend-Tests, 347+ Backend-Unit-/Architektur-Tests + Testcontainers-ITs grün).
+- `openwiki` (`wiki`, `docgen`, `/mcp`, `/api/ref`, `/api/projects/{id}/context`) und `contextchat` (Context-Ring, Kontext-Zirkel, PostgreSQL-Uploads `bytea`, Agenten, verschlüsselte persönliche MCP-Tokens, optionale SearXNG-Websuche) sind vollständig unter strikter `AccessScope`- und `owner_id`-Isolation integriert.
+- `openwiki` und `contextchat` sind im Dienstkatalog ([`catalog.yaml`](catalog.yaml)) auf `archiviert` gesetzt und mit Deprecation-Bannern versehen.
+
+**Repositories (Stand 15./16.11.2026):** 11 aktive Repositories + 2 archivierte (`openwiki`, `contextchat`).
 
 **Seit 13.11. belegt:**
 - SpecLab: Die doppelte Migration `V16` ist behoben; `V16__app_settings.sql` und `V27__persona_email.sql` sind getrackt.
@@ -17,7 +22,7 @@
 - Alertmanager: Die Secret-Dateien fehlten beim Containerlauf; die authentifizierte Zustellung ist ungeprüft.
 - Kein CI-Lauf auf GitHub belegt (Golden Path, Vertragstag, Checkout von `company-mcp`).
 - Vertragsversionen uneinheitlich: Die Quelle steht auf `2.0.0`, der einzige Tag ist `v1.0.0`. SpecLab, ACTOR, ai-learning und Pontix pinnen `2.0.0`, `company-mcp` pinnt `1.0.0`.
-- Testzahlen stammen aus dem Stand 13.11.; in dieser Aktualisierung wurde keine Suite ausgeführt.
+- Testzahlen stammen aus dem Stand 13.11. (bzw. 16.11. für `company-brain`).
 
 ## Ergänzung 13.11.2026: Rollen, Status und Ereignisse
 
@@ -27,9 +32,9 @@ Für den Pilotfluss gilt als Ziel: SpecLab `APPROVED` → Versand `task.handoff`
 
 **Offen:** Pflichtfreigaben für Security, Datenschutz, QA und Release Manager risikobasiert festlegen; Status-Mapping versionieren; echte ACTOR-Receipt-Zustellung sowie Deploy-/Rollback- und Betriebsnachweise integrieren. Bis dahin sind diese Punkte als geplant/offen zu behandeln.
 
-Stand: 15.11.2026 · Ersetzt die Fassung vom 13.11.2026. Die Fassung vom 05.11.2026 (mit `ki` und Flightdeck) ist überholt und liegt unverändert unter `archiv/Projektuebersicht-2026-11-05.docx`; siehe Abschnitt 9.
+Stand: 16.11.2026 · Ersetzt die Fassung vom 15.11.2026. Die Fassung vom 05.11.2026 (mit `ki` und Flightdeck) ist überholt und liegt unverändert unter `archiv/Projektuebersicht-2026-11-05.docx`; siehe Abschnitt 9.
 Word-Fassung: `Projektuebersicht.docx` im Workspace, erzeugt mit `node scripts/build-projektuebersicht.js PROJEKTUEBERSICHT.md ../Projektuebersicht.docx` (benötigt das npm-Paket `docx`).
-Grundlage: Doku und Code aller Repos, ADR-001 bis ADR-004, Specs WS-01 bis WS-23, lokale Testläufe vom 13.11.2026. Detailstände: [`PROJEKTSTATUS.md`](PROJEKTSTATUS.md), Produktgrenzen: [`PRODUKTKARTE.md`](PRODUKTKARTE.md).
+Grundlage: Doku und Code aller Repos, ADR-001 bis ADR-004, Specs WS-01 bis WS-23, lokale Testläufe vom 13.11. und 16.11.2026. Detailstände: [`PROJEKTSTATUS.md`](PROJEKTSTATUS.md), Produktgrenzen: [`PRODUKTKARTE.md`](PRODUKTKARTE.md).
 
 ---
 
@@ -39,12 +44,12 @@ Grundlage: Doku und Code aller Repos, ADR-001 bis ADR-004, Specs WS-01 bis WS-23
 
 Der Leitgedanke ist Spec-Driven Development: Nicht der Prompt, sondern die geprüfte Spezifikation ist die verbindliche Grundlage. Agenten bekommen Kontext (Specs, Code-Wissen, Skills), arbeiten unter Prüfstationen und hinterlassen Ereignisse. Der Mensch gibt frei. Am Ende jedes Releases steht ein Nachweis.
 
-Die Portfolio-Struktur bildet **drei Ketten und eine Klammer**. Bestands- und Testzahlen in der folgenden Tabelle stammen aus dem dokumentierten Stand vom 13.11.2026; sie wurden in dieser Aktualisierung nicht erneut ausgeführt:
+Die Portfolio-Struktur bildet **drei Ketten und eine Klammer**:
 
 | Kette | Projekte | Was sie leistet |
 |---|---|---|
 | **Liefer-Kette** (der eigentliche SDLC) | SpecLab → ACTOR / Pontix → Prüfstand → (Auslieferung) → Betrieb | Eine Anforderung wird zur freigegebenen Spec, zu Code, zur geprüften Änderung und zum Release. |
-| **Wissens-Kette** | openwiki, company-brain, contextchat | Wissen aus Code und Fachdoku wird lesbar für Menschen, Agenten und Prüfung; Abweichungen werden sichtbar. |
+| **Wissens-Kette** | **company-brain** *(konsolidiert aus openwiki, company-brain, contextchat)* | Wissen aus Code (`wiki`, `docgen`) und Fachdoku (Vault) wird unter `AccessScope` lesbar für Menschen, Agenten (`/mcp`) und Prüfung; Abweichungen (`drift`), Wissens-Chat (Context-Ring, Zirkel, Uploads) und Agenten in einer Plattform. |
 | **Regel- und Modell-Kette** | company-skill-path → KANON → company-mcp | Regeln werden vorgeschlagen, als Skill freigegeben und über MCP ausgeliefert; Modelle laufen über ein Gateway mit Budget und Ledger. |
 | **Befähigung** | ai-learning | Freigegebene Specs und Incident-Lehren werden Lerneinheiten. |
 | **Klammer** | sdlc-contracts, sdlc-plattform | Gemeinsame Formate und Ereignisse; Specs, Golden Path, Observability und Nachweis-Plan für alle. |
@@ -55,20 +60,20 @@ Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprec
 
 ## 2 Alle Projekte auf einen Blick
 
-| Projekt | Ordner | Rolle in der Kette | Für sich allein nutzbar als | Stack | Lokaler Teststand 13.11. |
+| Projekt | Ordner | Rolle in der Kette | Für sich allein nutzbar als | Stack | Lokaler Teststand 13./16.11. |
 |---|---|---|---|---|---|
 | **sdlc-contracts** | `sdlc-contracts` | Vertragspaket: `factory-spec/v1`, `sdlc-event/v1`, `sdlc-receipt/v1`, `sdlc-evidence/v1` | Bibliothek zum Parsen und Prüfen von Spec-Dateien mit Prüfsumme in Java und Python; CLI `sdlc-evidence verify` | Java 21, Python | Python 87, Java grün |
-| **sdlc-plattform** | `sdlc-plattform` | Specs WS-01…23, ADRs, Golden Path, Observability-Stack | Lokaler Observability-Stack (OTel, Tempo, Prometheus, Loki, Grafana) und Vorlage für Spec-Driven Planning | Markdown, Python, Compose | letzter dokumentierter Stand 13.11.; in dieser Runde nicht erneut ausgeführt |
+| **sdlc-plattform** | `sdlc-plattform` | Specs WS-01…23, ADRs, Golden Path, Observability-Stack | Lokaler Observability-Stack (OTel, Tempo, Prometheus, Loki, Grafana) und Vorlage für Spec-Driven Planning | Markdown, Python, Compose | letzter dokumentierter Stand 13.11.; Katalog-Tests grün |
 | **SpecLab** | `SpecLab` | Anforderung → freigegebene Spec (Gates 1–3), Export `factory-spec/v1` | Spec-Werkstatt mit KI-Rückfragen, Qualitätsampel, Review, Freigabe und Audit-Log | Spring Boot 4.1, Modulith, React 19 | Frontend 238; Backend 743 (0 Fehler, nach Testkorrektur) |
 | **ACTOR** | `ACTOR` | Umsetzung ohne Jira-Zwang: Spec → Aufgaben → Agenten → Review-Feedback | KI-Kanban-Desktop-App mit Agenten-Pipeline und VCS-Anbindung | Electron 45, React 19, Spring Boot 4.1 | Backend 167 |
 | **Pontix** | `Pontix` | Umsetzung in Jira: Ticket-Veredelung, Superpowers-Workflow, Spec-Validator | Jira-Sidecar für Ticket-Veredelung mit Confluence-RAG und Feedback-Backlog | Java 25, Spring Boot 4.1, React 19, Node-MCP | Backend 1441, Frontend 533 |
-| **Prüfstand** | `Pipeline` | Änderung gegen Spec, Regeln und Tests prüfen (read-only) | Review-CLI für Diffs und GitLab-MRs, Secret-Scan, Offline-Replay | Python | 325 |
-| **openwiki** | `openwiki` | Wissen aus Code mit `spec_ref`, Kontext für Prüfung und Agenten | Lebendes Code-Wiki (npm-Paket) mit Hub und MCP | TypeScript, Node, React | Telemetrie 9/9 (Teilsuite) |
-| **company-brain** | `company-brain` | Abweichung Fachdoku (Vault) ↔ Code-Projekt | Drift-Erkennung zwischen GitLab-Vault und Projekt mit eigenem Eval-Korpus | Java 25, Spring Boot 4.1, React 19 | nicht neu geprüft |
-| **contextchat** | `contextchat` | Chat über Wissen aus openwiki und company-brain (MCP-Client) | Kontextgesteuerter KI-Chat mit Kontext-Ring | Spring Boot 4.1, React 19 | nicht neu geprüft |
+| **Prüfstand** | `Pipeline` | Änderung gegen Spec, Regeln und Tests prüfen (read-only) | Review-CLI für Diffs und GitLab-MRs, Secret-Scan, Offline-Replay | Python | 348 |
+| **company-brain** | `company-brain` | **Einheitliche Wissens-Plattform (ADR-003):** Code-Wiki (`wiki`), Code-zu-Doku (`docgen`), Abweichung Vault ↔ Projekt (`drift`), Go-live, Wissens-Chat mit Context-Ring, Kontext-Zirkeln, Ad-hoc-Uploads, Agenten & `/mcp` | Vollständige Wissens-, Drift-, Wiki- und Chat-Plattform mit GitLab-`AccessScope` und eigenem Eval-Korpus | Java 25, Spring Boot 4.1, Modulith, React 19, PostgreSQL 17 (`pgvector`) | Backend 347 Unit + ITs grün, Frontend 88 grün (16.11.) |
+| *(archiviert)* **openwiki** | `openwiki` | *Aufgegangen in `company-brain` (`wiki`, `docgen`, `/mcp`) gemäß ADR-003* | *(Archiviert – siehe `company-brain`)* | TypeScript, Node, React | archiviert (16.11.) |
+| *(archiviert)* **contextchat** | `contextchat` | *Aufgegangen in `company-brain` (`context`, `assistant`, `agent`, `mcpclient`) gemäß ADR-003* | *(Archiviert – siehe `company-brain`)* | Spring Boot 4.1, React 19 | archiviert (16.11.) |
 | **company-skill-path** | `company-skill-path` | Regelvorschläge aus Befunden, Weg nach KANON | Werkstatt für `SKILL.md` mit Versionen, Forks und Suche | Spring Boot 4.1, Angular 22 | nicht neu geprüft |
 | **KANON** | `KANON` | Einzige Wahrheit für freigegebene Skills (ADR-001) | Interner Paketmanager für Agenten-Skills mit Prüfkette und Vier-Augen-Freigabe | Spring Boot 4.1, React 19 | nicht neu geprüft |
-| **company-mcp** | `company-mcp` | Auslieferung (MCP), KI-Gateway `/llm/v1`, Ledger, Budget, Ereignisspeicher, Nachweis (Builder, JSON/HTML/PDF, Revisionen) und Alertmanager-Webhook | MCP-Server mit Katalog für Tools, Prompts, Resources pro Mandant/Projekt/Person | Spring Boot 4.1, Angular 22 | letzter dokumentierter Stand 13.11.; in dieser Runde nicht erneut ausgeführt |
+| **company-mcp** | `company-mcp` | Auslieferung (MCP), KI-Gateway `/llm/v1`, Ledger, Budget, Ereignisspeicher, Nachweis (Builder, JSON/HTML/PDF, Revisionen) und Alertmanager-Webhook | MCP-Server mit Katalog für Tools, Prompts, Resources pro Mandant/Projekt/Person | Spring Boot 4.1, Angular 22 | 420 Backend-Tests grün (15.11.) |
 | **ai-learning** | `ai-learning` | Freigegebene Specs und Lehren → Lerneinheiten | Microlearning aus einer Quelle (Video, Text, Fragenbank) | Spring Boot 3.5, Angular 22 | 907 (19 übersprungen) |
 
 „Nicht neu geprüft“ heißt: in dieser Runde keine Suite ausgeführt; kein Hinweis auf Fehler.
@@ -94,9 +99,7 @@ flowchart LR
     OPS[(Betrieb/Alarm<br/>WS-23, Laufzeitabnahme offen)]
   end
   subgraph Wissens-Kette
-    OW[openwiki]
-    CB[company-brain]
-    CC[contextchat]
+    CB[company-brain<br/>Wiki, Docgen, Drift, Chat, Agenten, MCP]
   end
   subgraph Regel- und Modell-Kette
     SP[company-skill-path]
@@ -111,17 +114,15 @@ flowchart LR
   SL -. Validator .-> PX
   AC -- Diff/MR --> PR
   PR -- review.feedback --> AC
-  PR -- Kontext lesen --> OW
-  AC -- Merge, spec_ref --> OW
-  OW -- MCP --> CC
-  CB -- MCP --> CC
+  PR -- Kontext lesen (/api/projects/.../context) --> CB
+  AC -- Merge, spec_ref (/api/ref) --> CB
   PR -. Regelvorschlag, fehlt .-> SP
   SP -- Vorschlag --> KA
   KA -- Katalog-Sync --> MCP
   MCP -- Skills via MCP --> AC
   MCP -- Skills via MCP --> PX
   MCP -- /llm/v1 --> SL & AC & PX & PR
-  SL & AC & PR & OW -. sdlc-event/v1 .-> MCP
+  SL & AC & PR & CB -. sdlc-event/v1 .-> MCP
   AC --> DEP --> OPS
   OPS -. incident.closed WS-10 .-> SP & AL & SL
   C -.-> SL & AC & PX & PR & AL & MCP
@@ -131,13 +132,13 @@ Durchgezogen: umgesetzt (mindestens lokal belegt). Gestrichelt: vorbereitet oder
 
 ### 3.2 Übergaben und ihr Stand
 
-| Von → An | Was | Vertrag / Schnittstelle | Stand 13./14.11. |
+| Von → An | Was | Vertrag / Schnittstelle | Stand 13./16.11. |
 |---|---|---|---|
 | SpecLab → ACTOR | Freigegebene Spec | `factory-spec/v1`, Receipt `sdlc-receipt/v1`, JDBC-Outbox | Outbox-Erfolg/Retry/Ablehnung/Duplicate-Receipt mit PostgreSQL und lokalem HTTP-Empfänger belegt; echter ACTOR-Lauf wartet auf Runtime-Secret und Receipt |
 | SpecLab → Pontix | Spec prüfen bzw. übernehmen | `factory-spec/v1`, Validator-Endpunkt | umgesetzt (Validator optional) |
 | SpecLab → ai-learning | Spec als Lernquelle | `factory-spec/v1` Ingest | umgesetzt, Vertragstests grün |
 | ACTOR → Prüfstand → ACTOR | Review und Feedback | Handoff-CLI, `review.feedback` | lokal belegt im Golden Path |
-| ACTOR/Prüfstand → openwiki | Wiki-Seite zur Änderung | openwiki-Hub, `spec_ref` | lokal belegt |
+| ACTOR/Prüfstand → company-brain | Wiki-Seite & Kontext-Bundle zur Änderung | `/api/ref`, `/api/projects/{id}/context`, `/mcp` | in `company-brain` integriert und durch `WikiIT` / `McpIT` belegt (16.11.) |
 | Alle → Tempo | Trace über Dienste | W3C `traceparent`, OTLP | lokal belegt (speclab, actor, openwiki-hub, pruefstand) |
 | company-skill-path → KANON | Regelvorschlag | Service-Token-Einreichung | vorbereitet, nicht Ende-zu-Ende getestet |
 | KANON → company-mcp | Freigegebene Skills | Katalog-Sync | vorbereitet, nicht Ende-zu-Ende getestet |
@@ -149,7 +150,7 @@ Durchgezogen: umgesetzt (mindestens lokal belegt). Gestrichelt: vorbereitet oder
 | company-mcp → Auditor | Nachweis pro Release | `sdlc-evidence/v1`, `GET/POST /api/v1/evidence/releases/{id}` | Builder, JSON, HTML, Revisionen lokal fertig (WS-06 T6/T7); PDF-Abhängigkeit fehlt in der POM; Rolle `AUDITOR` nur als Konstante |
 | Golden Path → Nachweis | Schritt 8 prüft AK-1 | `golden-path/steps/evidence.py` | fertig (8 Tests), nur im Modus `staging`, gegen laufenden company-mcp noch nicht geprüft |
 | Prüfstand → company-skill-path | Wiederkehrende Befunde | Regelvorschlag | fehlt (Prüfstand schreibt nur lokal) |
-| openwiki / company-brain → contextchat | Wissen im Chat | MCP | laut ADR-003 vorgesehen; Ende-zu-Ende nicht belegt |
+| openwiki + contextchat → company-brain | Konsolidierung in einer Plattform | Modulith (`wiki`, `docgen`, `context`, `agent`, `mcpclient`, `/mcp`) | **umgesetzt und getestet (16.11., ADR-003)** |
 | Betrieb → skill-path / ai-learning / SpecLab | Lehren aus Incidents | `incident.closed` (WS-10) | Entwurf; Erkennung des Incidents fehlt (WS-23) |
 | CI/CD → company-mcp | Release in Umgebung | `release.deployed` | nur simuliert (WS-22) |
 
@@ -174,7 +175,7 @@ Wichtig: Der Quellstand `sdlc-contracts 2.0.0` einschließlich Commit `9bf158a` 
 | Idee, Bedarf, Priorisierung | Pontix (Feedback & Backlog) | teilweise | Keine portfolioweite Priorisierung; bewusst nicht im Scope (siehe 7.3) |
 | Anforderung und Spec | SpecLab | **gut** | Kriterien-IDs über Versionen (WS-19 T11) |
 | **Architektur und Design** | — | **fehlt** | **WS-20 (neu):** Design-Abschnitt, ADR-Register, Bedrohungsmodell light |
-| Umsetzung | ACTOR, Pontix | gut | ACTOR ohne openwiki-/MCP-Kontext; Gateway-Umstellung (WS-03) |
+| Umsetzung | ACTOR, Pontix | gut | ACTOR ohne MCP-Kontext; Gateway-Umstellung (WS-03) |
 | Code-Review | Prüfstand | gut (read-only) | Echte MRs (WS-14), Spec-Abdeckung (WS-09) |
 | **Testausführung, Testdaten, Umgebungen** | — | **Dateien angelegt** | **WS-21 (neu):** Teststufen-Workflow, Flaky-Erkennung, Prüfung personenbezogener Daten, `test.completed` (nicht ausgeführt); Teststufen-Trennung in den Repos und Toolchains offen |
 | Sicherheit im Build | Prüfstand (Secret-Scan) | **Dateien angelegt** | WS-12: `security.yml` (Gitleaks, Trivy, Semgrep, SBOM) und Dependabot-Vorlage; Action-Versionen ungeprüft, nicht in Repos eingebunden |
@@ -186,7 +187,7 @@ Wichtig: Der Quellstand `sdlc-contracts 2.0.0` einschließlich Commit `9bf158a` 
 | Wirkung messen | WS-07 (Entwurf) | geplant | Abhängig von Ereignissen und WS-22 |
 | Querschnitt: Identität | WS-04 (Entwurf) | geplant | Entra-Mandant nötig |
 | Querschnitt: KI-Governance | company-mcp Gateway, Modell-Registry | gut im Aufbau | WS-17 Datenschutzbeschluss, WS-11 Regression |
-| Querschnitt: Wissen | openwiki, company-brain, contextchat | gut | Ende-zu-Ende-Nutzung im Prüfstand und Chat belegen |
+| Querschnitt: Wissen | **company-brain** (konsolidiert aus openwiki, company-brain, contextchat) | **gut (konsolidiert 16.11.)** | GitHub-Archivierung von `openwiki` und `contextchat` nach Freigabe |
 
 ---
 
@@ -218,7 +219,7 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 ### ACTOR
 - **Allein:** KI-Kanban als Desktop-App: Jede Spalte ein spezialisierter Agent, VCS-Anbindung, Review-Feedback.
 - **Im Verbund:** Importiert `factory-spec/v1` mit Empfangsbestätigung, nimmt Prüfstand-Feedback an, liefert Merge mit `spec_ref`.
-- **Offen:** Kontext aus openwiki und Skills über company-mcp; Absender `task.*`, `merge.approved` (WS-06 T4).
+- **Offen:** Kontext aus `company-brain` und Skills über company-mcp; Absender `task.*`, `merge.approved` (WS-06 T4).
 
 ### Pontix
 - **Allein:** Jira-Sidecar: Ticket-Veredelung (INVEST, Gherkin), Confluence-RAG, 7-Stufen-Workflow, Feedback & Backlog.
@@ -230,20 +231,16 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 - **Im Verbund:** Prüft gegen Spec, Regeln und Tests; liefert `review.feedback` an ACTOR; künftig `review.completed`.
 - **Offen:** Echte MRs mit freigegebenem Anbieter (WS-14); Spec-Abdeckung (WS-09); Regelvorschläge an company-skill-path. Der Vertragspin lautet `sdlc-contracts>=2.0,<3` (geprüft 15.11.); ein CI-Lauf dazu ist nicht belegt. Das Telemetrie-Modul ist committet.
 
-### openwiki
-- **Allein:** Lebendes Wiki für Code und Agenten (npm-Paket, Hub, MCP).
-- **Im Verbund:** Kontext für Prüfstand und Agenten, Wiki-Seite pro Änderung mit `spec_ref`; Quelle für contextchat.
-- **Offen:** `wiki.updated`-Ereignis (WS-06 T5).
+### company-brain (Open Brain – konsolidierte Wissens-Plattform)
+- **Allein:** Einheitliche Wissens-Plattform: zeigt Drift zwischen fachlichem Vault und Code-Projekt, bietet Code-Wiki (`/api/ref`, `/api/projects/{id}/context`), automatische Code-zu-Doku-Erzeugung (`docgen`), Wissens-Chat mit Context-Ring, Kontext-Zirkel, PostgreSQL-gestützte Ad-hoc-Uploads, geplante/manuelle Agenten, persönliche MCP-Server-Tokens, `/mcp`-Server sowie eigenen Eval-Korpus (40 synthetische Fälle).
+- **Im Verbund:** Einzige Wissens-Plattform des SDLC-Workspaces (revidierter ADR-003, 16.11.2026); ersetzt `openwiki` und `contextchat` unter strikter GitLab-`AccessScope`-Bindung.
+- **Offen:** Datenschutzbeschluss (WS-17) vor Eval-Export.
 
-### company-brain
-- **Allein:** Zeigt Drift zwischen fachlichem Vault und Code-Projekt; eigener Eval-Korpus (40 synthetische Fälle).
-- **Im Verbund:** Liefert Abweichungen an contextchat (ADR-003); kein zweites Wiki.
-- **Offen:** Spec-Freigabe („Entwurf“); MCP-Anbindung an contextchat belegen. (README seit 13.11. vorhanden; Remote `Arnold1307/company-brain` vorhanden.)
+### openwiki *(archiviert 16.11.2026)*
+- **Status:** Vollständig in `company-brain` (Module `wiki`, `docgen`, `/mcp`) aufgegangen; Deprecation-Banner in `README.md` gesetzt, im Dienstkatalog als `archiviert` markiert.
 
-### contextchat
-- **Allein:** KI-Chat mit kontrolliertem Kontext-Ring.
-- **Im Verbund:** MCP-Client für openwiki und company-brain; Eval-Export nur nach Freigabe (WS-17).
-- **Offen:** Ende-zu-Ende-Nachweis der MCP-Quellen.
+### contextchat *(archiviert 16.11.2026)*
+- **Status:** Vollständig in `company-brain` (Module `context`, `assistant`, `agent`, `mcpclient`) aufgegangen; Deprecation-Banner in `README.md` gesetzt, im Dienstkatalog als `archiviert` markiert.
 
 ### company-skill-path
 - **Allein:** Werkstatt für `SKILL.md` mit Versionen, Forks, Suche.

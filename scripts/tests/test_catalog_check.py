@@ -4,6 +4,7 @@ Ausfuehren aus sdlc-plattform:
     python -m unittest discover -s scripts/tests -v
 """
 import importlib.util
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,6 +15,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "catalog-check.py"
 def load():
     spec = importlib.util.spec_from_file_location("catalog_check", SCRIPT)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -124,6 +126,10 @@ class CatalogCheckTest(unittest.TestCase):
         report = self.pruefe(render({"speclab": eintrag(owner="zu benennen")}))
         self.assertEqual(report.fehler, [])
         self.assertTrue(any("owner" in o for o in report.offen), report.offen)
+
+    def test_archivierter_eintrag_besteht(self):
+        report = self.pruefe(render({"speclab": eintrag(status="archiviert")}))
+        self.assertEqual(report.fehler, [])
 
     def test_aufruffehler_ergibt_exit_2(self):
         self.assertEqual(self.mod.main([str(self.plattform / "gibtsnicht.yaml")]), 2)
