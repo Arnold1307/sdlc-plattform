@@ -128,7 +128,7 @@ class CatalogCheckTest(unittest.TestCase):
         self.assertTrue(any("owner" in o for o in report.offen), report.offen)
 
     def test_archivierter_eintrag_besteht(self):
-        report = self.pruefe(render({"speclab": eintrag(status="archiviert")}))
+        report = self.pruefe(render({"openwiki": eintrag(ordner="openwiki", status="archiviert")}))
         self.assertEqual(report.fehler, [])
 
     def test_aufruffehler_ergibt_exit_2(self):
