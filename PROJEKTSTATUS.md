@@ -1,18 +1,29 @@
 # Projektstatus SDLC-Workspace
 
-## Aktueller Stand 15.11.2026
+## Aktueller Stand 16.11.2026
 
 Dies ist die führende Übersicht für den aktuellen Umsetzungs- und Nachweisstand. Die detaillierten Einträge ab „Stand: 09.11.2026“ sind chronologische Arbeitsnotizen; sie sind keine aktuelle Statusquelle, sofern ein späterer Nachtrag sie nicht ausdrücklich bestätigt. Der ausführbare Arbeitsplan ist [SDLC Integrationsreife nächste Schritte](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). Die aggregierte Portfolio-Beschreibung steht in [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md).
 
+### Konsolidierung Wissens-Plattform (`company-brain`, 16.11.2026 – ADR-003 / Plan 5 abgeschlossen)
+
+- **Vollintegration in `company-brain` (`main`):** `openwiki` und `contextchat` sind vollständig in `company-brain` aufgegangen:
+  - **Migration `V20__context_circles_uploads_agents.sql`:** Tabellen `context_circle`, `context_item`, `context_template`, `upload` (`bytea`), `agent_definition`, `agent_execution` und `mcp_user_token` (verschlüsselt über `TokenCipher`).
+  - **Module `context`, `assistant`, `agent`, `mcpclient` (aus `contextchat`):** Zirkel-CRUD (`/api/circles`), PostgreSQL-Uploads mit Secret-Maskierung (`/api/uploads`), erweiterter Wissens-Chat mit Context-Ring, `circleId`, `uploadIds` und optionaler SearXNG-Websuche (`SearxngWebSearch`), Agenten mit Cron-/manueller Ausführung unter Nutzer-`AccessScope` (`/api/agents`) sowie SSRF-geprüfte, verschlüsselte persönliche MCP-Tokens (`/api/mcp-tokens`). `TerminalService` und `FileCreationTool` wurden aus Sicherheitsgründen bewusst nicht übernommen.
+  - **Module `wiki`, `docgen`, `mcp` (aus `openwiki`):** Commit-genaue Wiki-Referenzauflösung (`/api/ref`, `/api/projects/{id}/ref`), deterministische `.tar.gz`-Kontext-Bundles (`/api/projects/{id}/context?sha=…`), Indexierung von `openwiki/**/*.md` in `GitCliReader`, Code-zu-Doku-Generator (`docgen`) über MR-Vorschläge sowie `/mcp`-Server.
+  - **Frontend (`React 19`):** Neue Ansichten `/chat` (inkl. `ContextRing`), `/context`, `/agents`, `/wiki` in `AppShell` und `router.tsx`.
+  - **Nachweis (16.11.2026):** Backend 347 Unit-/Architekturtests (`ArchitectureTest` inkl. `domainIsPure` & Spring Modulith) + 18 Plan-5-Integrationstests (`V20ContextCirclesUploadsAgentsIT`, `ContextAccessIT`, `ChatContextIT`, `AgentIT`, `McpTokenIT`, `WikiIT`) grün, JaCoCo-Gate (`>= 85 %` Line Coverage über alle 248 Domain-/Application-Klassen) erfüllt; Frontend `npm run check` (`tsc -b`, `eslint --max-warnings 0`, Vitest 27 Dateien / 88 Tests) grün.
+  - **Stilllegung & Katalog:** `openwiki` und `contextchat` sind mit Deprecation-Bannern versehen und in `catalog.yaml` auf `archiviert` gesetzt (`company-brain` ist `aktiv` und übernimmt SLO/Runbook/Dashboard).
+
 | Bereich | Implementierungsstand | Nachweisstand und offene Grenze |
 |---|---|---|
+| Wissens-Plattform (`company-brain`, ADR-003) | `openwiki` + `company-brain` + `contextchat` in einem Spring-Boot-4.1.2-Modulith + React 19 + PostgreSQL 17 (`pgvector`) vereint. | 347 Unit-Tests + Testcontainers-ITs + JaCoCo >= 85 % + 88 Frontend-Tests lokal grün (16.11.). Schreibgeschützte GitHub-Archivierung (`gh repo archive`) von `Arnold1307/openwiki` und `Arnold1307/contextchat` benötigt GitHub-Konto mit Rechten auf `Arnold1307`. |
 | SpecLab → ACTOR | PostgreSQL-Outbox und HTTP-Empfänger sind im Quellstand; ACTOR-Ziel/Team sind im lokalen Golden Path konfiguriert. | PostgreSQL-/HTTP-Integration prüft Erfolg, Retry, Ablehnung und Duplicate-Receipt. Echte ACTOR-Zustellung samt Runtime-Secret und Receipt fehlt. |
 | Release-/Rollback-Ereignisse | Wiederverwendbarer Deploy-Workflow enthält `release.deployed` und `release.rolled_back`; Golden Path unterstützt einen Staging-Ereignismodus. | Der Workflow führt ohne `deploy-command` keinen Deploy aus. Kein tatsächlicher Staging-Deploy oder Rollback ist belegt. |
 | Incident-Weiterleitung | company-mcp-Webhook und Alertmanager-Dateiheader mit Compose-Secrets sind implementiert; `resolved` verwendet `endsAt`. | Compose-/Alertmanager-Konfiguration ist geprüft. Secret-Dateien fehlten beim Lauf; authentifizierte Zustellung und Recovery sind offen. |
 | Metriken | OpenWiki-RED und Pruefstand-Lifecycle-Zaehler sind statisch abgeglichen; PostgreSQL/RLS und `/actuator/prometheus` fuer den tenant-gebundenen Exporter sind im Integrationstest belegt. | Gateway-Budget-Gauge und RLS-gefilterter Aggregatpfad sind implementiert und mit JDK 25 kompilierbar; der PostgreSQL/RLS-Integrationstest konnte mangels Docker nicht laufen. Laufender Prometheus-Scrape und Runtime-Tenantkonfiguration bleiben offen. Eventzaehler sind keine Verfuegbarkeitsmessung. |
 | Rollen, Freigaben und Umgebungen | Specs WS-20 bis WS-23 und lokale Konfigurationsartefakte sind vorhanden. | WS-20 wartet auf fachliche Freigabe. `staging` ist der lokale Compose-Stack; konkrete Deploy-/Rollback-Befehle und Zielumgebungs-Secrets sind noch nicht konfiguriert. GitHub-hosted Runner können die lokale `localhost`-URL nicht erreichen. |
 
-**Repository-Nachweis (Stand 15.11.2026):** Alle 13 Repositories liegen auf `main` oder, bei Stash-Wiederherstellung, auf dem dokumentierten Branch. Die Git-Aussagen aus 13.11. („uncommittete Arbeit in fast allen Repos“) sind überholt. Am 15.11. gilt: Commits und Tags, die lokal angelegt wurden, sind **nicht gepusht**, weil das aktive GitHub-Konto (`Arnold-Papplic`) die Repositories unter `Arnold1307` nicht sehen kann (HTTP 404). Die Tabelle vom 09.11. unten ist historisch.
+**Repository-Nachweis (Stand 15./16.11.2026):** 11 aktive Repositories + 2 lokal als archiviert markierte Repositories (`openwiki`, `contextchat`) liegen auf `main` oder, bei Stash-Wiederherstellung, auf dem dokumentierten Branch. Commits, Tags und `gh repo archive`-Aufrufe, die lokal vorbereitet wurden, sind **nicht auf GitHub ausgeführt**, solange das aktive GitHub-Konto (`Arnold-Papplic`) die Repositories unter `Arnold1307` nicht sehen kann (HTTP 404). Die Tabelle vom 09.11. unten ist historisch.
 
 ## Arbeitsstand 15.11.2026
 
