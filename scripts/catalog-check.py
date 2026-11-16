@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROLLEN = ["liefern", "wissen", "regel-modell", "befaehigung", "klammer"]
-STATUS = ["aktiv", "entwurf", "lokal"]
+STATUS = ["aktiv", "entwurf", "lokal", "archiviert"]
 PFLICHT = [
     "name", "ordner", "rolle_in_kette", "stack", "repo_remote", "vertraege",
     "produziert_ereignisse", "konsumiert_ereignisse", "owner", "status",
