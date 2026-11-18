@@ -236,7 +236,7 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 ### company-brain (Open Brain – konsolidierte Wissens-Plattform)
 - **Allein:** Einheitliche Wissens-Plattform: zeigt Drift zwischen fachlichem Vault und Code-Projekt, bietet Code-Wiki (`/api/ref`, `/api/projects/{id}/context`), automatische Code-zu-Doku-Erzeugung (`docgen`), Wissens-Chat mit Context-Ring, Kontext-Zirkel, PostgreSQL-gestützte Ad-hoc-Uploads, geplante/manuelle Agenten, persönliche MCP-Server-Tokens, `/mcp`-Server sowie eigenen Eval-Korpus (40 synthetische Fälle).
 - **Im Verbund:** Einzige Wissens-Plattform des SDLC-Workspaces (revidierter ADR-003, 16.11.2026); ersetzt `openwiki` und `contextchat` unter strikter GitLab-`AccessScope`-Bindung.
-- **Offen:** Datenschutzbeschluss (WS-17) vor Eval-Export.
+- **Offen:** Datenschutzbeschluss (WS-17) vor Eval-Export. Schreibender Wiki-Endpunkt mit `spec_ref` und Versand von `wiki.updated` fehlen noch (das `wiki`-Modul liest nur). Bis dahin baut der Golden Path Schritt 7 weiter gegen `openwiki` (`golden-path/compose.yml`, `steps/wiki.py`, AK-1 in `steps/evidence.py`); erst danach kann `openwiki` lokal entfernt werden.
 
 ### openwiki *(archiviert 16.11.2026)*
 - **Status:** Vollständig in `company-brain` (Module `wiki`, `docgen`, `/mcp`) aufgegangen; Deprecation-Banner in `README.md` gesetzt, im Dienstkatalog als `archiviert` markiert.
