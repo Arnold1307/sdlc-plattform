@@ -149,7 +149,8 @@ projekte:
       - "TypeScript"
       - "Node"
       - "React"
-    # Konsolidiert in company-brain (ADR-003, 16.11.2026); zur schreibgeschuetzten GitHub-Archivierung vorgesehen.
+    # Konsolidiert in company-brain (ADR-003, 16.11.2026); auf GitHub archiviert. Lokaler Ordner bleibt,
+    # weil golden-path/compose.yml openwiki noch aus ../../openwiki baut.
     repo_remote: "https://github.com/Arnold1307/openwiki.git"
     vertraege: []
     produziert_ereignisse: []
@@ -187,7 +188,7 @@ projekte:
     stack:
       - "Spring Boot 4.1"
       - "React 19"
-    # Konsolidiert in company-brain (ADR-003, 16.11.2026); zur schreibgeschuetzten GitHub-Archivierung vorgesehen.
+    # Konsolidiert in company-brain (ADR-003, 16.11.2026); auf GitHub archiviert, lokaler Klon entfernt (18.11.2026).
     repo_remote: "https://github.com/Arnold1307/contextchat.git"
     vertraege: []
     produziert_ereignisse: []
@@ -205,12 +206,13 @@ projekte:
     stack:
       - "Spring Boot 4.1"
       - "Angular 22"
+    # In company-mcp ueberfuehrt (16.11.2026, siehe ARCHIVED.md); auf GitHub archiviert, lokaler Klon entfernt (18.11.2026).
     repo_remote: "https://github.com/Arnold1307/company-skill-path.git"
     vertraege: []
     produziert_ereignisse: []
     konsumiert_ereignisse: []
     owner: "zu benennen"
-    status: "lokal"
+    status: "archiviert"
     slo: ""
     runbook: ""
     dashboard: ""
@@ -222,12 +224,13 @@ projekte:
     stack:
       - "Spring Boot 4.1"
       - "React 19"
+    # In company-mcp ueberfuehrt (16.11.2026, siehe ARCHIVED.md); auf GitHub archiviert, lokaler Klon entfernt (18.11.2026).
     repo_remote: "https://github.com/Arnold1307/KANON.git"
     vertraege: []
     produziert_ereignisse: []
     konsumiert_ereignisse: []
     owner: "zu benennen"
-    status: "lokal"
+    status: "archiviert"
     slo: ""
     runbook: ""
     dashboard: ""
