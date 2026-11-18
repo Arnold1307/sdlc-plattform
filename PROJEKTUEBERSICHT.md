@@ -1,6 +1,8 @@
 # Projektübersicht SDLC-Workspace
 
-> **Statushinweis 16.11.2026:** Diese Datei beschreibt Architektur und Portfoliozusammenhang. Am 16.11.2026 wurden `openwiki` und `contextchat` gemäß revidiertem [ADR-003](adr/ADR-003-wissen.md) vollständig in **`company-brain` (Open Brain)** konsolidiert (Spring Boot 4.1.2 Modulith, Java 25, React 19, PostgreSQL 17 mit `pgvector`). `openwiki` und `contextchat` sind mit Deprecation-Banner versehen, auf GitHub schreibgeschützt archiviert (`isArchived: true`) und lokal bereinigt (Portfolio: **11 aktive Repositories** + 2 archivierte). Für den neuesten Integrationsstand gilt [PROJEKTSTATUS.md](PROJEKTSTATUS.md); ausführbare nächste Schritte stehen im [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md).
+> **Statushinweis 16.11.2026:** Diese Datei beschreibt Architektur und Portfoliozusammenhang. Am 16.11.2026 wurden `openwiki` und `contextchat` gemäß revidiertem [ADR-003](adr/ADR-003-wissen.md) vollständig in **`company-brain` (Open Brain)** konsolidiert (Spring Boot 4.1.2 Modulith, Java 25, React 19, PostgreSQL 17 mit `pgvector`). `openwiki` und `contextchat` sind mit Deprecation-Banner versehen, auf GitHub schreibgeschützt archiviert (`isArchived: true`) und lokal bereinigt (Portfolio: **11 aktive Repositories** + 2 archivierte).
+
+> **Statushinweis 18.11.2026:** Am 16.11.2026 wurden auch `KANON` und `company-skill-path` vollständig in **`company-mcp`** überführt (Module `governance`, `org`, `ai` bzw. `personalskill`, `skillcatalog`, `discover`, `eval`, `ruleproposal`; Flyway `V24`–`V25`). Beide Repositories tragen ein `ARCHIVED.md` und sind auf GitHub archiviert (`isArchived: true`). Am 18.11.2026 wurden die lokalen Klone von `KANON`, `company-skill-path` und `contextchat` entfernt. `openwiki` bleibt lokal, weil der Golden Path (`golden-path/compose.yml`) es noch aus `../../openwiki` baut. Portfolio: **9 aktive Repositories** + 4 archivierte. Für den neuesten Integrationsstand gilt [PROJEKTSTATUS.md](PROJEKTSTATUS.md); ausführbare nächste Schritte stehen im [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md).
 
 ## Aktueller Stand 16.11.2026 (Kurzfassung)
 
@@ -69,10 +71,10 @@ Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprec
 | **Pontix** | `Pontix` | Umsetzung in Jira: Ticket-Veredelung, Superpowers-Workflow, Spec-Validator | Jira-Sidecar für Ticket-Veredelung mit Confluence-RAG und Feedback-Backlog | Java 25, Spring Boot 4.1, React 19, Node-MCP | Backend 1441, Frontend 533 |
 | **Prüfstand** | `Pipeline` | Änderung gegen Spec, Regeln und Tests prüfen (read-only) | Review-CLI für Diffs und GitLab-MRs, Secret-Scan, Offline-Replay | Python | 348 |
 | **company-brain** | `company-brain` | **Einheitliche Wissens-Plattform (ADR-003):** Code-Wiki (`wiki`), Code-zu-Doku (`docgen`), Abweichung Vault ↔ Projekt (`drift`), Go-live, Wissens-Chat mit Context-Ring, Kontext-Zirkeln, Ad-hoc-Uploads, Agenten & `/mcp` | Vollständige Wissens-, Drift-, Wiki- und Chat-Plattform mit GitLab-`AccessScope` und eigenem Eval-Korpus | Java 25, Spring Boot 4.1, Modulith, React 19, PostgreSQL 17 (`pgvector`) | Backend 347 Unit + ITs grün, Frontend 88 grün (16.11.) |
-| *(archiviert)* **openwiki** | `openwiki` | *Aufgegangen in `company-brain` (`wiki`, `docgen`, `/mcp`) gemäß ADR-003* | *(Archiviert – siehe `company-brain`)* | TypeScript, Node, React | archiviert (16.11.) |
-| *(archiviert)* **contextchat** | `contextchat` | *Aufgegangen in `company-brain` (`context`, `assistant`, `agent`, `mcpclient`) gemäß ADR-003* | *(Archiviert – siehe `company-brain`)* | Spring Boot 4.1, React 19 | archiviert (16.11.) |
-| **company-skill-path** | `company-skill-path` | Regelvorschläge aus Befunden, Weg nach KANON | Werkstatt für `SKILL.md` mit Versionen, Forks und Suche | Spring Boot 4.1, Angular 22 | nicht neu geprüft |
-| **KANON** | `KANON` | Einzige Wahrheit für freigegebene Skills (ADR-001) | Interner Paketmanager für Agenten-Skills mit Prüfkette und Vier-Augen-Freigabe | Spring Boot 4.1, React 19 | nicht neu geprüft |
+| *(archiviert)* **openwiki** | `openwiki` | *Aufgegangen in `company-brain` (`wiki`, `docgen`, `/mcp`) gemäß ADR-003* | *(Archiviert – siehe `company-brain`)* | TypeScript, Node, React | archiviert (16.11.); lokal behalten für Golden Path |
+| *(archiviert)* **contextchat** | — | *Aufgegangen in `company-brain` (`context`, `assistant`, `agent`, `mcpclient`) gemäß ADR-003* | *(Archiviert – siehe `company-brain`)* | Spring Boot 4.1, React 19 | archiviert (16.11.), lokal entfernt (18.11.) |
+| *(archiviert)* **company-skill-path** | — | *Aufgegangen in `company-mcp` (`personalskill`, `skillcatalog`, `discover`, `eval`, `ruleproposal`)* | *(Archiviert – siehe `company-mcp`)* | Spring Boot 4.1, Angular 22 | archiviert (16.11.), lokal entfernt (18.11.) |
+| *(archiviert)* **KANON** | — | *Aufgegangen in `company-mcp` (`governance`, `org`, `ai`): Prüfkette, Vier-Augen-Freigabe, Releases, Kill-Switch* | *(Archiviert – siehe `company-mcp`)* | Spring Boot 4.1, React 19 | archiviert (16.11.), lokal entfernt (18.11.) |
 | **company-mcp** | `company-mcp` | Auslieferung (MCP), KI-Gateway `/llm/v1`, Ledger, Budget, Ereignisspeicher, Nachweis (Builder, JSON/HTML/PDF, Revisionen) und Alertmanager-Webhook | MCP-Server mit Katalog für Tools, Prompts, Resources pro Mandant/Projekt/Person | Spring Boot 4.1, Angular 22 | 420 Backend-Tests grün (15.11.) |
 | **ai-learning** | `ai-learning` | Freigegebene Specs und Lehren → Lerneinheiten | Microlearning aus einer Quelle (Video, Text, Fragenbank) | Spring Boot 3.5, Angular 22 | 907 (19 übersprungen) |
 
@@ -242,15 +244,11 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 ### contextchat *(archiviert 16.11.2026)*
 - **Status:** Vollständig in `company-brain` (Module `context`, `assistant`, `agent`, `mcpclient`) aufgegangen; Deprecation-Banner in `README.md` gesetzt, im Dienstkatalog als `archiviert` markiert.
 
-### company-skill-path
-- **Allein:** Werkstatt für `SKILL.md` mit Versionen, Forks, Suche.
-- **Im Verbund:** Regel-Workflow auf KANON (ADR-001); nimmt Regelvorschläge aus Befunden und Incidents an.
-- **Offen:** Dienstidentität und Herkunft (WS-16); Frontmatter-Erhalt; Budget nur im Gateway, nicht hier.
+### company-skill-path *(archiviert 16.11.2026)*
+- **Status:** Vollständig in `company-mcp` aufgegangen: persönliche Skills (`personalskill`), Skill-Katalog mit Forks und Social (`skillcatalog`), Community-Import (`discover`), Eval Lab (`eval`), Regel-Vorschlagseingang (`ruleproposal`), AI Authoring (`ai`). `ARCHIVED.md` gesetzt, auf GitHub archiviert, lokaler Klon am 18.11.2026 entfernt.
 
-### KANON
-- **Allein:** Paketmanager für Agenten-Skills mit fünfstufiger Prüfkette, Vier-Augen-Freigabe, Eval-Bescheinigung und Lizenzprüfung.
-- **Im Verbund:** Einzige Schreibstelle für freigegebene Skills; synchronisiert nach company-mcp.
-- **Offen:** Katalog-Sync Ende-zu-Ende. (Remote `Arnold1307/KANON` vorhanden.)
+### KANON *(archiviert 16.11.2026)*
+- **Status:** Vollständig in `company-mcp` aufgegangen: Organisationshierarchie (`org`), Governance-Submissions mit Prüfkette und Vier-Augen-Freigabe, Releases, Installationen, Kill-Switch, Audit-Hash-Chain (`governance`), AI Gateway (`ai`). `ARCHIVED.md` gesetzt, auf GitHub archiviert, lokaler Klon am 18.11.2026 entfernt. Die Rolle „einzige Schreibstelle für freigegebene Skills“ (ADR-001) liegt damit bei `company-mcp`.
 
 ### company-mcp
 - **Allein:** MCP-Server mit Katalog für Tools, Prompts und Resources pro Mandant, Projekt und Person.
