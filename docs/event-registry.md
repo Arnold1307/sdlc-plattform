@@ -1,6 +1,6 @@
 # Ereignisregister der SDLC-Kette
 
-Stand: 2026-11-13. Ein Eintrag je Ereignistyp (`event_type` im Umschlag `sdlc-event/v1`).
+Stand: 2026-11-18. Ein Eintrag je Ereignistyp (`event_type` im Umschlag `sdlc-event/v1`).
 Pfade sind relativ zum Workspace `C:\Develop\SDLC`. Geprüft mit `python scripts/event-registry-check.py` (Tests: `scripts/tests/test_event_registry.py`).
 
 ## Status
@@ -20,6 +20,8 @@ Payload-Schemas stehen unter `sdlc-contracts/schemas/payloads/` und sind alle vo
 | `task.created` | Aufgabe aus freigegebener Spec angelegt | geplant (ACTOR, WS-06 A-2) | company-mcp | geplant | fehlt | fehlt | WS-06 A-2 |
 | `task.done` | Aufgabe abgeschlossen, mit Commits und Merge-Commit | geplant (ACTOR, WS-06 A-2) | company-mcp (`EvidenceBuilder.java`, `TASK_DONE`) | Entwurf | fehlt | fehlt | WS-06 A-2 |
 | `review.completed` | Prüfstand hat den Diff gegen Spec und Wiki-Kontext geprüft und den Bericht geschrieben | Pipeline `src/pruefstand/events.py`, aufgerufen aus `handoff_cli` nach dem Schreiben des Berichts (Fallback: Datei in `out/events`) | company-mcp (`EvidenceBuilder.java`, `REVIEW_COMPLETED`) | umgesetzt lokal | `sdlc-contracts/fixtures/events/valid/review-completed.json` | `sdlc-contracts/schemas/payloads/review-completed.payload.schema.json` (vorläufig) | WS-05 Schritt 4, WS-06 A-2 |
+| `review.started` | Prüfstand hat einen Review-Lauf begonnen (`run_id`) | Pipeline `src/pruefstand/events.py` (`emit_review_started`), aufgerufen aus `handoff_cli` vor dem Review (Fallback: Datei in `out/events`) | company-mcp `POST /api/v1/events`; ausgewertet in `metrics/ReviewEventMetricsRepository.java` | umgesetzt lokal | `sdlc-contracts/fixtures/events/valid/review-started.json` | `sdlc-contracts/schemas/payloads/review-started.payload.schema.json` (vorläufig) | WS-05 Schritt 4, WS-23 |
+| `review.failed` | Review-Lauf ist abgebrochen, mit `failure_code` | Pipeline `src/pruefstand/events.py` (`emit_review_failed`), aufgerufen aus `handoff_cli` im Fehlerfall (Fallback: Datei in `out/events`) | company-mcp `POST /api/v1/events`; ausgewertet in `metrics/ReviewEventMetricsRepository.java` | umgesetzt lokal | `sdlc-contracts/fixtures/events/valid/review-failed.json` | `sdlc-contracts/schemas/payloads/review-failed.payload.schema.json` (vorläufig) | WS-05 Schritt 4, WS-23 |
 | `review.feedback` | Befunde sind vom Menschen akzeptiert oder verworfen | geplant (ACTOR, WS-06 A-2). Der Golden Path simuliert den Schritt in `golden-path/run.py` als HTTP-Übergabe an ACTOR, ohne Ereignis | company-mcp (`EvidenceBuilder.java`, `REVIEW_FEEDBACK`) | Entwurf | fehlt | fehlt | WS-05 Schritt 5, WS-06 A-2, WS-07 K-3 |
 | `merge.approved` | Menschliche Freigabe zum Merge | geplant (ACTOR, WS-06 A-2) | company-mcp (`EvidenceBuilder.java`, `MERGE_APPROVED`) | Entwurf | fehlt | fehlt | WS-06 A-2, WS-07 K-1 |
 | `wiki.updated` | Betroffene Wiki-Seiten sind aktualisiert (`changedSince` = Merge-Basis) | openwiki `hub/server/src/events/wikiEvents.ts`, aufgerufen in `POST /api/local/pages` nach dem Schreiben (Fallback: Datei) | company-mcp (`EvidenceBuilder.java`, `WIKI_UPDATED`) | umgesetzt lokal | `sdlc-contracts/fixtures/events/valid/wiki-updated.json` | `sdlc-contracts/schemas/payloads/wiki-updated.payload.schema.json` (vorläufig) | WS-05 Schritt 7, WS-06 A-2 |
