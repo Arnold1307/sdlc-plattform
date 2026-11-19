@@ -1,6 +1,6 @@
 # Projektübersicht SDLC-Workspace
 
-> **Statushinweis 16.11.2026:** Diese Datei beschreibt Architektur und Portfoliozusammenhang. Am 16.11.2026 wurden `openwiki` und `contextchat` gemäß revidiertem [ADR-003](adr/ADR-003-wissen.md) vollständig in **`company-brain` (Open Brain)** konsolidiert (Spring Boot 4.1.2 Modulith, Java 25, React 19, PostgreSQL 17 mit `pgvector`). `openwiki` und `contextchat` sind mit Deprecation-Banner versehen, auf GitHub schreibgeschützt archiviert (`isArchived: true`) und lokal bereinigt (Portfolio: **11 aktive Repositories** + 2 archivierte).
+> **Statushinweis 16.11.2026:** Diese Datei beschreibt Architektur und Portfoliozusammenhang. Am 16.11.2026 wurden `openwiki` und `contextchat` gemäß revidiertem [ADR-003](adr/ADR-003-wissen.md) vollständig in **`company-brain` (Open Brain)** konsolidiert (Spring Boot 4.1.2 Modulith, Java 25, React 19, PostgreSQL 17 mit `pgvector`). `openwiki` und `contextchat` sind mit Deprecation-Banner versehen, auf GitHub schreibgeschützt archiviert (`isArchived: true`) `contextchat` ist lokal entfernt, `openwiki` bleibt lokal bis zur Umstellung von Golden Path Schritt 7 (Portfolio laut `catalog.yaml`: **9 aktive Repositories** + 4 archivierte).
 
 > **Statushinweis 18.11.2026:** Am 16.11.2026 wurden auch `KANON` und `company-skill-path` vollständig in **`company-mcp`** überführt (Module `governance`, `org`, `ai` bzw. `personalskill`, `skillcatalog`, `discover`, `eval`, `ruleproposal`; Flyway `V24`–`V25`). Beide Repositories tragen ein `ARCHIVED.md` und sind auf GitHub archiviert (`isArchived: true`). Am 18.11.2026 wurden die lokalen Klone von `KANON`, `company-skill-path` und `contextchat` entfernt. `openwiki` bleibt lokal, weil der Golden Path (`golden-path/compose.yml`) es noch aus `../../openwiki` baut. Portfolio: **9 aktive Repositories** + 4 archivierte. Für den neuesten Integrationsstand gilt [PROJEKTSTATUS.md](PROJEKTSTATUS.md); ausführbare nächste Schritte stehen im [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md).
 
@@ -9,9 +9,9 @@
 **Konsolidierung Wissens-Plattform (`company-brain`, 16.11.2026):**
 - `company-brain` vereint nun alle drei bisherigen Wissens-Werkzeuge in einem Spring-Boot-4.1.2-Modulith (`catalog`, `ingestion`, `drift`, `changes`, `proposals`, `knowledge`, `assistant`, `identity`, `platform`, `settings`, `setup`, `docgen`, `mcp`, `context`, `agent`, `mcpclient`, `wiki`) mit einer PostgreSQL-17-(`pgvector`)-Datenbank (Flyway V1–V20) und einem React-19-Frontend (88 Frontend-Tests, 347+ Backend-Unit-/Architektur-Tests + Testcontainers-ITs grün).
 - `openwiki` (`wiki`, `docgen`, `/mcp`, `/api/ref`, `/api/projects/{id}/context`) und `contextchat` (Context-Ring, Kontext-Zirkel, PostgreSQL-Uploads `bytea`, Agenten, verschlüsselte persönliche MCP-Tokens, optionale SearXNG-Websuche) sind vollständig unter strikter `AccessScope`- und `owner_id`-Isolation integriert.
-- `openwiki` und `contextchat` sind im Dienstkatalog ([`catalog.yaml`](catalog.yaml)) auf `archiviert` gesetzt, auf GitHub schreibgeschützt archiviert (`Arnold1307/openwiki`, `Arnold1307/contextchat`) und lokal entfernt.
+- `openwiki` und `contextchat` sind im Dienstkatalog ([`catalog.yaml`](catalog.yaml)) auf `archiviert` gesetzt, auf GitHub schreibgeschützt archiviert (`Arnold1307/openwiki`, `Arnold1307/contextchat`). `contextchat` ist lokal entfernt; `openwiki` bleibt lokal, bis Golden Path Schritt 7 auf `company-brain` umgestellt ist.
 
-**Repositories (Stand 16.11.2026):** 11 aktive Repositories + 2 auf GitHub archivierte (`openwiki`, `contextchat`).
+**Repositories (Stand 16.11.2026):** 9 aktive Repositories + 4 archivierte (`openwiki`, `contextchat`, `company-skill-path`, `KANON`), siehe [`catalog.yaml`](catalog.yaml).
 
 **Seit 13.11. belegt:**
 - SpecLab: Die doppelte Migration `V16` ist behoben; `V16__app_settings.sql` und `V27__persona_email.sql` sind getrackt.
