@@ -35,7 +35,7 @@ Ein Befehl startet alle beteiligten Dienste mit Demo-Daten und spielt den komple
 - **A-4** Ein Lauf hat eine `trace_id`; alle Schritte nutzen sie. Am Ende schreibt `run.py` `golden-path/out/<datum>-lauf.json` mit Schritt, Status, Dauer, `event_id`, Receipt.
 - **A-5** Ein Fehler in einem Schritt bricht den Lauf mit Exit-Code ≠ 0 ab und nennt Schritt, Dienst, HTTP-Status und Receipt-Grund.
 - **A-6** Zweiter Lauf hintereinander gegen dieselben Dienste ist möglich (neue Spec-Version oder neue `ref`), ohne Datenbank-Reset.
-- **A-7** CI: nächtlicher Workflow im Repo `sdlc-plattform` baut die Dienste aus ihren `main`-Ständen und führt den Lauf aus. Laufzeit < 15 Minuten.
+- **A-7** CI: wöchentlicher (montags 02:00 UTC, zusätzlich manuell startbar; bis 19.11.2026 nächtlich) Workflow im Repo `sdlc-plattform` baut die Dienste aus ihren `main`-Ständen und führt den Lauf aus. Laufzeit < 15 Minuten.
 - **A-8** Vorführmodus: `run.py --pause` hält nach jedem Schritt an und gibt die URL der passenden Oberfläche aus.
 
 ## Akzeptanzkriterien
