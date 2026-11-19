@@ -1,9 +1,10 @@
-# WS-05 T10: nächtlicher Golden-Path-Lauf (< 15 min)
+# WS-05 T10: Golden-Path-Lauf (< 15 min). Zeitplan woechentlich statt naechtlich,
+# um Actions-Minuten zu sparen; bei Bedarf manuell per workflow_dispatch starten.
 name: golden-path
 
 on:
   schedule:
-    - cron: "0 2 * * *" # 02:00 UTC
+    - cron: "0 2 * * 1" # montags 02:00 UTC
   workflow_dispatch:
   push:
     paths:
