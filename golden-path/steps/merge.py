@@ -1,7 +1,6 @@
 """Schritt 6: Merge des Demo-Features nach main.
 
-Der fruehere Schritt 7 (Wiki-Seite mit spec_ref schreiben) ist offen: company-brain hat noch keinen
-Schreib-Endpunkt fuer Wiki-Seiten, keine Dienst-Tokens und kein OTel-Tracing (siehe README).
+Wird von steps/wiki.py (Schritte 6–7 mit company-brain) sowie einzeln über --step-6 genutzt.
 """
 
 from __future__ import annotations

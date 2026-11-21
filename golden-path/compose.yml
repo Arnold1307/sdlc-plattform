@@ -35,6 +35,20 @@ services:
     volumes:
       - gp-actor-pg:/var/lib/postgresql/data
 
+  postgres-company-brain:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: ${COMPANY_BRAIN_DB_NAME:-openbrain}
+      POSTGRES_USER: ${COMPANY_BRAIN_DB_USER:-openbrain}
+      POSTGRES_PASSWORD: ${COMPANY_BRAIN_DB_PASSWORD:-openbrain}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - gp-company-brain-pg:/var/lib/postgresql/data
+
   speclab:
     build:
       context: .
@@ -102,6 +116,36 @@ services:
       retries: 30
       start_period: 90s
 
+  company-brain:
+    build:
+      context: ../../company-brain
+      dockerfile: Dockerfile
+    depends_on:
+      postgres-company-brain:
+        condition: service_healthy
+    environment:
+      OPEN_BRAIN_DB_URL: jdbc:postgresql://postgres-company-brain:5432/${COMPANY_BRAIN_DB_NAME:-openbrain}
+      OPEN_BRAIN_DB_USER: ${COMPANY_BRAIN_DB_USER:-openbrain}
+      DB_PASSWORD: ${COMPANY_BRAIN_DB_PASSWORD:-openbrain}
+      OPEN_BRAIN_DATA_DIR: /app/data
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+      COMPANY_BRAIN_SERVICE_TOKEN: ${COMPANY_BRAIN_SERVICE_TOKEN:-golden-path-brain-token}
+      COMPANY_MCP_EVENTS_URL: ${COMPANY_MCP_EVENTS_URL:-}
+      COMPANY_MCP_SERVICE_TOKEN: ${COMPANY_MCP_SERVICE_TOKEN:-}
+      COMPANY_MCP_TENANT_ID: ${COMPANY_MCP_TENANT_ID:-}
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318/v1/traces}
+    ports:
+      - "8083:8080"
+    volumes:
+      - gp-company-brain-data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+
   # Observability: bestehender Stack aus ../observability, nur mit Profil obs
   otel-collector:
     profiles: ["obs"]
@@ -133,6 +177,8 @@ services:
 volumes:
   gp-speclab-pg:
   gp-actor-pg:
+  gp-company-brain-pg:
+  gp-company-brain-data:
   gp-tempo-data:
 
 networks:
