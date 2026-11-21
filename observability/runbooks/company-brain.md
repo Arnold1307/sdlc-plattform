@@ -54,7 +54,7 @@ Nur Dashboard, keine Benachrichtigung. Bei Bedarf im Dashboard beobachten.
 - Logs: `docker compose -f company-brain/docker-compose.yml logs --tail 200 app`
 - Fachlicher Endpunkt für die Prüfung: `/api/search` (401 erwartet, ohne Anmeldung).
 - Metriken: `/actuator/prometheus` verlangt die Rolle `ADMIN`. Ein authentifizierter Scrape ist noch offen (wie bei SpecLab).
-- company-brain ist nicht Teil des Golden Path; der Wiki-Schritt (Schritt 7) ist dort offen.
+- company-brain ist Teil des Golden Path (Port 8083, Schritt 7: `POST/GET /api/local/pages` mit `X-Company-Brain-Token` und Versand von `wiki.updated`).
 
 ## Eskalation und Incident
 

@@ -42,6 +42,13 @@ jobs:
           path: repo/ACTOR
           token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
 
+      - name: Checkout company-brain
+        uses: actions/checkout@v4
+        with:
+          repository: Arnold1307/company-brain
+          path: repo/company-brain
+          token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
+
       - name: Checkout Pipeline (Pruefstand)
         uses: actions/checkout@v4
         with:
@@ -85,7 +92,7 @@ jobs:
       - name: Golden Path Lauf
         working-directory: repo/sdlc-plattform/golden-path
         run: |
-          python run.py --steps-1-2 --steps-3-5 --step-6 --steps-8 --check-trace
+          python run.py --steps-1-2 --steps-3-5 --steps-6-7 --steps-8 --check-trace
 
       - name: Upload Laufprotokoll
         if: always()
