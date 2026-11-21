@@ -19,9 +19,11 @@ from steps.trace import (  # noqa: E402
 
 class TraceMatchTests(unittest.TestCase):
     def test_similarly_named_services_do_not_prove_the_expected_services(self) -> None:
-        result = match_expected_services({"not-speclab", "actor-old", "fakepruefstand", "pipeline-monitor"})
+        result = match_expected_services(
+            {"not-speclab", "actor-old", "company-brain-test", "fakepruefstand", "pipeline-monitor"}
+        )
         self.assertFalse(result["ok"])
-        self.assertEqual(result["missing"], ["speclab", "actor", "pruefstand"])
+        self.assertEqual(result["missing"], ["speclab", "actor", "company-brain", "pruefstand"])
 
     def test_collect_service_names_from_batches(self) -> None:
         payload = {
@@ -47,14 +49,16 @@ class TraceMatchTests(unittest.TestCase):
         names = collect_service_names(payload)
         self.assertEqual(names, {"speclab", "actor"})
 
-    def test_match_expected_allows_pipeline_alias(self) -> None:
-        aliased = match_expected_services({"speclab", "actor", "pipeline"})
+    def test_match_expected_allows_pipeline_and_open_brain_aliases(self) -> None:
+        aliased = match_expected_services({"speclab", "actor", "open-brain", "pipeline"})
+        self.assertEqual(aliased["matched"]["company-brain"], "open-brain")
         self.assertEqual(aliased["matched"]["pruefstand"], "pipeline")
         self.assertTrue(aliased["ok"])
 
-        result = match_expected_services({"speclab", "actor"})
+        result = match_expected_services({"speclab", "actor", "company-brain"})
         self.assertEqual(result["matched"]["speclab"], "speclab")
         self.assertEqual(result["matched"]["actor"], "actor")
+        self.assertEqual(result["matched"]["company-brain"], "company-brain")
         # pruefstand bleibt missing, bis check_trace es optional macht
         self.assertEqual(result["missing"], ["pruefstand"])
         self.assertFalse(result["ok"])
@@ -73,6 +77,13 @@ class TraceMatchTests(unittest.TestCase):
                     "resource": {
                         "attributes": [
                             {"key": "service.name", "value": {"stringValue": "actor"}},
+                        ]
+                    }
+                },
+                {
+                    "resource": {
+                        "attributes": [
+                            {"key": "service.name", "value": {"stringValue": "open-brain"}},
                         ]
                     }
                 },

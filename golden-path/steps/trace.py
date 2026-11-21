@@ -13,6 +13,7 @@ from typing import Any
 EXPECTED_SERVICES = (
     ("speclab", ("speclab",)),
     ("actor", ("actor",)),
+    ("company-brain", ("company-brain", "open-brain")),
     ("pruefstand", ("pruefstand", "pipeline")),
 )
 
@@ -152,7 +153,7 @@ def check_trace(
     result: dict[str, Any] = {
         "found": [],
         "matched": {},
-        "missing": ["speclab", "actor"],
+        "missing": ["speclab", "actor", "company-brain"],
         "ok": False,
     }
     for attempt in range(1, attempts + 1):
@@ -175,7 +176,7 @@ def check_trace(
             result = {
                 "found": [],
                 "matched": {},
-                "missing": ["speclab", "actor"]
+                "missing": ["speclab", "actor", "company-brain"]
                 + (["pruefstand"] if require_pruefstand else []),
                 "ok": False,
                 "error": last_error,
