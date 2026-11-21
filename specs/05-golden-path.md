@@ -9,8 +9,8 @@ Alle Übergaben sind einzeln vorhanden, aber **nie zusammen mit laufenden Dienst
 Vorhandene Bausteine:
 - SpecLab exportiert `factory-spec/v1` (`SpecExportController`).
 - ACTOR importiert (`POST /api/v1/work/specs/import`) und nimmt Übergaben und Review-Feedback an (`/agent-handoff`, `/tasks/{taskId}/review-feedback`).
-- Prüfstand prüft lokal: `pruefstand-change --diff … --spec … --output …`, übergibt mit `pruefstand-handoff --deliver-url` an ACTOR und liest Wiki-Kontext aus `PRUEFSTAND_OPENWIKI_DIR`.
-- openwiki aktualisiert Seiten zu geänderten Dateien (Ref-Resolver mit `changedSince`, Workflow `openwiki-update.yml`).
+- Prüfstand prüft lokal: `pruefstand-change --diff … --spec … --output …`, übergibt mit `pruefstand-handoff --deliver-url` an ACTOR und liest Wiki-Kontext aus `PRUEFSTAND_WIKI_DIR`.
+- company-brain löst commit-genaue Wiki-Referenzen auf (`/api/ref` mit `since`); ein Schreib-Endpunkt für Seiten mit `spec_ref` fehlt noch.
 
 ## Ziel
 
@@ -24,12 +24,12 @@ Ein Befehl startet alle beteiligten Dienste mit Demo-Daten und spielt den komple
 4. **Prüfstand:** prüft den Diff gegen die Spec und den Wiki-Kontext, schreibt den Bericht, übergibt an ACTOR. Empfangsbestätigung `accepted`. Ereignis `review.completed`.
 5. **ACTOR:** Mensch (im Test simuliert über API) akzeptiert/verwirft Befunde → `review-feedback`. Ereignis `review.feedback`.
 6. **Merge:** Commit wird in `main` des Demo-Repos übernommen.
-7. **openwiki:** aktualisiert die betroffenen Seiten (`changedSince` = Merge-Basis). Ereignis `wiki.updated`.
+7. **company-brain:** aktualisiert die betroffenen Seiten (`changedSince` = Merge-Basis). Ereignis `wiki.updated`. **Offen (21.11.2026):** Schritt ist aus dem Lauf entfernt, bis company-brain Schreib-Endpunkt, Dienst-Token, Tracing und Absender hat.
 8. **Nachweis:** Ereignis `release.deployed` (simuliert) löst den Nachweis aus (WS-06, sobald vorhanden).
 
 ## Anforderungen
 
-- **A-1** `golden-path/compose.yml` startet: Postgres (je Dienst eigene Datenbank), SpecLab, ACTOR, openwiki hub, company-mcp (wenn WS-03 fertig), Mock-OIDC (wenn WS-04 fertig), Observability-Stack (WS-02) optional per Profil `obs`.
+- **A-1** `golden-path/compose.yml` startet: Postgres (je Dienst eigene Datenbank), SpecLab, ACTOR, company-brain (wenn Schritt 7 umgesetzt ist), company-mcp (wenn WS-03 fertig), Mock-OIDC (wenn WS-04 fertig), Observability-Stack (WS-02) optional per Profil `obs`.
 - **A-2** Alle KI-Aufrufe nutzen vorbereitete Antworten (SpecLab-Testgateway-Prinzip bzw. Gateway-Alias `test`). Kein API-Schlüssel nötig, Lauf ist deterministisch.
 - **A-3** `golden-path/run.py` (Python, nur Standardbibliothek + `sdlc-contracts`) führt Schritte 1–8 per HTTP/CLI aus und prüft nach jedem Schritt die Empfangsbestätigung und den Zustand im Zielsystem.
 - **A-4** Ein Lauf hat eine `trace_id`; alle Schritte nutzen sie. Am Ende schreibt `run.py` `golden-path/out/<datum>-lauf.json` mit Schritt, Status, Dauer, `event_id`, Receipt.
@@ -47,7 +47,7 @@ Ein Befehl startet alle beteiligten Dienste mit Demo-Daten und spielt den komple
 
 ### AK-2
 - **Gegeben** ein erfolgreicher Lauf
-- **Wenn** die Spec-Referenz in ACTOR, im Prüfstand-Bericht und in der openwiki-Seite verglichen wird
+- **Wenn** die Spec-Referenz in ACTOR, im Prüfstand-Bericht und in der company-brain-Seite verglichen wird
 - **Dann** stimmen `ref`, `version` und `checksum` überall überein
 
 ### AK-3
@@ -58,7 +58,7 @@ Ein Befehl startet alle beteiligten Dienste mit Demo-Daten und spielt den komple
 ### AK-4
 - **Gegeben** der Observability-Stack läuft (Profil `obs`)
 - **Wenn** der Lauf fertig ist
-- **Dann** zeigt Tempo einen Trace mit Spans aus SpecLab, ACTOR, Prüfstand und openwiki
+- **Dann** zeigt Tempo einen Trace mit Spans aus SpecLab, ACTOR, Prüfstand und company-brain
 
 ## Nicht-Ziele
 

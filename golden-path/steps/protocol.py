@@ -249,7 +249,7 @@ def release_deployed_staging(
     commit_from = _find_detail(results, "baseSha")
     commit_to = _find_detail(results, "mergeSha")
     if not commit_from or not commit_to:
-        return step("failed", 0, "Commit-Bereich unbekannt: Schritt wiki.merge (baseSha, mergeSha) fehlt.")
+        return step("failed", 0, "Commit-Bereich unbekannt: Schritt merge.main (baseSha, mergeSha) fehlt.")
 
     task_id = _find_detail(results, "taskId")
     event = build_release_deployed_event(

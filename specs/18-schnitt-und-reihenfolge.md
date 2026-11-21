@@ -28,7 +28,7 @@ Ein Schnitt: nur Arbeit, die den einen Satz belegt. Alles andere bleibt im Backl
 ## Anforderungen
 
 - **A-1 Entscheidungen zuerst.** WS-08 T1–T4 (ADR-001 bis ADR-004 und Produktkarte) werden angenommen, bevor eine weitere Integration zwischen den überlappenden Produkten startet. E1–E5 aus dem README sind der Vorschlag, nicht der Ersatz für das ADR.
-- **A-2 Spur nur für den Pfad.** Von WS-02 werden als Nächstes T7 (Pipeline), T6 (openwiki), T8 (ACTOR-Ereignis ohne `traceparent`) und T9 (Nachweisakte) umgesetzt. T4 (weitere Java-Dienste) und T5 (ai-learning) warten, bis der jeweilige Dienst im Golden Path oder im Gateway liegt.
+- **A-2 Spur nur für den Pfad.** Von WS-02 werden als Nächstes T7 (Pipeline), T6 (Alt-Wiki), T8 (ACTOR-Ereignis ohne `traceparent`) und T9 (Nachweisakte) umgesetzt. T4 (weitere Java-Dienste) und T5 (ai-learning) warten, bis der jeweilige Dienst im Golden Path oder im Gateway liegt.
 - **A-3 Vertragslücke vor der Demo.** WS-15 ist vor WS-05 fertig. Ein Golden Path, der eine Spec auf eine einzelne Karte ohne Arbeitspakete drückt, belegt den falschen Ablauf.
 - **A-4 Zwei Nachweise, dann die Bühne.** WS-14 AK-1 (Offline-Replay) und danach WS-05 AK-1 bis AK-4. Der Live-GitLab-Job (WS-14 T5) startet nicht, solange Instanz und Anbieterfreigabe fehlen.
 - **A-5 Ein Weg zum Modell.** WS-03 startet nach dem grünen Golden Path. Alias `test` (A-10) ist die erste Scheibe, damit der Pfad deterministisch bleibt. Euro-Budget (A-6) ist Teil derselben Scheibe und ersetzt die offene Budgetzeile in company-skill-path. Kein zweites Budget dort.

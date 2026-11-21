@@ -17,14 +17,14 @@ Pro Release:
 - Pro enthaltener Spec: `ref`, `version`, `checksum`, Freigebende (Gate 1) mit Zeitpunkt, Akzeptanzkriterien.
 - Pro Aufgabe/Merge Request: Aufgaben-ID in ACTOR, Commits, Prüfstand-Bericht (Hash, Anzahl Befunde je Schwere, Spec-Abdeckung je Kriterium aus WS-09), Review-Feedback (akzeptiert/verworfen, von wem), menschliche Freigabe des Merges.
 - KI-Beteiligung: alle `llm.run` mit dieser `spec_ref`/`task_ref`: Dienst, Modell und Version, Datenklasse, Kosten, Zeitpunkt. Summe der Kosten pro Spec.
-- Wissen: aktualisierte openwiki-Seiten mit Revision.
+- Wissen: aktualisierte company-brain-Seiten mit Revision.
 - **Lücken**: jede fehlende Station wird ausdrücklich als Lücke aufgeführt (z. B. „AK-3 ohne Testbeleg“, „Merge ohne Prüfstand-Bericht“). Ein Nachweis verschweigt nichts.
 - Integrität: SHA-256 über das kanonische JSON; Verkettung mit dem Hash des vorigen Release-Nachweises; optional Signatur (Sigstore/cosign oder Firmenzertifikat).
 
 ## Anforderungen
 
 - **A-1 Ereignisspeicher.** company-mcp nimmt `sdlc-event/v1`-Ereignisse aller Typen an (`POST /api/v1/events`, App-Rolle `events.write`), speichert sie unveränderlich und idempotent nach `event_id`, indiziert nach `spec_ref`, `task_ref`, `trace_id`.
-- **A-2 Absender.** SpecLab (`spec.approved`), ACTOR (`task.created`, `task.done`, `review.feedback`, `merge.approved`), Prüfstand (`review.completed`), openwiki (`wiki.updated`), Gateway (`llm.run`), CI/Deploy (`release.deployed`) senden Ereignisse. Senden ist „mindestens einmal“ mit lokalem Ausgangspuffer (Outbox-Tabelle in Java-Diensten).
+- **A-2 Absender.** SpecLab (`spec.approved`), ACTOR (`task.created`, `task.done`, `review.feedback`, `merge.approved`), Prüfstand (`review.completed`), company-brain (`wiki.updated`), Gateway (`llm.run`), CI/Deploy (`release.deployed`) senden Ereignisse. Senden ist „mindestens einmal“ mit lokalem Ausgangspuffer (Outbox-Tabelle in Java-Diensten).
 - **A-3 Zusammenbau.** Bei `release.deployed` (Nutzlast: Release-Kennung, Commit-Bereich, enthaltene MR/Tasks) baut company-mcp den Nachweis aus den gespeicherten Ereignissen. Auch manuell: `POST /api/v1/evidence/releases/{releaseId}:build`.
 - **A-4 Formate.** `GET /api/v1/evidence/releases/{releaseId}` liefert JSON (`sdlc-evidence/v1`, Schema in `sdlc-contracts`), `…/{releaseId}.html` eine lesbare Seite, `…/{releaseId}.pdf` für die Ablage.
 - **A-5 Unveränderlich.** Ein erzeugter Nachweis wird nie überschrieben. Neuer Bau erzeugt eine neue Revision mit Verweis auf die alte.
@@ -37,7 +37,7 @@ Pro Release:
 ### AK-1
 - **Gegeben** ein abgeschlossener Golden-Path-Lauf mit Ereignis `release.deployed`
 - **Wenn** der Nachweis abgerufen wird
-- **Dann** enthält er die Demo-Spec mit Freigebendem, alle drei Kriterien, den Prüfstand-Bericht, das Review-Feedback, mindestens einen `llm.run` mit Kosten und die openwiki-Seite
+- **Dann** enthält er die Demo-Spec mit Freigebendem, alle drei Kriterien, den Prüfstand-Bericht, das Review-Feedback, mindestens einen `llm.run` mit Kosten und die company-brain-Seite
 
 ### AK-2
 - **Gegeben** ein Release mit einem Merge ohne Prüfstand-Bericht

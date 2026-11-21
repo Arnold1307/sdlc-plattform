@@ -4,7 +4,7 @@ Status: Entwurf · Phase 1 · Abhängigkeiten: WS-02 (Trace-Kontext), WS-04 (Die
 
 ## Problem
 
-Zehn Projekte binden Spring AI bzw. Anbieter-SDKs selbst an, mit unterschiedlichen Anbietern: OpenAI (ACTOR, Pontix, contextchat, company-brain), Anthropic (SpecLab, company-skill-path), Azure OpenAI (ai-learning), Google/Ollama (KANON), direkte SDKs (openwiki). Nur company-mcp hat eine mandantenbezogene Modell-Registry (`/api/v1/models`, V14), ein Vergleichsprotokoll (V15), ein Protokoll der Läufe (`/laeufe`) und Kostenerfassung (`POST /api/v1/analytics/kosten`). Andere Projekte melden Kosten bestenfalls nachträglich.
+Zehn Projekte binden Spring AI bzw. Anbieter-SDKs selbst an, mit unterschiedlichen Anbietern: OpenAI (ACTOR, Pontix, contextchat, company-brain), Anthropic (SpecLab, company-skill-path), Azure OpenAI (ai-learning), Google/Ollama (KANON), direkte SDKs (Alt-Wiki). Nur company-mcp hat eine mandantenbezogene Modell-Registry (`/api/v1/models`, V14), ein Vergleichsprotokoll (V15), ein Protokoll der Läufe (`/laeufe`) und Kostenerfassung (`POST /api/v1/analytics/kosten`). Andere Projekte melden Kosten bestenfalls nachträglich.
 
 Folgen: Kein zentraler Ort für Datenschutzregeln (welche Daten an welchen Anbieter), Budgets, Modellwechsel und Nachweis, welches Modell welches Ergebnis erzeugt hat.
 

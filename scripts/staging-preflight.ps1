@@ -21,8 +21,7 @@ if ($LASTEXITCODE -ne 0) {
 
 $requiredBuildContexts = @(
     (Join-Path $workspaceRoot 'SpecLab\backend'),
-    (Join-Path $workspaceRoot 'ACTOR\backend'),
-    (Join-Path $workspaceRoot 'openwiki\hub')
+    (Join-Path $workspaceRoot 'ACTOR\backend')
 )
 foreach ($context in $requiredBuildContexts) {
     if (-not (Test-Path -LiteralPath $context -PathType Container)) {

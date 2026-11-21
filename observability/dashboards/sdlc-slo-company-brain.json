@@ -1,10 +1,10 @@
 {
-  "uid": "sdlc-slo-openwiki-hub",
-  "title": "SDLC SLO – openwiki-hub",
+  "uid": "sdlc-slo-company-brain",
+  "title": "SDLC SLO – company-brain",
   "tags": [
     "sdlc",
     "slo",
-    "openwiki-hub"
+    "company-brain"
   ],
   "timezone": "browser",
   "schemaVersion": 39,
@@ -59,7 +59,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[5m]))",
+          "expr": "sum(rate(http_server_requests_seconds_count{service=\"company-brain\"}[5m]))",
           "legendFormat": "Anfragen/s"
         }
       ],
@@ -101,7 +101,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\", status_code=~\"5..\"}[5m])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[5m]))",
+          "expr": "sum(rate(http_server_requests_seconds_count{service=\"company-brain\", status=~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{service=\"company-brain\"}[5m]))",
           "legendFormat": "5xx-Anteil"
         }
       ],
@@ -156,7 +156,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{service=\"openwiki-hub\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{service=\"company-brain\"}[5m])))",
           "legendFormat": "p95"
         }
       ],
@@ -198,7 +198,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "1 - (sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\", status_code=~\"5..\"}[28d])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[28d])))",
+          "expr": "1 - (sum(rate(http_server_requests_seconds_count{service=\"company-brain\", status=~\"5..\"}[28d])) / sum(rate(http_server_requests_seconds_count{service=\"company-brain\"}[28d])))",
           "instant": true
         }
       ],
@@ -253,7 +253,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(http_request_duration_seconds_bucket{service=\"openwiki-hub\", le=\"0.3\"}[28d])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[28d]))",
+          "expr": "sum(rate(http_server_requests_seconds_bucket{service=\"company-brain\", le=\"0.5\"}[28d])) / sum(rate(http_server_requests_seconds_count{service=\"company-brain\"}[28d]))",
           "instant": true
         }
       ],
@@ -308,7 +308,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "1 - ((sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\", status_code=~\"5..\"}[28d])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[28d]))) / 0.005)",
+          "expr": "1 - ((sum(rate(http_server_requests_seconds_count{service=\"company-brain\", status=~\"5..\"}[28d])) / sum(rate(http_server_requests_seconds_count{service=\"company-brain\"}[28d]))) / 0.005)",
           "instant": true
         }
       ],
@@ -367,7 +367,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "up{service=\"openwiki-hub\"}",
+          "expr": "up{service=\"company-brain\"}",
           "legendFormat": "up"
         }
       ],
@@ -422,7 +422,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\", status_code=~\"5..\"}[1h])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[1h]))) / 0.005",
+          "expr": "(sum(rate(http_server_requests_seconds_count{service=\"company-brain\", status=~\"5..\"}[1h])) / sum(rate(http_server_requests_seconds_count{service=\"company-brain\"}[1h]))) / 0.005",
           "legendFormat": "Burn 1h"
         },
         {
@@ -431,7 +431,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\", status_code=~\"5..\"}[5m])) / sum(rate(http_request_duration_seconds_count{service=\"openwiki-hub\"}[5m]))) / 0.005",
+          "expr": "(sum(rate(http_server_requests_seconds_count{service=\"company-brain\", status=~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{service=\"company-brain\"}[5m]))) / 0.005",
           "legendFormat": "Burn 5m"
         }
       ],

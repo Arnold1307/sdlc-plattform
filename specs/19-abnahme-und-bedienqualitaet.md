@@ -24,7 +24,7 @@ SpecLab und ACTOR müssen aus einem benannten Commit mit dokumentiertem Startbef
 
 ### A-2 — P0: Durchgängiger, echter Nachweis
 
-Ein Lauf mit Demo-Daten durchläuft SpecLab → ACTOR → Prüfstand → openwiki. Export, Import, Review-Receipt, Feedback und Wissensaktualisierung müssen inhaltlich sowie technisch geprüft werden. Ein Neustart darf keinen bereits angenommenen Vorgang duplizieren. Healthchecks und vorbereitete KI-Antworten bleiben als solche gekennzeichnet; ein simuliertes Release belegt keinen produktiven Deploy.
+Ein Lauf mit Demo-Daten durchläuft SpecLab → ACTOR → Prüfstand → company-brain. Export, Import, Review-Receipt, Feedback und Wissensaktualisierung müssen inhaltlich sowie technisch geprüft werden. Ein Neustart darf keinen bereits angenommenen Vorgang duplizieren. Healthchecks und vorbereitete KI-Antworten bleiben als solche gekennzeichnet; ein simuliertes Release belegt keinen produktiven Deploy.
 
 ### A-3 — P0: Beobachtbare Übergaben und belastbare Diagnose
 

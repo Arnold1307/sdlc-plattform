@@ -4,7 +4,7 @@ Status: Entwurf · Phase 3 · Abhängigkeiten: WS-08 (ADR-004), WS-04 (SSO)
 
 ## Problem
 
-Sieben Frontends nutzen React 19 (ACTOR, KANON, Pontix, SpecLab, company-brain, contextchat, openwiki), drei Angular 22 (ai-learning, company-mcp, company-skill-path). Jedes hat eigene Komponenten, Farben und Navigation. Für Nutzer wirken die Werkzeuge wie elf verschiedene Produkte, obwohl sie eine Kette bilden. company-mcp hat bereits Bibliotheken (`libs/shared/ui`, `auth`, `api`, `types`), aber nur für Angular.
+Sieben Frontends nutzen React 19 (ACTOR, KANON, Pontix, SpecLab, company-brain, contextchat, Alt-Wiki), drei Angular 22 (ai-learning, company-mcp, company-skill-path). Jedes hat eigene Komponenten, Farben und Navigation. Für Nutzer wirken die Werkzeuge wie elf verschiedene Produkte, obwohl sie eine Kette bilden. company-mcp hat bereits Bibliotheken (`libs/shared/ui`, `auth`, `api`, `types`), aber nur für Angular.
 
 ## Ziel
 

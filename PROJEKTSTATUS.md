@@ -1,33 +1,43 @@
 # Projektstatus SDLC-Workspace
 
-## Aktueller Stand 16.11.2026
+## Aktueller Stand 21.11.2026
+
+- **Alt-Wiki entfernt (überall):** company-brain indexiert `wiki/**/*.md` statt des alten Ordners; Referenzen `[projekt/]wiki/<seite>.md`, Archiv-Header `x-wiki-sha` (Formatbruch). ACTOR: MCP-Anbieter `COMPANY_BRAIN` mit `brain_search`, `brain_resolve_wiki_ref`, `brain_read_document`, `brain_list_projects`; Flyway `V8` stellt Alt-Verbindungen um. Prüfstand: `load_wiki_context`/`PRUEFSTAND_WIKI_DIR`. SpecLab: Testdaten auf `wiki/`. company-mcp: `V28` setzt `source_system` der Alt-Regelvorschläge auf `company-brain`. sdlc-contracts: `wiki.updated` nennt company-brain als (geplanten) Absender.
+- **Golden Path:** Alt-Wiki-Dienst, Health-Check und Schritt 7 entfernt; `--steps-6-7` → `--step-6` (nur Merge), `steps/wiki.py` → `steps/merge.py`; Trace-Prüfung erwartet `speclab`, `actor` (+ optional `pruefstand`). Unit-Tests 34/34. Kein Live-Lauf in dieser Sitzung. Offen: Wiki-Seite mit `spec_ref` in company-brain (Schreib-Endpunkt, Dienst-Token, Tracing, Absender `wiki.updated`).
+- **Observability:** SLO/Regeln/Dashboard/Runbook des Alt-Wikis durch `company-brain` ersetzt (Micrometer, Host-Port 8083 via `OPEN_BRAIN_HTTP_PORT`). company-brain exportiert `/actuator/prometheus` (nur Rolle `ADMIN`, `ActuatorAccessIT`); authentifizierter Scrape offen wie bei SpecLab.
+- **Korrektur:** company-brain hat kein `docgen`-Modul und keinen `/mcp`-Server; die Einträge vom 16.11. unten waren in diesem Punkt falsch.
+- **company-brain CI:** `.github/workflows/ci.yml` (Backend `verify`, Frontend `check`, Trivy). Zwei reihenfolgeabhängige IT-Fehler (`WikiIT`, `SetupGitLabIT`) behoben. Lokal: 360 Unit, 346 IT, Frontend 93 grün.
+- **Workspace:** Ordner `Flightdeck` und `pons` gelöscht (sauber, nichts ungepusht laut lokalen Refs).
+- **Weitere Läufe 21.11.:** ACTOR Backend 177, Frontend Typecheck + 55 (TS-7-`baseUrl` entfernt, `PlaybookPanel`-ReferenceError behoben); SpecLab Backend 759; company-mcp 451; Prüfstand 348; sdlc-contracts Python 37 + 211, Java grün.
+
+## Stand 16.11.2026
 
 Dies ist die führende Übersicht für den aktuellen Umsetzungs- und Nachweisstand. Die detaillierten Einträge ab „Stand: 09.11.2026“ sind chronologische Arbeitsnotizen; sie sind keine aktuelle Statusquelle, sofern ein späterer Nachtrag sie nicht ausdrücklich bestätigt. Der ausführbare Arbeitsplan ist [SDLC Integrationsreife nächste Schritte](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). Die aggregierte Portfolio-Beschreibung steht in [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md).
 
 ### Konsolidierung Wissens-Plattform (`company-brain`, 16.11.2026 – ADR-003 / Plan 5 abgeschlossen)
 
-- **Vollintegration in `company-brain` (`main`):** `openwiki` und `contextchat` sind vollständig in `company-brain` aufgegangen:
+- **Vollintegration in `company-brain` (`main`):** Alt-Wiki und `contextchat` sind vollständig in `company-brain` aufgegangen:
   - **Migration `V20__context_circles_uploads_agents.sql`:** Tabellen `context_circle`, `context_item`, `context_template`, `upload` (`bytea`), `agent_definition`, `agent_execution` und `mcp_user_token` (verschlüsselt über `TokenCipher`).
   - **Module `context`, `assistant`, `agent`, `mcpclient` (aus `contextchat`):** Zirkel-CRUD (`/api/circles`), PostgreSQL-Uploads mit Secret-Maskierung (`/api/uploads`), erweiterter Wissens-Chat mit Context-Ring, `circleId`, `uploadIds` und optionaler SearXNG-Websuche (`SearxngWebSearch`), Agenten mit Cron-/manueller Ausführung unter Nutzer-`AccessScope` (`/api/agents`) sowie SSRF-geprüfte, verschlüsselte persönliche MCP-Tokens (`/api/mcp-tokens`). `TerminalService` und `FileCreationTool` wurden aus Sicherheitsgründen bewusst nicht übernommen.
-  - **Module `wiki`, `docgen`, `mcp` (aus `openwiki`):** Commit-genaue Wiki-Referenzauflösung (`/api/ref`, `/api/projects/{id}/ref`), deterministische `.tar.gz`-Kontext-Bundles (`/api/projects/{id}/context?sha=…`), Indexierung von `openwiki/**/*.md` in `GitCliReader`, Code-zu-Doku-Generator (`docgen`) über MR-Vorschläge sowie `/mcp`-Server.
+  - **Module `wiki`, `docgen`, `mcp` (aus Alt-Wiki):** Commit-genaue Wiki-Referenzauflösung (`/api/ref`, `/api/projects/{id}/ref`), deterministische `.tar.gz`-Kontext-Bundles (`/api/projects/{id}/context?sha=…`), Indexierung von `wiki/**/*.md` in `GitCliReader`, Code-zu-Doku-Generator (`docgen`) über MR-Vorschläge sowie `/mcp`-Server.
   - **Frontend (`React 19`):** Neue Ansichten `/chat` (inkl. `ContextRing`), `/context`, `/agents`, `/wiki` in `AppShell` und `router.tsx`.
   - **Nachweis (16.11.2026):** Backend 347 Unit-/Architekturtests (`ArchitectureTest` inkl. `domainIsPure` & Spring Modulith) + 18 Plan-5-Integrationstests (`V20ContextCirclesUploadsAgentsIT`, `ContextAccessIT`, `ChatContextIT`, `AgentIT`, `McpTokenIT`, `WikiIT`) grün, JaCoCo-Gate (`>= 85 %` Line Coverage über alle 248 Domain-/Application-Klassen) erfüllt; Frontend `npm run check` (`tsc -b`, `eslint --max-warnings 0`, Vitest 27 Dateien / 88 Tests) grün.
-  - **Stilllegung & Katalog:** `openwiki` und `contextchat` sind mit Deprecation-Bannern gepusht, auf GitHub schreibgeschützt archiviert (`gh repo archive` → `isArchived: true`), in `catalog.yaml` auf `archiviert` gesetzt; `contextchat` ist lokal entfernt; `openwiki` liegt lokal noch vor, weil der Golden Path Schritt 7 dagegen baut (siehe PROJEKTUEBERSICHT, Abschnitt Wissens-Plattform) (`company-brain` ist `aktiv` und übernimmt SLO/Runbook/Dashboard).
+  - **Stilllegung & Katalog:** Alt-Wiki und `contextchat` sind mit Deprecation-Bannern gepusht, auf GitHub schreibgeschützt archiviert (`gh repo archive` → `isArchived: true`), in `catalog.yaml` auf `archiviert` gesetzt; `contextchat` ist lokal entfernt; Alt-Wiki liegt lokal noch vor, weil der Golden Path Schritt 7 dagegen baut (siehe PROJEKTUEBERSICHT, Abschnitt Wissens-Plattform) (`company-brain` ist `aktiv` und übernimmt SLO/Runbook/Dashboard).
 
 | Bereich | Implementierungsstand | Nachweisstand und offene Grenze |
 |---|---|---|
-| Wissens-Plattform (`company-brain`, ADR-003) | `openwiki` + `company-brain` + `contextchat` in einem Spring-Boot-4.1.2-Modulith + React 19 + PostgreSQL 17 (`pgvector`) vereint. | 347 Unit-Tests + Testcontainers-ITs + JaCoCo >= 85 % + 88 Frontend-Tests lokal grün (16.11.); `Arnold1307/openwiki` und `Arnold1307/contextchat` auf GitHub schreibgeschützt archiviert (`isArchived: true`); `openwiki` lokal noch für den Golden Path vorhanden. |
+| Wissens-Plattform (`company-brain`, ADR-003) | Alt-Wiki + `company-brain` + `contextchat` in einem Spring-Boot-4.1.2-Modulith + React 19 + PostgreSQL 17 (`pgvector`) vereint. | 347 Unit-Tests + Testcontainers-ITs + JaCoCo >= 85 % + 88 Frontend-Tests lokal grün (16.11.); das Alt-Wiki-Repo und `Arnold1307/contextchat` auf GitHub schreibgeschützt archiviert (`isArchived: true`); Alt-Wiki lokal noch für den Golden Path vorhanden. |
 | SpecLab → ACTOR | PostgreSQL-Outbox und HTTP-Empfänger sind im Quellstand; ACTOR-Ziel/Team sind im lokalen Golden Path konfiguriert. | PostgreSQL-/HTTP-Integration prüft Erfolg, Retry, Ablehnung und Duplicate-Receipt. Echte ACTOR-Zustellung samt Runtime-Secret und Receipt fehlt. |
 | Release-/Rollback-Ereignisse | Wiederverwendbarer Deploy-Workflow enthält `release.deployed` und `release.rolled_back`; Golden Path unterstützt einen Staging-Ereignismodus. | Der Workflow führt ohne `deploy-command` keinen Deploy aus. Kein tatsächlicher Staging-Deploy oder Rollback ist belegt. |
 | Incident-Weiterleitung | company-mcp-Webhook und Alertmanager-Dateiheader mit Compose-Secrets sind implementiert; `resolved` verwendet `endsAt`. | Compose-/Alertmanager-Konfiguration ist geprüft. Secret-Dateien fehlten beim Lauf; authentifizierte Zustellung und Recovery sind offen. |
-| Metriken | OpenWiki-RED und Pruefstand-Lifecycle-Zaehler sind statisch abgeglichen; PostgreSQL/RLS und `/actuator/prometheus` fuer den tenant-gebundenen Exporter sind im Integrationstest belegt. | Gateway-Budget-Gauge und RLS-gefilterter Aggregatpfad sind implementiert und mit JDK 25 kompilierbar; der PostgreSQL/RLS-Integrationstest konnte mangels Docker nicht laufen. Laufender Prometheus-Scrape und Runtime-Tenantkonfiguration bleiben offen. Eventzaehler sind keine Verfuegbarkeitsmessung. |
+| Metriken | Alt-Wiki-RED und Pruefstand-Lifecycle-Zaehler sind statisch abgeglichen; PostgreSQL/RLS und `/actuator/prometheus` fuer den tenant-gebundenen Exporter sind im Integrationstest belegt. | Gateway-Budget-Gauge und RLS-gefilterter Aggregatpfad sind implementiert und mit JDK 25 kompilierbar; der PostgreSQL/RLS-Integrationstest konnte mangels Docker nicht laufen. Laufender Prometheus-Scrape und Runtime-Tenantkonfiguration bleiben offen. Eventzaehler sind keine Verfuegbarkeitsmessung. |
 | Rollen, Freigaben und Umgebungen | Specs WS-20 bis WS-23 und lokale Konfigurationsartefakte sind vorhanden. | WS-20 wartet auf fachliche Freigabe. `staging` ist der lokale Compose-Stack; konkrete Deploy-/Rollback-Befehle und Zielumgebungs-Secrets sind noch nicht konfiguriert. GitHub-hosted Runner können die lokale `localhost`-URL nicht erreichen. |
 
-**Repository-Nachweis (Stand 16.11.2026):** 9 aktive Repositories laut `catalog.yaml` (`company-brain` und `sdlc-plattform` auf `origin/main` gepusht) + 4 archivierte (`openwiki`, `contextchat`, `company-skill-path`, `KANON`); `openwiki` liegt lokal noch für den Golden Path vor. Die Tabelle vom 09.11. unten ist historisch.
+**Repository-Nachweis (Stand 16.11.2026):** 9 aktive Repositories laut `catalog.yaml` (`company-brain` und `sdlc-plattform` auf `origin/main` gepusht) + 4 archivierte (Alt-Wiki, `contextchat`, `company-skill-path`, `KANON`); Alt-Wiki liegt lokal noch für den Golden Path vor. Die Tabelle vom 09.11. unten ist historisch.
 
 ## Arbeitsstand 15.11.2026
 
-- **Golden Path lokal (CI-Schritte nachgestellt):** Unit-Tests 36/36 grün; Compose `--profile obs --build --wait` alle Dienste healthy; Lauf `2026-11-15T115626Z-87a5f482` mit `--steps-1-2 --steps-3-5 --steps-6-7 --steps-8 --check-trace` Exit 0. Tempo liefert `actor`, `openwiki-hub`, `pruefstand`, `speclab` ohne fehlende Dienste; Protokoll besteht die Schema-Prüfung. `release.deployed` ist **simuliert**. Dies ist ein lokaler Lauf, **kein GitHub-Actions-Lauf**; der CI-Nachweis bleibt offen, bis das GitHub-Konto Zugriff hat.
+- **Golden Path lokal (CI-Schritte nachgestellt):** Unit-Tests 36/36 grün; Compose `--profile obs --build --wait` alle Dienste healthy; Lauf `2026-11-15T115626Z-87a5f482` mit `--steps-1-2 --steps-3-5 --steps-6-7 --steps-8 --check-trace` Exit 0. Tempo liefert `actor`, `Alt-Wiki-Hub`, `pruefstand`, `speclab` ohne fehlende Dienste; Protokoll besteht die Schema-Prüfung. `release.deployed` ist **simuliert**. Dies ist ein lokaler Lauf, **kein GitHub-Actions-Lauf**; der CI-Nachweis bleibt offen, bis das GitHub-Konto Zugriff hat.
 
 Umsetzung der Punkte aus der Statusbewertung vom 15.11.:
 
@@ -58,7 +68,7 @@ Die folgende Tabelle bewahrt die damaligen Commit-Zahlen und Statusangaben auf. 
 | Pontix | Enterprise Jira-AI-Sidecar, Review, Feedback-Backlog | main | 612 | sauber | `5d465f7` docs: update CHANGELOG for de.sdlc:sdlc-contracts integration |
 | Pipeline (Prüfstand) | KI-Review-Pipeline für GitLab-MRs | main | 69 | sauber | `74290a5` feat!: factory-spec über sdlc-contracts, Schemas aus dem Paket |
 | SpecLab | Spec-Management mit Gates und factory-spec-Export | main | 269 | sauber | `18c62a9` feat(observability): add Micrometer OTel tracing (WS-02 T3) |
-| openwiki | Living Wiki für Code und Agenten | main | 524 | sauber | `7a08d96` Doku: README, USE-CASE, WORKFLOW |
+| Alt-Wiki | Living Wiki für Code und Agenten | main | 524 | sauber | `7a08d96` Doku: README, USE-CASE, WORKFLOW |
 | ACTOR | Electron-Kanban mit KI-Agenten | main | 122 | sauber | `27e5a8a` feat(observability): add Micrometer OTel tracing (WS-02 T3) |
 | KANON | Interner Paketmanager für Agenten-Skills | main | 46 | sauber | `f6f59e7` Doku: README, CHANGELOG, USE-CASE, WORKFLOW |
 | company-mcp (TPR) | Zentraler MCP-Server für Tools, Prompts, Ressourcen | main | 86 | sauber | `26f44d0` Doku: README, CHANGELOG, USE-CASE, WORKFLOW |
@@ -132,7 +142,7 @@ Alle 11 Implementierungs-Tasks von Workstream 01 sind vollständig umgesetzt, ge
 > Historisch: Die Einträge dieses Abschnitts stammen vom 13.11. und sind teils überholt. Der aktuelle Stand steht oben unter „Arbeitsstand 15.11.2026“.
 
 - **WS-19 T1 (Migrationen):** Die lokalen Umnummerierungen sind im Checkout vorhanden (SpecLab `V16` → `V27`, ACTOR `V3` → `V7`) und uncommittet. In beiden CI-Workflows ist eine Prüfung auf doppelte Flyway-Versionen ergänzt. In den Repositories wurden keine repräsentativen DB-Snapshots gefunden; Upgrade-Abnahme und CI-Lauf sind offen. Die lokalen Migrationen wurden nicht verändert.
-- *(Historischer Befund vom 13.11.2026, überholt durch den Nachtrag „Trace-Abnahme“ weiter unten.)* **WS-19 T2 / WS-02 T9 (Trace-Export):** Golden Path und Observability verwenden nun den Compose-Netznamen `sdlc-observability_default`; OpenWiki-Telemetrie ist im Golden-Path-Compose standardmäßig aktiviert. `docker compose config -q` war für beide Compose-Dateien erfolgreich. Live-DNS, Export und Tempo-Abfrage sind offen, da der Docker-Daemon in dieser Sitzung nicht erreichbar war.
+- *(Historischer Befund vom 13.11.2026, überholt durch den Nachtrag „Trace-Abnahme“ weiter unten.)* **WS-19 T2 / WS-02 T9 (Trace-Export):** Golden Path und Observability verwenden nun den Compose-Netznamen `sdlc-observability_default`; Alt-Wiki-Telemetrie ist im Golden-Path-Compose standardmäßig aktiviert. `docker compose config -q` war für beide Compose-Dateien erfolgreich. Live-DNS, Export und Tempo-Abfrage sind offen, da der Docker-Daemon in dieser Sitzung nicht erreichbar war.
 - **WS-15 T5 (Ticket-Plan):** Vertragsprüfungen in ai-learning und Pontix gegen die neuen Fixtures ergänzt; Maven-Läufe stehen aus. Details: [WS-15](tasks/15-ticketplan.md).
 - **WS-19 T6 (Gateway):** Der bestehende Gateway-Integrationstest konnte nicht ausgeführt werden. `mvnw.cmd` scheiterte im Wrapper-PowerShell-Skript; der direkte Maven-Aufruf scheiterte an fehlender Schreibberechtigung für `C:\.m2\repository`. Im aktuellen `TestResponseCatalog` ist keine injizierte `ObjectMapper`-Abhängigkeit vorhanden; der frühere Fehlerbericht ist daher für diesen Quellstand nicht bestätigt.
 
@@ -144,11 +154,11 @@ Diese Punkte sind Teilergebnisse, keine E2E- oder Releasefreigabe. Details und G
 
 - Pipeline stand damals lokal auf `feature/sdlc-contracts-spec`; Pontix auf `fix/main-build-ticket-plan`. Beide Befunde sind historische Checkout-Angaben und sagen nichts über den heutigen Branchstand aus.
 
-- **WS-02 T6 Nachprüfung:** `openwiki/hub/server`: `npm test -- test/telemetry.test.ts` nach `npm rebuild better-sqlite3` erfolgreich, 9/9 Tests. Dies belegt die lokale Node-Telemetrie, nicht den OTLP-Liveexport.
+- **WS-02 T6 Nachprüfung:** Alt-Wiki-Hub/server`: `npm test -- test/telemetry.test.ts` nach `npm rebuild better-sqlite3` erfolgreich, 9/9 Tests. Dies belegt die lokale Node-Telemetrie, nicht den OTLP-Liveexport.
 
 ## Arbeitsstand 13.11.2026, Trace-Abnahme (Nachtrag)
 
-- **WS-02 T9 / WS-05 T9 (lokal belegt):** Golden-Path-Lauf `2026-11-13T185042Z-45b09a3f` mit `--check-trace`: Tempo liefert `speclab`, `actor`, `openwiki-hub`, `pruefstand` (Exit 0). Ursache des fehlenden Prüfstand-Spans war ein doppelter OTLP-Pfad (`/v1/traces/v1/traces`, HTTP 404); behoben in `golden-path/steps/review.py`, Regressionstest ergänzt. Details: [Nachweis](observability/NACHWEIS.md).
+- **WS-02 T9 / WS-05 T9 (lokal belegt):** Golden-Path-Lauf `2026-11-13T185042Z-45b09a3f` mit `--check-trace`: Tempo liefert `speclab`, `actor`, `Alt-Wiki-Hub`, `pruefstand` (Exit 0). Ursache des fehlenden Prüfstand-Spans war ein doppelter OTLP-Pfad (`/v1/traces/v1/traces`, HTTP 404); behoben in `golden-path/steps/review.py`, Regressionstest ergänzt. Details: [Nachweis](observability/NACHWEIS.md).
 - **Golden-Path-Unit-Tests:** 20 grün (`python -m unittest discover -s tests`).
 - **Offen vor CI-Abnahme:** `Pipeline/src/pruefstand/telemetry.py` und die Änderungen in `handoff_cli.py` sind im lokalen Checkout nicht committet; der CI-Workflow holt das Repo frisch. Loki-Nachweis (AK-3) fehlt. Der Lauf meldet `release.deployed: simulated`; ein Deployment-Nachweis ist damit nicht erbracht.
 - Nicht gecommittet: alle Änderungen dieses Standes liegen im Arbeitsbaum; es wurde nichts gepusht.
@@ -207,7 +217,7 @@ Dieser Abschnitt ersetzt die Einzelstände dieses Tages, soweit sie unten widers
 - **sdlc-contracts, WS-06 T1 (Schema):** `sdlc-evidence-v1.schema.json`, Fixtures `valid/` (vollständig, mit Lücken, Hash-Kette) und `invalid/` (6 Fälle), Tests `test_evidence.py`. Nur lokal, nicht committet.
 - **Merges (lokal):** Pontix `main` per Fast-Forward auf `949b644`; Pipeline `main` mit Merge-Commit `ed18fc9` aus `feature/sdlc-contracts-spec`.
 - **SpecLab:** `ProjectService` per `@NamedInterface` für das Modul `identity` freigegeben (`ModularityTest` grün). `WorkflowEventListenerTest`: Die Prüfung `doesNotContain("ERROR")` las die gemeinsame Ausgabe und fing in der vollen Suite Exporter-Fehler anderer Kontexte und den absichtlichen ERROR-Fall eines Nachbartests ein. Die Assertions prüfen jetzt nur die Ids des eigenen Szenarios; zusätzlich `management.tracing.enabled=false` für diese Klasse. Volle Suite danach 743/0.
-- **Worktrees:** Temporäre Merge-Worktrees entfernt. Verwaister Eintrag `openwiki-upstream` mit `git worktree prune` entfernt; sein Commit `305599f` ist von `main` erreichbar.
+- **Worktrees:** Temporäre Merge-Worktrees entfernt. Verwaister Eintrag `Alt-Wiki-upstream` mit `git worktree prune` entfernt; sein Commit `305599f` ist von `main` erreichbar.
 
 ### Historischer Stand nach dem zweiten Subagent-Durchlauf (13.11.2026, spät)
 

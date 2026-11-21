@@ -8,7 +8,7 @@ Vier Verfahren laufen nebeneinander:
 
 | Verfahren | Projekte |
 |---|---|
-| Entra ID | ACTOR, company-mcp, openwiki |
+| Entra ID | ACTOR, company-mcp |
 | OAuth2-Client/Resource-Server (Anbieter je Projekt) | SpecLab (zusätzlich lokale Konten + Spring Session), KANON, ai-learning |
 | Eigene JWT-Lösung | company-skill-path (Cookie-Sessions, CSRF), contextchat |
 | Eigene Benutzerdatenbank, Entra optional | company-brain |
@@ -33,7 +33,7 @@ Ein Login für alle Oberflächen (Single Sign-on über Entra ID) und zeitlich be
 | `ledger.write` | company-mcp | Token für `POST /api/v1/analytics/kosten` |
 | `llm.invoke` | company-mcp Gateway (WS-03) | – |
 | `rule.propose` | company-skill-path | Service-Token + Dienst-Benutzer |
-| `wiki.update` | openwiki | – |
+| `wiki.update` | company-brain | – |
 | `events.write` | company-mcp Ereignisspeicher (WS-06) | – |
 
 - **A-4 Dienst-Identität im Audit.** Audit-Einträge nennen bei Dienstaufrufen die App-ID und den Anzeigenamen der App, nicht einen künstlichen Benutzer. Damit entfällt `SKILL_PATH_SERVICE_USER_EMAIL`.
@@ -46,7 +46,7 @@ Ein Login für alle Oberflächen (Single Sign-on über Entra ID) und zeitlich be
 
 ### AK-1
 - **Gegeben** ein Benutzer ist in SpecLab angemeldet
-- **Wenn** er ACTOR, KANON oder openwiki öffnet
+- **Wenn** er ACTOR, KANON oder company-brain öffnet
 - **Dann** ist er ohne erneute Passworteingabe angemeldet und hat die Rollen aus seinen Entra-Gruppen
 
 ### AK-2

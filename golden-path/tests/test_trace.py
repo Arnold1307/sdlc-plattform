@@ -19,9 +19,9 @@ from steps.trace import (  # noqa: E402
 
 class TraceMatchTests(unittest.TestCase):
     def test_similarly_named_services_do_not_prove_the_expected_services(self) -> None:
-        result = match_expected_services({"not-speclab", "actor-old", "fakeopenwiki", "pipeline-monitor"})
+        result = match_expected_services({"not-speclab", "actor-old", "fakepruefstand", "pipeline-monitor"})
         self.assertFalse(result["ok"])
-        self.assertEqual(result["missing"], ["speclab", "actor", "openwiki", "pruefstand"])
+        self.assertEqual(result["missing"], ["speclab", "actor", "pruefstand"])
 
     def test_collect_service_names_from_batches(self) -> None:
         payload = {
@@ -37,7 +37,7 @@ class TraceMatchTests(unittest.TestCase):
                 {
                     "resource": {
                         "attributes": [
-                            {"key": "service.name", "value": {"stringValue": "openwiki-hub"}},
+                            {"key": "service.name", "value": {"stringValue": "actor"}},
                         ]
                     },
                     "scopeSpans": [],
@@ -45,11 +45,14 @@ class TraceMatchTests(unittest.TestCase):
             ]
         }
         names = collect_service_names(payload)
-        self.assertEqual(names, {"speclab", "openwiki-hub"})
+        self.assertEqual(names, {"speclab", "actor"})
 
-    def test_match_expected_allows_openwiki_hub_alias(self) -> None:
-        result = match_expected_services({"speclab", "actor", "openwiki-hub"})
-        self.assertEqual(result["matched"]["openwiki"], "openwiki-hub")
+    def test_match_expected_allows_pipeline_alias(self) -> None:
+        aliased = match_expected_services({"speclab", "actor", "pipeline"})
+        self.assertEqual(aliased["matched"]["pruefstand"], "pipeline")
+        self.assertTrue(aliased["ok"])
+
+        result = match_expected_services({"speclab", "actor"})
         self.assertEqual(result["matched"]["speclab"], "speclab")
         self.assertEqual(result["matched"]["actor"], "actor")
         # pruefstand bleibt missing, bis check_trace es optional macht
@@ -70,13 +73,6 @@ class TraceMatchTests(unittest.TestCase):
                     "resource": {
                         "attributes": [
                             {"key": "service.name", "value": {"stringValue": "actor"}},
-                        ]
-                    }
-                },
-                {
-                    "resource": {
-                        "attributes": [
-                            {"key": "service.name", "value": {"stringValue": "openwiki-hub"}},
                         ]
                     }
                 },
