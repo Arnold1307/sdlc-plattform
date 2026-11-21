@@ -9,6 +9,7 @@
 - **company-brain CI:** `.github/workflows/ci.yml` (Backend `verify`, Frontend `check`, Trivy). Zwei reihenfolgeabhängige IT-Fehler (`WikiIT`, `SetupGitLabIT`) behoben. Lokal: 360 Unit, 346 IT, Frontend 93 grün.
 - **Workspace:** Ordner `Flightdeck` und `pons` gelöscht (sauber, nichts ungepusht laut lokalen Refs).
 - **Weitere Läufe 21.11.:** ACTOR Backend 177, Frontend Typecheck + 55 (TS-7-`baseUrl` entfernt, `PlaybookPanel`-ReferenceError behoben); SpecLab Backend 759; company-mcp 451; Prüfstand 348; sdlc-contracts Python 37 + 211, Java grün.
+- **WS-03 T10:** `PUT /api/v1/models/registry` mit `alias` setzt den Alias auf das neue Modell und speichert `model.changed` (altes und neues Modell) im Ereignisspeicher. Der nächste Alias-Aufruf nutzt das neue Modell ohne Neustart. WS-11 hängt noch nicht an diesem Ereignis. T8 (`embeddings`, `models`, `messages`, Alias `test`) war bereits im Code und ist in der Aufgabenliste nachgezogen. T9 (Lasttest) und die Consumer-Umstellung T11–T14 bleiben offen.
 
 ## Stand 16.11.2026
 
