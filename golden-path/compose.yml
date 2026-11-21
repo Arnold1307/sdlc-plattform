@@ -102,36 +102,6 @@ services:
       retries: 30
       start_period: 90s
 
-  openwiki:
-    build:
-      context: ../../openwiki
-      dockerfile: hub/Dockerfile
-    environment:
-      HOST: 0.0.0.0
-      PORT: "8080"
-      GITLAB_BASE_URL: ${GITLAB_BASE_URL:-https://gitlab.example.invalid}
-      GITLAB_TOKEN: ${GITLAB_TOKEN:-glpat-golden-path-placeholder}
-      OPENWIKI_HUB_WEBHOOK_TOKEN: ${OPENWIKI_HUB_WEBHOOK_TOKEN:-golden-path-webhook}
-      OPENWIKI_HUB_DATA_DIR: /data
-      SDLC_OTEL_ENABLED: ${SDLC_OTEL_ENABLED:-true}
-      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318/v1/traces}
-    ports:
-      - "8083:8080"
-    volumes:
-      - gp-openwiki-data:/data
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 20
-      start_period: 40s
-
   # Observability: bestehender Stack aus ../observability, nur mit Profil obs
   otel-collector:
     profiles: ["obs"]
@@ -163,7 +133,6 @@ services:
 volumes:
   gp-speclab-pg:
   gp-actor-pg:
-  gp-openwiki-data:
   gp-tempo-data:
 
 networks:

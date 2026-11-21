@@ -13,7 +13,7 @@ Das ist eine Portfolio-Prüfung mit Code-Stichproben und begrenzten Laufzeitprü
 | Prüfung | Ergebnis | Aussagegrenze |
 |---|---|---|
 | Repository-Status aller 13 Repos | SpecLab/ACTOR: lokale Umnummerierungen; company-mcp: uncommittierter Gateway-Ausbau | Laufender Demo-Stand ist nicht identisch mit dem veröffentlichten Stand |
-| `docker ps` | SpecLab, ACTOR, openwiki und beide Datenbanken healthy; Collector/Tempo laufen | Health sagt nichts über vollständige Fachabläufe oder Export aus |
+| `docker ps` | SpecLab, ACTOR, Alt-Wiki und beide Datenbanken healthy; Collector/Tempo laufen | Health sagt nichts über vollständige Fachabläufe oder Export aus |
 | Golden-Path-Protokoll `2026-11-12T072115Z-f18a7727` | Health 3/3; SpecLab-Anlage/Freigabe/Export angenommen; ACTOR-Import HTTP 201; Tempo-Prüfung fehlgeschlagen | Vorhandener Lauf dieser Sitzung, kein neu behaupteter Gesamt-E2E-Erfolg |
 | `python -m unittest discover -s tests -v` in `golden-path` | 12/12 bestanden | Unit-Tests, einschließlich gemockter Tempo-Antwort; keine echte Dienste-Kette |
 | `mvnw.cmd -q -DskipTests compile` in company-mcp/backend | erfolgreich | Implementierung kompiliert, aber nicht dadurch fachlich abgenommen |
@@ -81,7 +81,7 @@ README/Aufgaben nennen WS-05 T1–T11 erledigt, während der konkrete Trace-Lauf
 | KANON | Herkunftsprüfung importierter Skills | Lizenzprüfung ersetzt keine Herkunftsprüfung |
 | contextchat | fachliche/Datenschutzfreigabe des Eval-Exports | Technischer Export ist keine Freigabe zur Datennutzung |
 | ai-learning | OIDC mit Live-Mandant und Rollen | Medien-/Lernabläufe nicht neu vollständig geprüft |
-| openwiki | ACTOR-Kontextvertrag und beobachtbare Aktualisierung | Health bestätigt; Kontextintegration nicht abgenommen |
+| Alt-Wiki | ACTOR-Kontextvertrag und beobachtbare Aktualisierung | Health bestätigt; Kontextintegration nicht abgenommen |
 | company-brain | auf Drift-Prüfung begrenzter Lieferumfang und eigene Abnahme | Produktgrenze laut Produktkarte; keine neue Laufzeitabnahme |
 | Pontix | Jira-Sidecar im eigenen Integrationspfad abnehmen | ACTOR-Golden-Path belegt Pontix nicht |
 

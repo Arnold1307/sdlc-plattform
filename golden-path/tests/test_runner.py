@@ -31,12 +31,12 @@ class RunnerTests(unittest.TestCase):
                  mock.patch.object(run, "_get_json", return_value=(200, {})):
                 self.assertEqual(run.main(["--check-only"]), 0)
             protocol = json.loads((Path(directory) / "latest-lauf.json").read_text(encoding="utf-8"))
-            self.assertEqual([step["step"] for step in protocol["steps"]], ["health.speclab", "health.actor", "health.openwiki"])
+            self.assertEqual([step["step"] for step in protocol["steps"]], ["health.speclab", "health.actor"])
 
     def test_trace_abnahme_requires_the_pruefstand_service(self):
         payload = {"batches": [
             {"resource": {"attributes": [{"key": "service.name", "value": {"stringValue": name}}]}}
-            for name in ("speclab", "actor", "openwiki-hub")
+            for name in ("speclab", "actor")
         ]}
         results = []
         with mock.patch("steps.trace.fetch_trace", return_value=payload), mock.patch("time.sleep"):

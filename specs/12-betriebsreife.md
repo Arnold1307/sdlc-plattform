@@ -16,7 +16,7 @@ Status: Entwurf · Phase 1 (Sofortmaßnahmen sofort, Rest parallel) · Abhängig
 | company-mcp | master | 12 | origin | GitHub |
 | company-skill-path | feat/user-access-and-admin-bootstrap | kein Upstream-Branch | origin | **keine** |
 | contextchat | main | 15 | origin | GitHub |
-| openwiki | main | 3 | fork | GitHub |
+| Alt-Wiki | main | 3 | fork | GitHub |
 
 Weitere Befunde: ai-learning auf Spring Boot 3.5.16, alle anderen Java-Dienste auf 4.1.x. Kein gemeinsamer Release- oder Rollback-Prozess, kein Incident-Prozess, Sicherheitsscans nur in Pipeline (`pruefstand-sbom`, `security/`). company-brain hat ein offenes npm-Peer-Problem (`--legacy-peer-deps`). Workspace-Dokumente (`PROJEKTSTATUS.md` usw.) sind nicht versioniert.
 

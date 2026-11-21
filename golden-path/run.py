@@ -120,9 +120,9 @@ def main(argv: list[str] | None = None) -> int:
         help="Diff, pruefstand-scan/change/handoff und Review-Feedback (WS-05 T5)",
     )
     parser.add_argument(
-        "--steps-6-7",
+        "--step-6",
         action="store_true",
-        help="Merge Demo-Repo und openwiki-Aktualisierung mit spec_ref (WS-05 T6)",
+        help="Merge Demo-Repo nach main (WS-05 T6); die Wiki-Aktualisierung (Schritt 7) ist offen",
     )
     parser.add_argument(
         "--steps-8",
@@ -140,13 +140,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     if not args.check_only and not any((
-        args.import_demo, args.steps_1_2, args.steps_3_5, args.steps_6_7, args.steps_8,
+        args.import_demo, args.steps_1_2, args.steps_3_5, args.step_6, args.steps_8,
     )):
-        args.steps_1_2 = args.steps_3_5 = args.steps_6_7 = args.steps_8 = True
+        args.steps_1_2 = args.steps_3_5 = args.step_6 = args.steps_8 = True
 
     speclab = _env("SPECLAB_URL", "http://localhost:8081")
     actor = _env("ACTOR_URL", "http://localhost:8082")
-    openwiki = _env("OPENWIKI_URL", "http://localhost:8083")
     tempo = _env("TEMPO_URL", "http://localhost:3200")
     handoff_token = _env("ACTOR_HANDOFF_TOKEN", "golden-path-handoff-token")
     trace_id = _trace_id()
@@ -159,19 +158,19 @@ def main(argv: list[str] | None = None) -> int:
     checks = [
         ("health.speclab", f"{speclab}/actuator/health", f"{speclab}"),
         ("health.actor", f"{actor}/actuator/health", f"{actor}"),
-        ("health.openwiki", f"{openwiki}/healthz", f"{openwiki}"),
     ]
     only_actor = (args.import_demo or args.steps_3_5) and not args.check_trace
-    only_openwiki = (
-        args.steps_6_7
+    only_merge = (
+        args.step_6
         and not args.steps_1_2
         and not args.import_demo
         and not args.steps_3_5
         and not args.check_trace
     )
-    if only_openwiki:
-        checks = [c for c in checks if c[0] == "health.openwiki"]
-    elif only_actor and not args.steps_1_2 and not args.steps_6_7:
+    if only_merge:
+        # Der Merge laeuft lokal im Demo-Repo und braucht keinen Dienst.
+        checks = []
+    elif only_actor and not args.steps_1_2 and not args.step_6:
         checks = [c for c in checks if c[0] == "health.actor"]
 
     for name, health_url, ui_url in checks:
@@ -193,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
         and not args.import_demo
         and not args.steps_1_2
         and not args.steps_3_5
-        and not args.steps_6_7
+        and not args.step_6
         and not args.steps_8
     ):
         _write_out(run_id, trace_id, results)
@@ -309,7 +308,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             if (
                 not args.steps_3_5
-                and not args.steps_6_7
+                and not args.step_6
                 and not args.steps_8
                 and not args.check_trace
             ):
@@ -437,7 +436,7 @@ def main(argv: list[str] | None = None) -> int:
             if not ok:
                 _write_out(run_id, trace_id, results)
                 return 1
-            if not args.steps_6_7 and not args.steps_8 and not args.check_trace:
+            if not args.step_6 and not args.steps_8 and not args.check_trace:
                 _write_out(run_id, trace_id, results)
                 return 0
         except RuntimeError as exc:
@@ -457,77 +456,38 @@ def main(argv: list[str] | None = None) -> int:
             _write_out(run_id, trace_id, results)
             return 1
 
-    if args.steps_6_7:
-        from steps.wiki import run_steps_6_to_7
+    if args.step_6:
+        from steps.merge import run_step_6
 
-        pause_if_requested(args.pause, "wiki.merge_and_update", openwiki)
+        pause_if_requested(args.pause, "merge.main", actor)
         started = time.perf_counter()
         try:
-            wiki_result = run_steps_6_to_7(
-                ROOT,
-                openwiki_url=openwiki,
-                trace_id=trace_id,
-                out_dir=OUT_DIR,
-            )
-            wiki = wiki_result.get("wiki") or {}
-            spec_meta = wiki_result.get("spec_meta") or {}
-            stored = wiki.get("spec_ref") or {}
-            match = (
-                stored.get("ref") == spec_meta.get("ref")
-                and str(stored.get("version")) == str(spec_meta.get("version"))
-                and stored.get("checksum") == spec_meta.get("checksum")
-            )
+            merged = run_step_6(ROOT, out_dir=OUT_DIR)
             results.append(
                 {
-                    "step": "wiki.merge",
+                    "step": "merge.main",
                     "status": "accepted",
                     "http_status": 200,
                     "duration_ms": int((time.perf_counter() - started) * 1000),
                     "detail": {
-                        "baseSha": wiki_result.get("base_sha"),
-                        "mergeSha": wiki_result.get("merge_sha"),
-                        "workdir": wiki_result.get("workdir"),
+                        "baseSha": merged.get("base_sha"),
+                        "mergeSha": merged.get("merge_sha"),
+                        "workdir": merged.get("workdir"),
                     },
                     "event_id": None,
                     "receipt": None,
                     "at": _now(),
                 }
             )
-            results.append(
-                {
-                    "step": "wiki.openwiki_update",
-                    "status": "accepted" if match else "failed",
-                    "http_status": wiki.get("http_status"),
-                    "duration_ms": 0,
-                    "detail": {
-                        "projectId": wiki.get("project_id"),
-                        "path": wiki.get("path"),
-                        "sha": wiki.get("sha"),
-                        "changedSince": wiki.get("changedSince"),
-                        "spec_ref": stored,
-                        "expected": spec_meta,
-                    },
-                    "event_id": wiki.get("event_id"),
-                    "receipt": wiki.get("receipt"),
-                    "at": _now(),
-                }
-            )
-            print(f"  wiki.merge: accepted ({wiki_result.get('merge_sha')})")
-            print(
-                f"  wiki.openwiki_update: {'accepted' if match else 'failed'} "
-                f"(changedSince={wiki.get('changedSince')})"
-            )
-            if not match:
-                _write_out(run_id, trace_id, results)
-                return 1
+            print(f"  merge.main: accepted ({merged.get('merge_sha')})")
             if not args.steps_8 and not args.check_trace:
                 _write_out(run_id, trace_id, results)
                 return 0
-            merge_sha_for_release = wiki_result.get("merge_sha")
+            merge_sha_for_release = merged.get("merge_sha")
         except RuntimeError as exc:
             results.append(
                 {
-                    "step": "wiki.steps_6_to_7",
+                    "step": "merge.main",
                     "status": "failed",
                     "http_status": 0,
                     "duration_ms": int((time.perf_counter() - started) * 1000),

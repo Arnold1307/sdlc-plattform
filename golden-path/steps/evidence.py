@@ -150,7 +150,7 @@ def check_ak1(document: Mapping[str, Any]) -> tuple[list[str], list[dict[str, An
     if not any(_has_cost(usage) for usage in document.get("ai_usage") or []):
         fail("cost", "AK-1: kein llm.run mit Kosten (ai_usage mit cost_eur) im Nachweis")
     if not document.get("knowledge"):
-        fail("knowledge", "AK-1: keine openwiki-Seite (knowledge) im Nachweis")
+        fail("knowledge", "AK-1: keine Wiki-Seite (knowledge, wiki.updated von company-brain) im Nachweis")
 
     demo_subjects = {
         f"{c.get('task_ref')} / {(c.get('merge') or {}).get('commit')}" for c in demo_changes

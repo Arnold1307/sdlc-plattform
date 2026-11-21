@@ -13,7 +13,7 @@ Stand: 10.11.2026. Belege zu AK-1 bis AK-3 aus Spec `specs/02-trace-und-observab
 |---|---|---|
 | SpecLab | T3 | `TracingIntegrationTest` (traceparent, Baggage, outbound RestClient) |
 | ACTOR | T3 + T8 | `TracingIntegrationTest`; `ReceiptServiceTraceTest` setzt Span aus `X-SDLC-Trace-Id` ohne `traceparent` |
-| openwiki hub | T6 | `telemetry.test.ts` + Hub-Suite: Request mit `traceparent` → Log mit derselben `trace_id`; `GET /metrics` |
+| Alt-Wiki-Hub | T6 | `telemetry.test.ts` + Hub-Suite: Request mit `traceparent` → Log mit derselben `trace_id`; `GET /metrics` |
 | Pipeline | T7 | `tests/test_telemetry.py` (9) + Handoff-Regression: `TRACEPARENT` → gleiche `trace_id` outbound; Extra `pruefstand-prototype[otel]` |
 | Weitere Java-Dienste | T4 | bewusst zurückgestellt (WS-18) |
 | ai-learning | T5 | wartet auf Boot-4.1 |
@@ -28,7 +28,7 @@ Screenshots und Tempo-Links werden hier ergänzt, sobald der gemeinsame Lauf dok
 
 ## Eingrenzung der Exportkette, 13.11.2026
 
-Die Compose-Konfigurationen wurden so angepasst, dass Golden Path und Observability dasselbe Docker-Netz sdlc-observability_default verwenden. OpenWiki-Telemetrie ist im Golden-Path-Compose standardmäßig aktiviert. docker compose config -q wurde für beide Dateien ausgeführt. Der Docker-Daemon war in dieser Sitzung nicht erreichbar (Zugriff auf docker_engine verweigert); DNS, tatsächlicher OTLP-Export und Tempo-Abfrage konnten daher nicht live geprüft werden. WS-02 T9 und WS-19 T2 bleiben bis zu diesem Lauf offen.
+Die Compose-Konfigurationen wurden so angepasst, dass Golden Path und Observability dasselbe Docker-Netz sdlc-observability_default verwenden. Alt-Wiki-Telemetrie ist im Golden-Path-Compose standardmäßig aktiviert. docker compose config -q wurde für beide Dateien ausgeführt. Der Docker-Daemon war in dieser Sitzung nicht erreichbar (Zugriff auf docker_engine verweigert); DNS, tatsächlicher OTLP-Export und Tempo-Abfrage konnten daher nicht live geprüft werden. WS-02 T9 und WS-19 T2 bleiben bis zu diesem Lauf offen.
 
 ## Trace-Abnahme Golden Path, 13.11.2026 (WS-02 T9 / WS-05 T9)
 
@@ -37,7 +37,7 @@ Die Compose-Konfigurationen wurden so angepasst, dass Golden Path und Observabil
 - Lauf: `golden-path/out/2026-11-13T185042Z-45b09a3f-lauf.json`, `trace_id=45b09a3f7d514c85936b37a1a54a46ed`
 - Befehl: `./out/runtime-venv/Scripts/python.exe run.py --check-trace` (Exit 0)
 - Tempo: `GET /api/traces/45b09a3f7d514c85936b37a1a54a46ed` → HTTP 200, gesichert als `golden-path/out/2026-11-13T185042Z-45b09a3f-tempo-trace.json`
-- Dienste im Trace: `speclab`, `actor`, `openwiki-hub`, `pruefstand` (`missing=[]`)
+- Dienste im Trace: `speclab`, `actor`, `Alt-Wiki-Hub`, `pruefstand` (`missing=[]`)
 
 **Ursache des vorherigen Fehlens von `pruefstand`:** Der Host-Exporter des Prüfstands erhielt `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318/v1/traces`. Der OTLP-Exporter hängt `/v1/traces` selbst an, daher ging der Export nach `…/v1/traces/v1/traces` und der Collector antwortete mit HTTP 404 (`Failed to export spans batch code: 404`). Korrektur: `golden-path/steps/review.py` übergibt nur die Basis-URL (`_otlp_base_endpoint`). Reproduktion vorher/nachher mit einem `cli_span`-Aufruf: 404 bzw. Tempo-Trace HTTP 200. Regressionstest: `tests/test_review_runtime.py::test_host_exporter_gets_base_endpoint_because_otlp_appends_the_traces_path`.
 

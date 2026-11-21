@@ -63,7 +63,7 @@
 
 **Files:** `golden-path/steps/review.py`, `steps/trace.py`, `run.py`, Tests, Compose, `.github/workflows/golden-path.yml`; Pipeline-Telemetrie aus dem vorhandenen lokalen `main`.
 
-**Interfaces:** `TRACEPARENT`, OTLP-Export, Tempo `/api/traces/{traceId}`, `factory-spec/v1`, ACTOR-Receipt, openwiki `spec_ref`.
+**Interfaces:** `TRACEPARENT`, OTLP-Export, Tempo `/api/traces/{traceId}`, `factory-spec/v1`, ACTOR-Receipt, Alt-Wiki `spec_ref`.
 
 - [ ] Tests für Quellpfade, sichere Demo-Arbeitsverzeichnisse, Trace-Weitergabe und vollständige Standardausführung ergänzen und rot ausführen.
 - [ ] Bereits implementierte Pipeline-Telemetrie/Replays gezielt mit dem aktuellen Checkout integrieren; keinen Branchwechsel erzwingen.

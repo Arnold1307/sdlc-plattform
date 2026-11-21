@@ -169,7 +169,7 @@ class MainTest(ProbeTestBase):
     def test_echte_slo_dateien_liefern_probe_ziele_ohne_netzwerk(self):
         targets = probe.targets_from_dir(OBS_DIR / "slo")
         names = sorted({t["service"] for t in targets})
-        self.assertEqual(names, ["actor", "company-mcp", "openwiki-hub", "speclab"])
+        self.assertEqual(names, ["actor", "company-brain", "company-mcp", "speclab"])
         self.assertTrue(all(t["url"].startswith("http://localhost:") for t in targets if t["check"] == "health"))
 
 
