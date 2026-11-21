@@ -55,7 +55,7 @@ Reihenfolge nach Abhängigkeit, je Repo eigener Commit:
 
 1. **company-mcp** Gateway `llm.run` (T4, Teil): Ereignis über die Outbox ausgeben.
 2. **SpecLab** `spec.approved` (an `SpecApproved` hängen) und ACTOR `task.*`, `review.feedback`, `merge.approved` (T4). Je ein Test: Domänenereignis → Outbox-Eintrag mit `spec_ref` und `trace_id`.
-3. **Pipeline** `review.completed` in `handoff_cli` und **openwiki** `wiki.updated` (T5). Bei Fehler Datei in `out/`.
+3. **Pipeline** `review.completed` in `handoff_cli` und **Alt-Wiki** `wiki.updated` (T5). Bei Fehler Datei in `out/`.
 
 Wichtig: SpecLab und ACTOR haben uncommittete Änderungen. Diese Phase erst nach Commit-Freigabe, sonst mischen sich Änderungen.
 

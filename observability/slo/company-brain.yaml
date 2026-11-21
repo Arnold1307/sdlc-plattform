@@ -1,0 +1,19 @@
+# SLO-Ziele company-brain (WS-23 T1, A-1). VORSCHLAG: Zielwerte sind nicht vereinbart.
+# Zentral in observability/slo/ statt im Repo des Dienstes (Abweichung, siehe observability/README.md).
+# company-brain lokal auf Host-Port 8083 starten: OPEN_BRAIN_HTTP_PORT=8083 docker compose up -d
+service: company-brain
+window: 28d
+metrics:
+  requests_total: http_server_requests_seconds_count
+  requests_bucket: http_server_requests_seconds_bucket
+  error_selector: 'status=~"5.."'
+objectives:
+  availability:
+    target: 0.995          # Startwert laut Spec A-1
+  latency:
+    target: 0.95           # Anteil Anfragen unter Schwelle (entspricht p95)
+    threshold_seconds: 0.5 # VORSCHLAG
+probe:
+  health_url: http://localhost:8083/actuator/health
+  functional_url: http://localhost:8083/api/search
+  functional_expect: 401   # Endpunkt ist authentifiziert; 401 zeigt Routing und Security an

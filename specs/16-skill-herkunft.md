@@ -8,7 +8,7 @@ KANON soll die einzige Schreibstelle für Skills werden (WS-08, ADR-001). Die Li
 
 Ohne Herkunft kann eine übernommene Datei die Quelle der Wahrheit werden, obwohl Repo, Commit und Lizenz nicht zusammenpassen. company-mcp liefert bereits per Sync aus. Drei Speicher bleiben parallel beschreibbar, bis WS-08 T6–T8 läuft. Diese Spec ändert die Speicherrollen nicht. Sie setzt die Prüfung davor.
 
-Der Prüfstand kann Team-Regeln aus company-skill-path, company-mcp und lokalem OpenWiki lesen. Welche Quelle verbindlich ist, ist offen (`company-mcp/TODO.md`, `Pipeline/TODO.md`).
+Der Prüfstand kann Team-Regeln aus company-skill-path, company-mcp und einem lokalen Code-Wiki-Ordner (`wiki/`, `PRUEFSTAND_WIKI_DIR`) lesen. Welche Quelle verbindlich ist, ist offen (`company-mcp/TODO.md`, `Pipeline/TODO.md`).
 
 ## Ziel
 

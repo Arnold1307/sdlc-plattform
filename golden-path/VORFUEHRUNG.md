@@ -1,6 +1,6 @@
 # Golden Path – Vorführung (ca. 5 Minuten)
 
-Kurzablauf SpecLab → ACTOR → Prüfstand → openwiki mit Empfangsbestätigungen.
+Kurzablauf SpecLab → ACTOR → Prüfstand → Merge → Release mit Empfangsbestätigungen.
 
 ## Vorbereitung (einmal)
 
@@ -19,22 +19,22 @@ $env:SDLC_OTEL_ENABLED = "true"
 docker compose --profile obs --env-file .env up -d --wait
 ```
 
-Ports: SpecLab `8081`, ACTOR `8082`, openwiki `8083`, Tempo `3200`.
+Ports: SpecLab `8081`, ACTOR `8082`, Tempo `3200`.
 
 ## Vorführlauf mit Pause
 
 Nach jedem Schritt URL zeigen und Enter drücken:
 
 ```powershell
-python run.py --import-demo --steps-3-5 --steps-6-7 --steps-8 --pause
+python run.py --import-demo --steps-3-5 --step-6 --steps-8 --pause
 ```
 
 Was der Zuschauer sieht:
 
-1. **Health** – drei Dienste erreichbar  
+1. **Health** – zwei Dienste erreichbar (SpecLab, ACTOR)  
 2. **Import** – factory-spec nach ACTOR, Receipt `ACCEPTED`, eindeutige `ref` (`…-gp-<stamp>`)  
 3. **Review** – Diff/Scan/Change, Handoff `delivered`, Review-Feedback `accepted` (Demo-Befund dismissed)  
-4. **Wiki** – Merge im Demo-Repo, openwiki-Seite mit `spec_ref`  
+4. **Merge** – Feature im Demo-Repo nach `main` gemergt (Wiki-Seite in company-brain noch offen)  
 5. **Release** – simuliertes `release.deployed`, Protokoll gegen Schema ok  
 
 Protokoll: `out/latest-lauf.json`.
@@ -45,7 +45,7 @@ Protokoll: `out/latest-lauf.json`.
 python run.py --check-trace
 ```
 
-In Tempo (`http://localhost:3200`) den `trace_id` aus der Konsolenausgabe suchen: Spans von `speclab`, `actor`, `openwiki-hub`.
+In Tempo (`http://localhost:3200`) den `trace_id` aus der Konsolenausgabe suchen: Spans von `speclab`, `actor` und, falls instrumentiert, `pruefstand`.
 
 ## Abbruch zeigen (AK-3)
 

@@ -9,8 +9,7 @@ if (-not (Get-Command curl.exe -ErrorAction SilentlyContinue)) {
 }
 $checks = @(
     @{ Name = 'SpecLab'; Url = 'http://localhost:8081/actuator/health' },
-    @{ Name = 'ACTOR'; Url = 'http://localhost:8082/actuator/health' },
-    @{ Name = 'OpenWiki'; Url = 'http://localhost:8083/healthz' }
+    @{ Name = 'ACTOR'; Url = 'http://localhost:8082/actuator/health' }
 )
 $failed = [System.Collections.Generic.List[string]]::new()
 
@@ -29,12 +28,10 @@ foreach ($check in $checks) {
             continue
         }
 
-        if ($check.Name -ne 'OpenWiki') {
-            $body = $bodyText | ConvertFrom-Json
-            if ($body.status -ne 'UP') {
-                $failed.Add("$($check.Name): health status is '$($body.status)'")
-                continue
-            }
+        $body = $bodyText | ConvertFrom-Json
+        if ($body.status -ne 'UP') {
+            $failed.Add("$($check.Name): health status is '$($body.status)'")
+            continue
         }
         Write-Output "$($check.Name): healthy ($($check.Url))"
     }

@@ -23,7 +23,7 @@ SDLC-Portfolio-Prüfung, 12.11.2026, lokale Arbeitsstände
    Theme contrast OK (22 pairs, light and dark).
 
 5. Laufende Container
-   docker ps: SpecLab, ACTOR, openwiki und zwei Datenbanken healthy.
+   docker ps: SpecLab, ACTOR, Alt-Wiki und zwei Datenbanken healthy.
    Collector und Tempo laufen. Ein laufender Prozess ist kein Exportnachweis.
    docker port sdlc-golden-path-tempo-1: keine Ausgabe.
    docker compose logs --tail 12 otel-collector:
@@ -39,8 +39,8 @@ SDLC-Portfolio-Prüfung, 12.11.2026, lokale Arbeitsstände
 
 7. Vorhandener Golden-Path-Lauf dieser Sitzung, nicht erneut als Gesamtprüfung ausgeführt
    out/2026-11-12T072115Z-f18a7727-lauf.json
-   Health: SpecLab/ACTOR/openwiki accepted.
+   Health: SpecLab/ACTOR/Alt-Wiki accepted.
    SpecLab create_approve_export accepted; ACTOR import accepted HTTP 201.
-   trace.tempo failed: services=[], missing=speclab/actor/openwiki.
+   trace.tempo failed: services=[], missing=speclab/actor/Alt-Wiki.
 
 Es wurden im Rahmen dieser Analyse keine Produktfehler behoben und keine Änderungen gepusht.

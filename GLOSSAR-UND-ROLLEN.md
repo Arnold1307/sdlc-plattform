@@ -196,7 +196,7 @@ Jeder Punkt ist im Nachweis prüfbar (WS-06). Die Spalte „Lücke“ nennt den 
 | G3-6 | Die KI-Nutzung ist vollständig, Kosten je Spec summiert. | `ai_usage[]` (`cost_eur`) | kein Code |
 | G3-7 | `sdlc-evidence verify` ist ohne Fehler, `previous_hash` ist gesetzt außer beim ersten Nachweis. | `integrity.hash`, `integrity.previous_hash` | CLI-Ergebnis `HASH_MISMATCH` (WS-06 AK-3), kein Schema-Code |
 | G3-8 | Eine Rollback-Probe in `staging` ist vor dem ersten Produktiv-Release protokolliert (WS-22 A-6). | Feld fehlt im Schema | kein Code |
-| G3-9 | Wiki-Seiten zur Änderung sind mit Revision im Nachweis (openwiki). | `knowledge[]` | kein Code |
+| G3-9 | Wiki-Seiten zur Änderung sind mit Revision im Nachweis (company-brain). | `knowledge[]` | kein Code |
 
 ---
 

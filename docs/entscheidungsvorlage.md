@@ -300,7 +300,6 @@ Alle 13 Einträge haben in `catalog.yaml` `owner: "zu benennen"` (KAT). Hier kei
 | ACTOR (liefern, aktiv) | | | |
 | Pontix (liefern, aktiv) | | | |
 | Prüfstand, Ordner Pipeline (liefern, aktiv) | | | |
-| openwiki (wissen, aktiv) | | | |
 | company-brain (wissen, Entwurf) | | | |
 | contextchat (wissen, lokal) | | | |
 | company-skill-path (regel-modell, lokal) | | | |
@@ -316,7 +315,7 @@ Die Fakten stammen aus `catalog.yaml` und `PROJEKTSTATUS.md`. Die Remotes liegen
 
 | Nr | Punkt | Fakt (Quelle) | Vorschlag | Entscheidung | Datum | Entscheidende Rolle |
 |---|---|---|---|---|---|---|
-| R-1 | **openwiki**: Ziel-Remote | Zwei Remotes: `origin` (langchain-ai/openwiki) und `fork` (Arnold1307/openwiki). Im Katalog steht „unbekannt“ (KAT openwiki). Ein Upstream-Worktree wurde bereinigt (PS, Nachtrag). | Fork als Push-Ziel festlegen, `origin` als Upstream für den Abgleich. Danach den Katalog-Eintrag eindeutig setzen. | | | zu benennen |
+| R-1 | **Alt-Wiki**: Ziel-Remote *(erledigt: Repo archiviert, aus Katalog und Workspace entfernt, 21.11.2026)* | Zwei Remotes: `origin` (Upstream) und `fork` (eigener Fork). Im Katalog stand „unbekannt“. Ein Upstream-Worktree wurde bereinigt (PS, Nachtrag). | Fork als Push-Ziel festlegen, `origin` als Upstream für den Abgleich. Danach den Katalog-Eintrag eindeutig setzen. | | | zu benennen |
 | R-2 | **Pontix**: Remote bestätigen | Ordner `Pontix`, Remote `Arnold1307/veritas`. Der Katalog-Kommentar lautet „Bitte bestätigen“ (KAT Pontix). | Bestätigen, dass `veritas` das Repo ist. Katalog anpassen. | | | zu benennen |
 | R-3 | **Zugang zu `Arnold1307` (historischer Blocker)** | Zum Stand 13.11. scheiterten Pushes zu `Pruefstand`, `veritas` und `sdlc-contracts`. Der Quellcommit `sdlc-contracts` 2.0.0 ist inzwischen auf `main`; die anderen zwei Ziele wurden hier nicht erneut geprüft. | Remote-URLs nicht ungeprüft ändern. `v2.0.0`-Tag-Strategie separat entscheiden. | | | zu benennen (Zugang zum Konto) |
 | R-4 | **ACTOR**: Commit-Freigabe | 5 uncommittete Dateien (PS Blocker 3). Backend-Teststand lokal 167 grün (PÜ 2). | Commit auf einen Branch, Tests laufen lassen, dann Merge. Nicht direkt auf `main`. | | | zu benennen |
@@ -410,7 +409,7 @@ Diese Liste beschreibt nur, was sich nach einer Entscheidung ändern würde. Umg
 
 | Punkt | Dateien und Aufgaben, die sich ändern |
 |---|---|
-| R-1, R-2 | `catalog.yaml` (`repo_remote` für openwiki und Pontix). Git-Remotes nur nach Freigabe |
+| R-1, R-2 | `catalog.yaml` (`repo_remote` für Pontix; Alt-Wiki entfällt). Git-Remotes nur nach Freigabe |
 | R-3 | Keine Datei. Ursache klären, danach Push `sdlc-contracts`, Tag, dann Pontix-`main` |
 | R-4 bis R-6 | Commit auf Branch in ACTOR, ai-learning, contextchat. Kein Merge ohne Test |
 | R-7 | Pipeline-Stash: Wiederherstellung auf Branch, dann Commit oder Verwerfen. Keine Änderung an `main` |

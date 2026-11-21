@@ -4,7 +4,7 @@ Status: Entwurf · Phase 1 · Abhängigkeiten: WS-01 (Ereignis-Umschlag mit `tra
 
 ## Problem
 
-Nur Pontix hat Micrometer/Prometheus (`jira-agent-sidecar/pom.xml`). Kein Dienst führt eine gemeinsame Kennung über Systemgrenzen. Ein Durchlauf SpecLab → ACTOR → Prüfstand → openwiki lässt sich weder verfolgen noch messen – genau das soll der Golden Path (WS-05) aber belegen.
+Nur Pontix hat Micrometer/Prometheus (`jira-agent-sidecar/pom.xml`). Kein Dienst führt eine gemeinsame Kennung über Systemgrenzen. Ein Durchlauf SpecLab → ACTOR → Prüfstand → company-brain lässt sich weder verfolgen noch messen – genau das soll der Golden Path (WS-05) aber belegen.
 
 ## Ziel
 
@@ -13,7 +13,7 @@ Jeder Aufruf und jedes Ereignis in der Kette trägt einen W3C-Trace-Kontext und 
 ## Anforderungen
 
 - **A-1** Alle Java-Dienste (SpecLab, ACTOR, KANON, company-mcp, company-skill-path, contextchat, ai-learning, company-brain, Pontix) nutzen Micrometer Tracing mit OpenTelemetry-Bridge und OTLP-Export. Abtastrate konfigurierbar (`SDLC_TRACE_SAMPLING`, Standard `1.0` in Dev, `0.1` in Prod).
-- **A-2** Node-Dienste (openwiki hub) nutzen `@opentelemetry/sdk-node` mit Auto-Instrumentation für HTTP.
+- **A-2** Node-Dienste nutzen `@opentelemetry/sdk-node` mit Auto-Instrumentation für HTTP. (Seit der Stilllegung des Alt-Wikis gibt es im Golden Path keinen Node-Dienst mehr; company-brain fällt unter A-1.)
 - **A-3** Pipeline (Python-CLI) erzeugt pro Lauf einen Span und übernimmt einen eingehenden Kontext aus der Umgebungsvariable `TRACEPARENT` (für CI-Aufrufe) oder erzeugt einen neuen.
 - **A-4** Ausgehende HTTP-Aufrufe zwischen den Diensten senden `traceparent`. Ereignisse (`sdlc-event/v1`) tragen `trace_id`; Empfänger setzen den Kontext daraus fort.
 - **A-5** Die Spec-Referenz läuft als W3C-Baggage `sdlc.spec_ref=<ref>@<version>` mit und wird als Span-Attribut `sdlc.spec_ref` gesetzt. Damit lassen sich alle Traces einer Spec filtern.

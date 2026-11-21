@@ -1,4 +1,4 @@
-# Runbook: openwiki-hub
+# Runbook: company-brain
 
 Vorlage nach WS-23 A-6. Eine Datei je Dienst. Platzhalter in doppelt geschweiften Klammern ersetzen. Nichts Erfundenes eintragen: fehlende Angaben bleiben als `[offen: ...]` stehen.
 
@@ -6,12 +6,12 @@ Vorlage nach WS-23 A-6. Eine Datei je Dienst. Platzhalter in doppelt geschweifte
 
 | Feld | Wert |
 |---|---|
-| Dienst | openwiki-hub |
+| Dienst | company-brain |
 | Besitzer | [Besitzer: offen] |
 | Bereitschaftsrotation | [offen: Entscheidung Bereitschaftswerkzeug in WS-10 T1] |
-| Dashboard | http://localhost:3000/d/sdlc-slo-openwiki-hub (lokal; produktiv offen) |
-| Service-Ziele | `observability/slo/openwiki-hub.yaml` (Vorschlag, nicht vereinbart) |
-| Alarmregeln | `observability/alerting/rules/slo-openwiki-hub.yml` (erzeugt) |
+| Dashboard | http://localhost:3000/d/sdlc-slo-company-brain (lokal; produktiv offen) |
+| Service-Ziele | `observability/slo/company-brain.yaml` (Vorschlag, nicht vereinbart) |
+| Alarmregeln | `observability/alerting/rules/slo-company-brain.yml` (erzeugt) |
 | Eskalation | [offen] |
 
 ## Häufige Alarme und Erstmaßnahmen
@@ -20,7 +20,7 @@ Vorlage nach WS-23 A-6. Eine Datei je Dienst. Platzhalter in doppelt geschweifte
 
 Ausgelöst, wenn der Scrape eine Minute lang fehlschlägt. Burn-Rate-Alarme dieses Dienstes sind dann unterdrückt.
 
-1. Health-URL prüfen: `http://localhost:8083/healthz`. Antwort, Status und Dauer notieren.
+1. Health-URL prüfen: `http://localhost:8083/actuator/health`. Antwort, Status und Dauer notieren.
 2. Prozess oder Container prüfen (siehe Dienst-Abschnitt unten).
 3. Letzte Logs prüfen. Trace-IDs aus Loki (Label `trace_id`) mit Tempo verknüpfen.
 4. Letzte Deploys im Dashboard (Annotation `release.deployed`) gegenprüfen: liegt der Ausfall nach einem Deploy?
@@ -48,11 +48,13 @@ Nur Dashboard, keine Benachrichtigung. Bei Bedarf im Dashboard beobachten.
 
 ## Dienst-spezifische Hinweise
 
-- Host-Port 8083 (Container-Port 8080), Compose `sdlc-plattform/golden-path/compose.yml`, Dienst `openwiki`.
-- Daten liegen im Volume `gp-openwiki-data`. Ein Neustart ohne Volume-Löschung ist unbedenklich.
-- Status: `docker compose -f golden-path/compose.yml ps openwiki`
-- Logs: `docker compose -f golden-path/compose.yml logs --tail 200 openwiki`
-- Zugangsdaten für GitLab kommen aus der lokalen `.env`. Sie gehören nicht in dieses Runbook.
+- Host-Port 8083 (Container-Port 8080), Compose `company-brain/docker-compose.yml`, Dienst `app`; lokal mit `OPEN_BRAIN_HTTP_PORT=8083` starten, damit Prometheus und Probe den Dienst finden.
+- Abhängigkeit: Datenbank `db` (PostgreSQL 17 mit `pgvector`). Erst prüfen, ob die Datenbank gesund ist.
+- Status: `docker compose -f company-brain/docker-compose.yml ps app db`
+- Logs: `docker compose -f company-brain/docker-compose.yml logs --tail 200 app`
+- Fachlicher Endpunkt für die Prüfung: `/api/search` (401 erwartet, ohne Anmeldung).
+- Metriken: `/actuator/prometheus` verlangt die Rolle `ADMIN`. Ein authentifizierter Scrape ist noch offen (wie bei SpecLab).
+- company-brain ist nicht Teil des Golden Path; der Wiki-Schritt (Schritt 7) ist dort offen.
 
 ## Eskalation und Incident
 

@@ -17,7 +17,7 @@ Betroffen sind heute alle Endpunkte, die `ServiceTokenGuard` nutzen:
 
 | Endpunkt | Absender (Beispiel) | Zweck |
 |---|---|---|
-| `POST /api/v1/events` | geplant: ACTOR, SpecLab, openwiki, Golden Path, Prüfstand (heute noch ohne Absender, WS-06 T4/T5) | Ereignisse für den Nachweis |
+| `POST /api/v1/events` | geplant: ACTOR, SpecLab, company-brain, Golden Path, Prüfstand (heute noch ohne Absender, WS-06 T4/T5) | Ereignisse für den Nachweis |
 | `/llm/v1/*` (Chat, Embeddings, Messages, Modelle) | Dienste mit Modellaufrufen | Gateway mit Budget und Ledger |
 | `POST /analytics/kosten` | Agenten-Laufzeit | Kosten je Lauf |
 | `POST /api/v1/incidents/webhook` | Alertmanager | Alarm als Ereignis |
@@ -46,7 +46,7 @@ Die Spalte „Empfänger“ folgt WS-04 A-3: Dort ist der Empfänger angegeben, 
 | Agenten-Laufzeit | `ledger.write` | company-mcp | Token für `POST /analytics/kosten` |
 | Gateway-Konsumenten | `llm.invoke` | company-mcp Gateway | (neu) |
 | Prüfstand | `rule.propose` | company-skill-path | Service-Token und Dienst-Benutzer von company-skill-path |
-| offen (ACTOR oder Prüfstand, WS-04 nennt keinen Absender) | `wiki.update` | openwiki | (neu) |
+| offen (ACTOR oder Prüfstand, WS-04 nennt keinen Absender) | `wiki.update` | company-brain | (neu) |
 | Dienste mit Ereignissen | `events.write` | company-mcp Ereignisspeicher | (neu) |
 | Alertmanager | **fehlt in WS-04** | company-mcp | Alarm-Webhook (offene Entscheidung O6) |
 

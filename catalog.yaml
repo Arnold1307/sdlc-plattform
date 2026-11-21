@@ -141,26 +141,6 @@ projekte:
     runbook: "observability/runbooks/pruefstand.md"
     dashboard: "observability/dashboards/sdlc-slo-pruefstand.json"
 
-  openwiki:
-    name: "openwiki"
-    ordner: "openwiki"
-    rolle_in_kette: "wissen"
-    stack:
-      - "TypeScript"
-      - "Node"
-      - "React"
-    # Konsolidiert in company-brain (ADR-003, 16.11.2026); auf GitHub archiviert. Lokaler Ordner bleibt,
-    # weil golden-path/compose.yml openwiki noch aus ../../openwiki baut.
-    repo_remote: "https://github.com/Arnold1307/openwiki.git"
-    vertraege: []
-    produziert_ereignisse: []
-    konsumiert_ereignisse: []
-    owner: "zu benennen"
-    status: "archiviert"
-    slo: ""
-    runbook: ""
-    dashboard: ""
-
   company-brain:
     name: "company-brain"
     ordner: "company-brain"
@@ -170,16 +150,17 @@ projekte:
       - "Spring Boot 4.1"
       - "Modulith"
       - "React 19"
-    # Einheitliche Wissens-Plattform (ADR-003, 16.11.2026): vereint openwiki, company-brain und contextchat.
+    # Einheitliche Wissens-Plattform (ADR-003, 16.11.2026): vereint das fruehere Code-Wiki, company-brain und contextchat.
+    # Das fruehere Code-Wiki-Repo ist archiviert und aus dem Katalog entfernt (21.11.2026).
     repo_remote: "https://github.com/Arnold1307/company-brain.git"
     vertraege: []
     produziert_ereignisse: []
     konsumiert_ereignisse: []
     owner: "zu benennen"
     status: "aktiv"
-    slo: "observability/slo/openwiki-hub.yaml"
-    runbook: "observability/runbooks/openwiki-hub.md"
-    dashboard: "observability/dashboards/sdlc-slo-openwiki-hub.json"
+    slo: "observability/slo/company-brain.yaml"
+    runbook: "observability/runbooks/company-brain.md"
+    dashboard: "observability/dashboards/sdlc-slo-company-brain.json"
 
   contextchat:
     name: "contextchat"

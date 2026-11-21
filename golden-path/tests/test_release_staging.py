@@ -32,21 +32,10 @@ BASE_SHA = "3a7d1e0f5b2c4d6e8f9a0b1c2d3e4f5a6b7c8d9e"
 MERGE_SHA = "9f2c4a1b7e3d5f60a1b2c3d4e5f60718293a4b5c"
 EVIDENCE_PATH = "/api/v1/evidence/releases/v1.4.0"
 SPEC_META = {"ref": "SPEC-GP-PASSWD", "version": 1, "checksum": "sha256:" + "c" * 64}
-WIKI_RESULT = {
+MERGE_RESULT = {
     "base_sha": BASE_SHA,
     "merge_sha": MERGE_SHA,
     "workdir": "out/fake-workdir",
-    "spec_meta": SPEC_META,
-    "wiki": {
-        "spec_ref": SPEC_META,
-        "http_status": 200,
-        "project_id": "p-1",
-        "path": "passwd_reset.md",
-        "sha": MERGE_SHA,
-        "changedSince": True,
-        "event_id": None,
-        "receipt": None,
-    },
 }
 
 
@@ -169,7 +158,7 @@ class ReleaseStagingTests(unittest.TestCase):
         self._patches = [
             mock.patch.object(run, "OUT_DIR", self.out_dir),
             mock.patch.object(run, "_get_json", return_value=(200, {})),
-            mock.patch("steps.wiki.run_steps_6_to_7", return_value=WIKI_RESULT),
+            mock.patch("steps.merge.run_step_6", return_value=MERGE_RESULT),
         ]
         for patch in self._patches:
             patch.start()
@@ -187,7 +176,7 @@ class ReleaseStagingTests(unittest.TestCase):
         buffer = io.StringIO()
         with mock.patch.dict(os.environ, base, clear=True):
             with redirect_stdout(buffer):
-                code = run.main(argv or ["--steps-6-7", "--steps-8"])
+                code = run.main(argv or ["--step-6", "--steps-8"])
         return code, buffer.getvalue()
 
     def _latest_release_step(self) -> dict:

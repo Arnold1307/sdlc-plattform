@@ -20,7 +20,7 @@ Die Aufgaben koordinieren bestehende Arbeitsbereiche. Technische Umsetzung bleib
 | T8 | P1 | WS-06/09: Release-Nachweis in company-mcp als vertikalen Pilotumfang implementieren | T3/T4, Gateway soweit benötigt | AK-6; exakte Versionen, fehlende Belege, Exportrechte |
 | T9 | P1 | WS-08/16/04/12: Skill-Bundle-Erhaltung/Herkunft, Dienstidentitäten, Live-SSO, Backup/Restore vor jeweiligem produktiven Cutover abnehmen | freigegebene Zielumgebung | dokumentierte Integrationsfälle und Restore-Protokoll; keine Annahme aus README |
 | T10 | P2 | WS-07/11/14/17: Pilotfall-Auswahl und Datenschutzfreigabe, Ausgangsmessung, Modell-/Skill-Vergleich, Ergebnisbericht | T8 und Freigaben | AK-8; Fallzahl, Methode, Kosten, Grenzen |
-| T11 | P2 | SpecLab/ACTOR/openwiki: Änderungsauswirkungen aus stabilen Kriterien-/Artefakt-IDs anzeigen | T8 und geeignete Zuordnungen | AK-7; unbekannte Beziehungen explizit |
+| T11 | P2 | SpecLab/ACTOR/Alt-Wiki: Änderungsauswirkungen aus stabilen Kriterien-/Artefakt-IDs anzeigen | T8 und geeignete Zuordnungen | AK-7; unbekannte Beziehungen explizit |
 | T12 | P2 | WS-13: Design-Tokens/Statusbegriffe, Rollen-Navigation und Querverweise schrittweise vereinheitlichen | T5 und Pilotbeobachtung | Kernaufgaben über App-Grenzen auffindbar; keine Framework-Migration |
 
 ## Fertig-Kriterium
@@ -29,11 +29,11 @@ Jede umgesetzte Aufgabe referenziert ihre Spec-Kriterien, Commit, Prüfumgebung,
 ## Arbeitsstand 13.11.2026
 
 - **T1 teilweise:** CI-Vorprüfung auf doppelte Flyway-Versionen in SpecLab und ACTOR ergänzt. Die vorhandenen lokalen Umnummerierungen `V16` → `V27` und `V3` → `V7` sind uncommittet; keine repräsentativen Datenbank-Snapshots gefunden. Upgrade-Abnahme und CI-Lauf fehlen.
-- *(Historisch; überholt durch Nachtrag T2 unten.)* **T2 teilweise:** Compose-Dateien teilen jetzt `sdlc-observability_default`; OpenWiki-Telemetrie ist standardmäßig aktiv. Beide `docker compose ... config -q` Aufrufe waren erfolgreich. Laufende Netz/DNS-/Exportprüfung mangels Zugriff auf `docker_engine` nicht möglich.
+- *(Historisch; überholt durch Nachtrag T2 unten.)* **T2 teilweise:** Compose-Dateien teilen jetzt `sdlc-observability_default`; Alt-Wiki-Telemetrie ist standardmäßig aktiv. Beide `docker compose ... config -q` Aufrufe waren erfolgreich. Laufende Netz/DNS-/Exportprüfung mangels Zugriff auf `docker_engine` nicht möglich.
 - **T6 offen:** Gateway-Testausführung durch Maven-Wrapper-/lokales Repository-Problem verhindert. Der alte Jackson-Bean-Befund wurde im aktuellen Quelltext nicht reproduziert.
 - *(Historisch; überholt durch Nachtrag T6 unten.)* **T6 Nachprüfung 13.11.2026:** `company-mcp/backend`: `mvn -B -Dtest=GatewayEndpointsTest test` kompiliert die vorhandenen Quellen und startet den Test, Testcontainers bricht jedoch in `BaseIntegrationTest` vor dem Spring-Kontext ab, da kein Docker-Daemon erreichbar ist. Kein Gateway-Endpunkt und kein Mapper-Bean-Vertrag wurde damit abgenommen.
 
-- **T4 teilweise, 13.11.2026:** WS-05 T9 wurde auf teilweise/offen korrigiert; T10 behauptet keinen ungeprüften grünen CI-Lauf mehr. Pipeline-/Pontix-Branchabweichungen stehen in `PROJEKTSTATUS.md`. WS-02 T6 ist in OpenWiki mit `npm test -- test/telemetry.test.ts` (9/9) lokal belegt; WS-02 T7 liegt auf Pipeline-`main`, aber nicht im aktuellen Feature-Checkout.
+- **T4 teilweise, 13.11.2026:** WS-05 T9 wurde auf teilweise/offen korrigiert; T10 behauptet keinen ungeprüften grünen CI-Lauf mehr. Pipeline-/Pontix-Branchabweichungen stehen in `PROJEKTSTATUS.md`. WS-02 T6 ist in Alt-Wiki mit `npm test -- test/telemetry.test.ts` (9/9) lokal belegt; WS-02 T7 liegt auf Pipeline-`main`, aber nicht im aktuellen Feature-Checkout.
 ## Arbeitsstand 13.11.2026, Nachtrag Trace
 
 - **T2 (Exportkette):** Root Cause belegt und behoben (doppelter OTLP-Pfad im Host-Exporter, `golden-path/steps/review.py`). Tempo-Abfrage nach Lauf: HTTP 200 mit vier Diensten. Nachweis: [observability/NACHWEIS.md](../observability/NACHWEIS.md).
