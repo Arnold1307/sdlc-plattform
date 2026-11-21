@@ -9,7 +9,8 @@
 - **company-brain CI:** `.github/workflows/ci.yml` (Backend `verify`, Frontend `check`, Trivy). Zwei reihenfolgeabhängige IT-Fehler (`WikiIT`, `SetupGitLabIT`) behoben. Lokal: 360 Unit, 346 IT, Frontend 93 grün.
 - **Workspace:** Ordner `Flightdeck` und `pons` gelöscht (sauber, nichts ungepusht laut lokalen Refs).
 - **Weitere Läufe 21.11.:** ACTOR Backend 177, Frontend Typecheck + 55 (TS-7-`baseUrl` entfernt, `PlaybookPanel`-ReferenceError behoben); SpecLab Backend 759; company-mcp 451; Prüfstand 348; sdlc-contracts Python 37 + 211, Java grün.
-- **WS-03 T10:** `PUT /api/v1/models/registry` mit `alias` setzt den Alias auf das neue Modell und speichert `model.changed` (altes und neues Modell) im Ereignisspeicher. Der nächste Alias-Aufruf nutzt das neue Modell ohne Neustart. WS-11 hängt noch nicht an diesem Ereignis. T8 (`embeddings`, `models`, `messages`, Alias `test`) war bereits im Code und ist in der Aufgabenliste nachgezogen. T9 (Lasttest) und die Consumer-Umstellung T11–T14 bleiben offen.
+- **WS-03 T10:** `PUT /api/v1/models/registry` mit `alias` setzt den Alias auf das neue Modell und speichert `model.changed` (altes und neues Modell) im Ereignisspeicher. Der nächste Alias-Aufruf nutzt das neue Modell ohne Neustart. WS-11 hängt noch nicht an diesem Ereignis. T8 (`embeddings`, `models`, `messages`, Alias `test`) war bereits im Code und ist in der Aufgabenliste nachgezogen. T9 (Lasttest) und die Consumer-Umstellung T12–T14 bleiben offen.
+- **WS-03 T11:** SpecLab kann `SPECLAB_AI_PROVIDER=gateway` auf company-mcp `POST /llm/v1/chat/completions` legen (Alias als Modellname, Header `X-SDLC-Data-Class`, `X-SDLC-Tenant-Id`, `traceparent`, Dienst-Token). Fehlende Basis-URL, Token oder Mandanten-UUID stoppt den Start. `golden-path` bleibt bei `ScriptedLlmGateway`. Nachweis: `AiConfigFailFastTest` 7/7, `GatewayLlmGatewayTest` 1/1, `ModelSelectionTest` 5/5. Standard bleibt Anthropic, bis die übrigen Dienste umgestellt sind.
 
 ## Stand 16.11.2026
 
@@ -291,5 +292,5 @@ Alle Ergebnisse lokal, nichts committet, nichts gepusht. Jede Aufgabe wurde zuer
 - company-mcp-CI: Checkout von `sdlc-contracts@v1.0.0` nicht in GitHub Actions ausprobiert.
 - Golden Path: Loki-Nachweis (AK-3) und realer CI-Lauf fehlen; `release.deployed` ist simuliert.
 - WS-19 T1: Upgrade-Nachweis für Flyway mit DB-Snapshot fehlt. T5 (SpecLab responsive): Screenshots und Rollenbreiten-Prüfung fehlen.
-- WS-03 Gateway: Tarif- und Auth-Abgleich mit Spec ungeprüft; Consumer-Umstellung T11–T14, Euro-Budget, Embeddings/Messages offen.
+- WS-03 Gateway: Tarif- und Auth-Abgleich mit Spec ungeprüft; Consumer-Umstellung T12–T14 offen. T11 (SpecLab → Gateway) ist lokal umgesetzt. Euro-Budget und Embeddings/Messages sind seit T5/T8 im Code.
 - Außerhalb des technischen Scopes: company-brain Spec-Freigabe, WS-17 Datenschutz, ADR E1 (WS-08), WS-14 Replay (GitLab-Testinstanz und Modell-Schlüssel).
