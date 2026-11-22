@@ -114,6 +114,15 @@ def update_company_brain_page(
     ):
         raise RuntimeError(f"spec_ref in Antwort weicht ab: {stored_ref}")
 
+    # Ohne Zustellung fehlt wiki.updated im Nachweis (AK-1). Dann ist Schritt 7 nicht bestanden,
+    # auch wenn die Seite selbst gespeichert wurde.
+    delivery = body.get("eventDelivery")
+    if delivery != "sent":
+        raise RuntimeError(
+            f"wiki.updated nicht zugestellt (eventDelivery={delivery!r}); "
+            "Schritt 7 gilt nicht als bestanden. Dienst-Konfiguration von company-brain prüfen."
+        )
+
     wiki_ref = f"{project_path}/wiki/{page}@{merge_sha}"
     query = urllib.parse.urlencode({"ref": wiki_ref, "since": base_sha})
     fetched = _get_json(
