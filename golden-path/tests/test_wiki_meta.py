@@ -48,7 +48,7 @@ class _FakeBrainHandler(BaseHTTPRequestHandler):
                 "changedSince": True,
                 "spec_ref": spec,
                 "markdown": md,
-                "eventDelivery": "sent",
+                "eventDelivery": self.server.event_delivery,
                 "receipt": {
                     "eventId": headers.get("x-sdlc-event-id"),
                     "receiver": "company-brain",
@@ -91,6 +91,41 @@ class _FakeBrainHandler(BaseHTTPRequestHandler):
         return
 
 
+class CompanyBrainStep7DeliveryTests(unittest.TestCase):
+    """Schritt 7 gilt nur als bestanden, wenn wiki.updated tatsächlich zugestellt wurde."""
+
+    def _run(self, delivery: str) -> None:
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _FakeBrainHandler)
+        server.seen = []
+        server.stored_markdown = ""
+        server.stored_spec = {}
+        server.event_delivery = delivery
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            update_company_brain_page(
+                company_brain_url=f"http://127.0.0.1:{server.server_address[1]}",
+                service_token="brain-secret",
+                merge_sha="9f2c4a1b",
+                base_sha="3a7d1e0f",
+                spec_meta={"ref": "SPEC-GP-PASSWD", "version": "1", "checksum": "sha256:" + "c" * 64},
+                trace_id="e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6",
+            )
+        finally:
+            server.shutdown()
+
+    def test_skipped_event_fails_step_7(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "nicht zugestellt"):
+            self._run("skipped")
+
+    def test_failed_event_fails_step_7(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "nicht zugestellt"):
+            self._run("failed")
+
+    def test_sent_event_passes_step_7(self) -> None:
+        self._run("sent")
+
+
 class ParseFactorySpecMetaTests(unittest.TestCase):
     def test_reads_demo_frontmatter(self) -> None:
         md = (ROOT / "demo" / "password-reset.factory-spec.md").read_text(encoding="utf-8")
@@ -108,6 +143,7 @@ class ParseFactorySpecMetaTests(unittest.TestCase):
         server.seen = []
         server.stored_markdown = ""
         server.stored_spec = {}
+        server.event_delivery = "sent"
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
