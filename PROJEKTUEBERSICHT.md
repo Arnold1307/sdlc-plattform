@@ -1,5 +1,16 @@
 # Projektübersicht SDLC-Workspace
 
+> **Statushinweis 23.11.2026 (führend, ergänzt 21.11.):** Seit dem 21.11. ist Folgendes umgesetzt und in Git bzw. auf GitHub festgehalten:
+> - **Golden Path (sdlc-plattform `bf19163`, `ab23312`):** Schritt 7 (`steps/wiki.py`) läuft direkt gegen company-brain (`--steps-6-7`). Schritt 7 gilt nur als bestanden, wenn `eventDelivery == "sent"` ist. `skipped` und `failed` brechen ab, weil AK-1 ohne `wiki.updated` nicht belegt ist. 40 Unit-Tests grün (23.11.). Der Live-Lauf gegen den Docker-Stack mit company-mcp-Zugangsdaten ist nicht erfolgt.
+> - **company-brain (`79407e9`, `6638327`, `8771761`, `e982ba3`):** Schreib- und Lesepfad `POST/GET /api/local/pages` mit `spec_ref`. Fehlt die `wiki.updated`-Konfiguration, meldet der Dienst `eventDelivery: skipped` und loggt die Namen der fehlenden Einstellungen (nie die Werte). Das Design-Dokument ist korrigiert: `/api/ref` liefert lokale Seiten nicht. `/actuator/prometheus` ist nur für ADMIN erreichbar, andere Actuator-Endpunkte sind gesperrt. `WikiRefRulesTest` läuft offline grün (23.11.). Die Integrationstests mit Docker wurden in dieser Runde nicht ausgeführt.
+> - **Alt-Wiki überall entfernt (sdlc-plattform `7ad38fa`, ACTOR `1183392`, company-mcp `4bf94d7`, sdlc-contracts `fa5ed36`, `e36b0cf`, Pipeline `f5d1603`, SpecLab `c5dcaa0`):** `openwiki` ist aus Golden Path, Compose, Observability, Katalog und Doku entfernt. Die Wiki-Konvention ist `wiki/`. Der MCP-Anbieter in ACTOR heißt `COMPANY_BRAIN` (Migration V8). `rule_proposal.source_system` lautet `company-brain` (company-mcp V28).
+> - **Observability:** SLO, Prometheus-Regeln, Dashboard und Runbook für company-brain liegen in sdlc-plattform. Der Katalog hat keinen openwiki-Eintrag mehr, `catalog-check` ist OK (21.11.).
+> - **Verträge:** Der Tag `v2.0.0` für `sdlc-contracts` ist auf GitHub (23.11. über die API geprüft). Alle Verbraucher pinnen `2.0.0`, Pipeline verlangt `>=2.0,<3`.
+> - **ai-learning:** Spring Boot 4.1.2, Spring AI 2.0.2 und Jackson 3 sind auf `main` (`497aa66`, gemergt in `e21d133`, Entscheidung E61). Eine Regression im Demo-Test nach dem Merge ist behoben (`9796cae`).
+> - **WS-03 Gateway:** Der SpecLab-Cutover (T11) ist im Plan als erledigt vermerkt (`75ca7c6`, `89ace89`). Weitere Umstellungen sind offen.
+> - **Git-Stand 23.11.:** Alle Repos stehen auf `origin/main`. Offen sind nur unkommittierte Änderungen anderer Sitzungen: ACTOR (8 Dateien), Pontix (12), company-brain (12), company-mcp (15), ai-learning (9). Es handelt sich um AI-Gateway-Arbeit, die nicht Teil dieser Übersicht ist und nicht committet wurde.
+> - **Weiter offen:** Live-Lauf des Golden Path (es fehlen `COMPANY_MCP_EVENTS_URL`, `COMPANY_MCP_SERVICE_TOKEN`, `COMPANY_MCP_TENANT_ID` und der Docker-Stack). Live-Test von ai-learning gegen OpenRouter (API-Schlüssel nötig). Entscheidung über den Commit der fremden Gateway-Änderungen.
+
 > **Statushinweis 21.11.2026 (führend):** Das Alt-Wiki ist aus allen Repos, dem Golden Path, der Observability und dem Katalog entfernt. company-brain nutzt den Wiki-Ordner `wiki/` (Referenzen `[projekt/]wiki/<seite>.md[#anker][@sha]`, Header `x-wiki-sha`), bietet den dienst-authentifizierten Schreib-/Lese-Endpunkt `POST/GET /api/local/pages` (`X-Company-Brain-Token`) für Wiki-Seiten mit `spec_ref`, sendet `wiki.updated` (`sdlc-event/v1`) an `company-mcp` und exportiert OpenTelemetry-Traces (`spring-boot-starter-opentelemetry`). ACTOR spricht company-brain über den MCP-Anbieter `COMPANY_BRAIN` an. Der Golden Path führt Schritt 7 (`--steps-6-7`, `steps/wiki.py`) direkt gegen `company-brain` aus. **Korrektur:** company-brain hat weder ein `docgen`-Modul noch einen `/mcp`-Server (beides war hier als umgesetzt geführt, existierte aber nie im Code; die eigene README von company-brain nennt beides korrekt als offen). Die lokalen Ordner `Flightdeck` und `pons` (Dublette von Pontix mit Remote `Arnold1307/pons`) sind gelöscht. Alle Verbraucher pinnen `sdlc-contracts` 2.0.0 (Tag `v2.0.0` auf GitHub gepusht). Portfolio: **9 aktive Repositories**, archiviert: `contextchat`, `company-skill-path`, `KANON` und das Alt-Wiki.
 
 > **Statushinweis 16.11.2026:** Diese Datei beschreibt Architektur und Portfoliozusammenhang. Am 16.11.2026 wurden Alt-Wiki und `contextchat` gemäß revidiertem [ADR-003](adr/ADR-003-wissen.md) vollständig in **`company-brain` (Open Brain)** konsolidiert (Spring Boot 4.1.2 Modulith, Java 25, React 19, PostgreSQL 17 mit `pgvector`). Alt-Wiki und `contextchat` sind mit Deprecation-Banner versehen, auf GitHub schreibgeschützt archiviert (`isArchived: true`) `contextchat` ist lokal entfernt, das Alt-Wiki blieb lokal bis zur Entfernung aus dem Golden Path am 21.11.2026 (Portfolio laut `catalog.yaml`: **9 aktive Repositories** + 4 archivierte).
@@ -25,7 +36,7 @@
 - Kein Staging-Deploy und kein Rollback. `release.deployed` ist simuliert; `deploy.yml` bricht ohne `deploy-command` ab.
 - Alertmanager: Die Secret-Dateien fehlten beim Containerlauf; die authentifizierte Zustellung ist ungeprüft.
 - Kein CI-Lauf auf GitHub belegt (Golden Path, Vertragstag, Checkout von `company-mcp`).
-- Vertragsversion: Alle Verbraucher pinnen `2.0.0` (company-mcp seit 15.11.); der Tag `v2.0.0` ist lokal gesetzt, aber nicht gepusht (Stand 21.11.).
+- Vertragsversion: Alle Verbraucher pinnen `2.0.0` (company-mcp seit 15.11.); der Tag `v2.0.0` ist seit 23.11. auf GitHub.
 - Testzahlen stammen aus dem Stand 13.11. (bzw. 16.11. für `company-brain`).
 
 ## Ergänzung 13.11.2026: Rollen, Status und Ereignisse
@@ -36,7 +47,7 @@ Für den Pilotfluss gilt als Ziel: SpecLab `APPROVED` → Versand `task.handoff`
 
 **Offen:** Pflichtfreigaben für Security, Datenschutz, QA und Release Manager risikobasiert festlegen; Status-Mapping versionieren; echte ACTOR-Receipt-Zustellung sowie Deploy-/Rollback- und Betriebsnachweise integrieren. Bis dahin sind diese Punkte als geplant/offen zu behandeln.
 
-Stand: 16.11.2026 · Ersetzt die Fassung vom 15.11.2026. Die Fassung vom 05.11.2026 (mit `ki` und Flightdeck) ist überholt und liegt unverändert unter `archiv/Projektuebersicht-2026-11-05.docx`; siehe Abschnitt 9.
+Stand: 23.11.2026 · Ersetzt die Fassung vom 16.11.2026. Die Statushinweise am Anfang sind führend. Die Fassung vom 05.11.2026 (mit `ki` und Flightdeck) ist überholt und liegt unverändert unter `archiv/Projektuebersicht-2026-11-05.docx`; siehe Abschnitt 9.
 Word-Fassung: `Projektuebersicht.docx` im Workspace, erzeugt mit `node scripts/build-projektuebersicht.js PROJEKTUEBERSICHT.md ../Projektuebersicht.docx` (benötigt das npm-Paket `docx`).
 Grundlage: Doku und Code aller Repos, ADR-001 bis ADR-004, Specs WS-01 bis WS-23, lokale Testläufe vom 13.11. und 16.11.2026. Detailstände: [`PROJEKTSTATUS.md`](PROJEKTSTATUS.md), Produktgrenzen: [`PRODUKTKARTE.md`](PRODUKTKARTE.md).
 
@@ -67,18 +78,18 @@ Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprec
 | Projekt | Ordner | Rolle in der Kette | Für sich allein nutzbar als | Stack | Lokaler Teststand 13./16.11. |
 |---|---|---|---|---|---|
 | **sdlc-contracts** | `sdlc-contracts` | Vertragspaket: `factory-spec/v1`, `sdlc-event/v1`, `sdlc-receipt/v1`, `sdlc-evidence/v1` | Bibliothek zum Parsen und Prüfen von Spec-Dateien mit Prüfsumme in Java und Python; CLI `sdlc-evidence verify` | Java 21, Python | Python 87, Java grün |
-| **sdlc-plattform** | `sdlc-plattform` | Specs WS-01…23, ADRs, Golden Path, Observability-Stack | Lokaler Observability-Stack (OTel, Tempo, Prometheus, Loki, Grafana) und Vorlage für Spec-Driven Planning | Markdown, Python, Compose | letzter dokumentierter Stand 13.11.; Katalog-Tests grün |
+| **sdlc-plattform** | `sdlc-plattform` | Specs WS-01…23, ADRs, Golden Path, Observability-Stack | Lokaler Observability-Stack (OTel, Tempo, Prometheus, Loki, Grafana) und Vorlage für Spec-Driven Planning | Markdown, Python, Compose | 40 Golden-Path-Unit-Tests grün (23.11.); Katalog-Check OK (21.11.) |
 | **SpecLab** | `SpecLab` | Anforderung → freigegebene Spec (Gates 1–3), Export `factory-spec/v1` | Spec-Werkstatt mit KI-Rückfragen, Qualitätsampel, Review, Freigabe und Audit-Log | Spring Boot 4.1, Modulith, React 19 | Frontend 238; Backend 743 (0 Fehler, nach Testkorrektur) |
 | **ACTOR** | `ACTOR` | Umsetzung ohne Jira-Zwang: Spec → Aufgaben → Agenten → Review-Feedback | KI-Kanban-Desktop-App mit Agenten-Pipeline und VCS-Anbindung | Electron 45, React 19, Spring Boot 4.1 | Backend 167 |
 | **Pontix** | `Pontix` | Umsetzung in Jira: Ticket-Veredelung, Superpowers-Workflow, Spec-Validator | Jira-Sidecar für Ticket-Veredelung mit Confluence-RAG und Feedback-Backlog | Java 25, Spring Boot 4.1, React 19, Node-MCP | Backend 1441, Frontend 533 |
 | **Prüfstand** | `Pipeline` | Änderung gegen Spec, Regeln und Tests prüfen (read-only) | Review-CLI für Diffs und GitLab-MRs, Secret-Scan, Offline-Replay | Python | 348 |
-| **company-brain** | `company-brain` | **Einheitliche Wissens-Plattform (ADR-003):** Code-Wiki (`wiki`), Abweichung Vault ↔ Projekt (`drift`), Go-live, Wissens-Chat mit Context-Ring, Kontext-Zirkeln, Ad-hoc-Uploads, Agenten; `docgen` und `/mcp` offen | Vollständige Wissens-, Drift-, Wiki- und Chat-Plattform mit GitLab-`AccessScope` und eigenem Eval-Korpus | Java 25, Spring Boot 4.1, Modulith, React 19, PostgreSQL 17 (`pgvector`) | Backend 360 Unit + 346 IT grün, Frontend 93 grün (21.11.) |
+| **company-brain** | `company-brain` | **Einheitliche Wissens-Plattform (ADR-003):** Code-Wiki (`wiki`), Abweichung Vault ↔ Projekt (`drift`), Go-live, Wissens-Chat mit Context-Ring, Kontext-Zirkeln, Ad-hoc-Uploads, Agenten; `docgen` und `/mcp` offen | Vollständige Wissens-, Drift-, Wiki- und Chat-Plattform mit GitLab-`AccessScope` und eigenem Eval-Korpus | Java 25, Spring Boot 4.1, Modulith, React 19, PostgreSQL 17 (`pgvector`) | Backend 360 Unit + 346 IT grün, Frontend 93 grün (21.11.); `WikiRefRulesTest` grün (23.11.) |
 | *(archiviert)* **Alt-Wiki** | — | *Aufgegangen in `company-brain` (`wiki`) gemäß ADR-003* | *(Archiviert – siehe `company-brain`)* | TypeScript, Node, React | archiviert (16.11.), lokal und im Katalog entfernt (21.11.) |
 | *(archiviert)* **contextchat** | — | *Aufgegangen in `company-brain` (`context`, `assistant`, `agent`, `mcpclient`) gemäß ADR-003* | *(Archiviert – siehe `company-brain`)* | Spring Boot 4.1, React 19 | archiviert (16.11.), lokal entfernt (18.11.) |
 | *(archiviert)* **company-skill-path** | — | *Aufgegangen in `company-mcp` (`personalskill`, `skillcatalog`, `discover`, `eval`, `ruleproposal`)* | *(Archiviert – siehe `company-mcp`)* | Spring Boot 4.1, Angular 22 | archiviert (16.11.), lokal entfernt (18.11.) |
 | *(archiviert)* **KANON** | — | *Aufgegangen in `company-mcp` (`governance`, `org`, `ai`): Prüfkette, Vier-Augen-Freigabe, Releases, Kill-Switch* | *(Archiviert – siehe `company-mcp`)* | Spring Boot 4.1, React 19 | archiviert (16.11.), lokal entfernt (18.11.) |
 | **company-mcp** | `company-mcp` | Auslieferung (MCP), KI-Gateway `/llm/v1`, Ledger, Budget, Ereignisspeicher, Nachweis (Builder, JSON/HTML/PDF, Revisionen) und Alertmanager-Webhook | MCP-Server mit Katalog für Tools, Prompts, Resources pro Mandant/Projekt/Person | Spring Boot 4.1, Angular 22 | 420 Backend-Tests grün (15.11.) |
-| **ai-learning** | `ai-learning` | Freigegebene Specs und Lehren → Lerneinheiten | Microlearning aus einer Quelle (Video, Text, Fragenbank) | Spring Boot 3.5, Angular 22 | 907 (19 übersprungen) |
+| **ai-learning** | `ai-learning` | Freigegebene Specs und Lehren → Lerneinheiten | Microlearning aus einer Quelle (Video, Text, Fragenbank) | Spring Boot 4.1.2, Spring AI 2.0.2, Angular 22 | 907 (19 übersprungen; Zahl vor der Boot-4-Migration, danach nicht neu gezählt) |
 
 „Nicht neu geprüft“ heißt: in dieser Runde keine Suite ausgeführt; kein Hinweis auf Fehler.
 
@@ -119,7 +130,8 @@ flowchart LR
   AC -- Diff/MR --> PR
   PR -- review.feedback --> AC
   PR -- Kontext lesen (/api/projects/.../context) --> CB
-  AC -- Merge, spec_ref (/api/ref) --> CB
+  AC -- Merge --> CB
+  P -- Schritt 7: spec_ref, POST /api/local/pages --> CB
   PR -. Regelvorschlag, fehlt .-> SP
   SP -- Vorschlag --> KA
   KA -- Katalog-Sync --> MCP
@@ -142,12 +154,13 @@ Durchgezogen: umgesetzt (mindestens lokal belegt). Gestrichelt: vorbereitet oder
 | SpecLab → Pontix | Spec prüfen bzw. übernehmen | `factory-spec/v1`, Validator-Endpunkt | umgesetzt (Validator optional) |
 | SpecLab → ai-learning | Spec als Lernquelle | `factory-spec/v1` Ingest | umgesetzt, Vertragstests grün |
 | ACTOR → Prüfstand → ACTOR | Review und Feedback | Handoff-CLI, `review.feedback` | lokal belegt im Golden Path |
-| ACTOR/Prüfstand → company-brain | Wiki-Seite & Kontext-Bundle zur Änderung | `/api/ref`, `/api/projects/{id}/context`; ACTOR-Anbieter `COMPANY_BRAIN` | Lesepfad in `company-brain` durch `WikiIT` belegt; `/mcp` fehlt (21.11.) |
+| ACTOR/Prüfstand → company-brain | Wiki-Seite & Kontext-Bundle zur Änderung | `/api/ref`, `/api/projects/{id}/context`; ACTOR-Anbieter `COMPANY_BRAIN` | Lesepfad durch `WikiIT` belegt; ACTOR-Anbieter `COMPANY_BRAIN` committet (`1183392`); `/mcp` fehlt (21.11.) |
+| Golden Path → company-brain | Wiki-Seite mit `spec_ref` und Ereignis `wiki.updated` (Schritt 7) | `POST/GET /api/local/pages`, Header `X-Company-Brain-Token`, Antwortfeld `eventDelivery` | Lokal umgesetzt und per Unit-Tests belegt (40 Tests, 23.11.). Schritt 7 gilt nur bei `eventDelivery = sent`. Live-Lauf gegen company-mcp offen (Zugangsdaten fehlen) |
 | Alle → Tempo | Trace über Dienste | W3C `traceparent`, OTLP | lokal belegt (speclab, actor, Alt-Wiki-Hub, pruefstand) |
 | company-skill-path → KANON | Regelvorschlag | Service-Token-Einreichung | vorbereitet, nicht Ende-zu-Ende getestet |
 | KANON → company-mcp | Freigegebene Skills | Katalog-Sync | vorbereitet, nicht Ende-zu-Ende getestet |
 | company-mcp → Agenten | Skills | MCP `skill_search`, `load_skill` | umgesetzt |
-| Dienste → company-mcp Gateway | Modellaufrufe mit Budget | `/llm/v1` (OpenAI-kompatibel) | Gateway umgesetzt (58 Tests); Consumer-Umstellung offen (WS-03 T11–T14) |
+| Dienste → company-mcp Gateway | Modellaufrufe mit Budget | `/llm/v1` (OpenAI-kompatibel) | Gateway umgesetzt (58 Tests); SpecLab-Cutover (T11) im Plan erledigt; weitere Umstellung offen |
 | Dienste → company-mcp Ereignisse | Ereignisse für Nachweis | `POST /api/v1/events`, `sdlc-event/v1` | Empfang umgesetzt (lokal); Absender fehlen (WS-06 T4/T5) |
 | Alertmanager → company-mcp | Alarm als Ereignis `alert.firing` / `alert.resolved` | `POST /api/v1/incidents/webhook`, file-backed HTTP-Header | Webhook und Header konfiguriert; Compose-/Alertmanager-Syntax geprüft. Secret-Dateien fehlten beim Containerlauf; authentifizierte Zustellung/Recovery offen (WS-23) |
 | Golden Path / CI → company-mcp | `test.completed`, `release.deployed`, `release.rolled_back` | `sdlc-event/v1`, Payload-Schemas vorläufig | Sender/Workflow-Schritte vorhanden; echter Release-Lauf benötigt Zielbefehl, Runtime-Konfiguration und Receipt-/Eventnachweis (WS-21/22) |
@@ -168,8 +181,7 @@ Durchgezogen: umgesetzt (mindestens lokal belegt). Gestrichelt: vorbereitet oder
 | `sdlc-evidence/v1` (neu, 13.11.) | Nachweis pro Release mit Lücken und Hash-Kette | company-mcp | Auditor, CLI `sdlc-evidence verify` |
 | Observability-Muster | Spans, Metriken, Logs | alle Java-Dienste | Collector → Tempo/Prometheus/Loki |
 
-Wichtig: Der Quellstand `sdlc-contracts 2.0.0` einschließlich Commit `9bf158a` ist auf `main` gepusht. Der lokale Tag-Bestand enthält weiterhin nur `v1.0.0`; Verbraucher können den Commit-Pin nutzen, eine veröffentlichte `v2.0.0`-Tag-/Paketfreigabe ist damit nicht belegt. Stand 21.11. geprüft: SpecLab, ACTOR, ai-learning, Pontix und company-mcp pinnen `2.0.0`; Pipeline verlangt `>=2.0,<3`. Der Tag `v2.0.0` ist lokal gesetzt, aber nicht gepusht.
-
+Wichtig: Der Quellstand `sdlc-contracts 2.0.0` einschließlich Commit `9bf158a` ist auf `main` gepusht. Der Tag `v2.0.0` ist seit 23.11. auf GitHub, ebenso `v1.0.0`. Stand 23.11. geprüft: SpecLab, ACTOR, ai-learning, Pontix und company-mcp pinnen `2.0.0`; Pipeline verlangt `>=2.0,<3`.
 ---
 
 ## 4 SDLC-Abdeckung: Was ist da, was fehlt
@@ -260,7 +272,8 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 ### ai-learning
 - **Allein:** Aus Artikel, PDF oder Notizen entsteht eine Micro-Lerneinheit mit Video, Text und Fragenbank.
 - **Im Verbund:** Onboarding aus freigegebenen Specs; Lerneinheit-Entwürfe aus Incidents (WS-10).
-- **Offen:** Spring Boot 3.5 → 4.1 (WS-12 A-7).
+- **Erledigt 23.11.:** Spring Boot 4.1.2, Spring AI 2.0.2, Jackson 3 (`497aa66`, auf `main` über `e21d133`; Entscheidung E61).
+- **Offen:** Live-Test gegen OpenRouter (API-Schlüssel nötig).
 
 ---
 
@@ -283,7 +296,7 @@ Die nachfolgenden Vorschläge sind nicht gegen den Arbeitsstand vom 14.11.2026 n
 2. Consumer-Umstellung aufs Gateway (WS-03 T11–T14) – sonst laufen Modellaufrufe am Ledger vorbei.
 3. Prüfstand → company-skill-path – der Befund-Rückkanal ist der einzige Lernweg aus dem Review.
 4. KANON → company-mcp Ende-zu-Ende – heute nur vorbereitet.
-5. ACTOR-Kontext aus company-brain und company-mcp (Anbieter `COMPANY_BRAIN`/`COMPANY_MCP` vorhanden, Nutzung im Prompt offen).
+5. ACTOR-Kontext aus company-brain und company-mcp (Anbieter `COMPANY_BRAIN` seit `1183392` statt `OPENWIKI`, `COMPANY_MCP` vorhanden; Nutzung im Prompt offen).
 
 ---
 
@@ -291,7 +304,7 @@ Die nachfolgenden Vorschläge sind nicht gegen den Arbeitsstand vom 14.11.2026 n
 
 ### 7.1 Sofort (Risiko, Stand 15.11.2026)
 - **Arbeit sichern:** Stashes mit WIP in `Pipeline`, `SpecLab` und `company-brain` sowie zwei ungetrackte Dateien in `sdlc-plattform`. Committen oder verwerfen entscheidet der Projektverantwortliche; kein Commit ohne Freigabe. Die Angabe „uncommittete Änderungen in neun Repos“ vom 13.11. ist überholt: Alle Repos sind synchron.
-- **Version veröffentlichen und vereinheitlichen:** Tag `v2.0.0` für `sdlc-contracts` pushen (lokal gesetzt; Freigabe nötig, Spec A-11). Ob CI-Runner `2.0.0` ohne Tag auflösen, ist nicht geprüft.
+- **Version veröffentlichen und vereinheitlichen:** Erledigt 23.11.: Tag `v2.0.0` für `sdlc-contracts` ist auf GitHub (Spec A-11). Ob CI-Runner `2.0.0` ohne Tag auflösen, ist nicht geprüft.
 - **Erledigt, nicht mehr offen:** Doppelte Migration `V16` in SpecLab (`V27` ist getrackt); Telemetrie-Modul der Pipeline ist committet.
 - **WS-12 A-1 aktualisieren:** KANON und company-brain haben inzwischen ein Remote; offen ist nur, dass alle Remotes unter `Arnold1307` mit dem angemeldeten Konto nicht erreichbar sind.
 
@@ -324,7 +337,7 @@ Die nachfolgenden Vorschläge sind nicht gegen den Arbeitsstand vom 14.11.2026 n
 
 ## 8 Empfohlene Reihenfolge (historischer Planungsstand)
 
-1. **Bereits erledigt:** Der 2.0.0-Quellcommit ist auf `sdlc-contracts/main`; der Tag `v2.0.0` ist noch offen und für den Pilotplan kein Laufzeitblocker.
+1. **Bereits erledigt:** Der 2.0.0-Quellcommit ist auf `sdlc-contracts/main`; der Tag `v2.0.0` ist seit 23.11. auf GitHub.
 2. **Nachweis-Kern:** WS-06 Outbox, Zusammenbau, Endpunkte, CLI.
 3. **Tests reproduzierbar:** WS-21 T2/T3 (klein, sofort wirksam), dann Teststufen.
 4. **Absender anschließen:** WS-06 T4/T5 und Gateway-Umstellung WS-03.
@@ -361,3 +374,4 @@ Die nachfolgenden Vorschläge sind nicht gegen den Arbeitsstand vom 14.11.2026 n
 - **13.11. abends:** Pontix- und Pipeline-Feature-Branches in `main` aufgegangen und gelöscht (Pipeline über Stash gesichert). Neue Workstreams WS-20 bis WS-23 mit Specs und Aufgaben; Plattform-README verweist auf diese Übersicht. Die Übersicht wurde am 13.11. mehrfach gegen den Ist-Stand aktualisiert.
 - **Erledigt seit 05.11.:** Vertragspaket und Integration in fünf Konsumenten (WS-01), Trace über vier Dienste lokal (WS-02), KI-Gateway mit Ledger, Budget, Rate-Limit, Fallback (WS-03 T1–T7), Golden Path lokal (WS-05), Ereignisspeicher und Nachweis-Schema (WS-06 T1–T2).
 - **15.11.2026:** Git-Stand aller Repos neu geprüft; Vertragsversionen, Stashes und die SpecLab-Migration in den Steckbriefen und in 7.1 aktualisiert. Testzahlen unverändert, da keine Suite ausgeführt wurde.
+- **23.11.2026:** Übersicht gegen Git und GitHub geprüft: alle Repos auf `origin/main`, Tag `v2.0.0` gepusht, fremde Gateway-Änderungen unverändert. Golden-Path-Prüfung für Schritt 7, Alt-Wiki-Entfernung und company-brain-Schreibpfad in den Statushinweisen oben aufgenommen. Testzahlen nur dort geändert, wo in dieser Runde gelaufen: Golden Path 40 Tests, `WikiRefRulesTest` grün.
