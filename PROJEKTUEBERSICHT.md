@@ -1,10 +1,10 @@
 # Projektübersicht SDLC-Workspace
 
 > **Statushinweis 25.11.2026 (führend):**
-> - **WS-03 KI-Gateway T12 & T13 committet:** Alle Consumer-Umstellungen (`SpecLab`, `ACTOR`, `Pontix`, `company-brain`, `ai-learning`, `company-mcp` inkl. KANON-Admin-UI) sind lokal getestet und committet. Offen in WS-03 bleiben T9 (Lasttest) und T14 (Schlüsselabbau + Guard-Skript).
+> - **WS-03 KI-Gateway T12, T13 & T14 abgeschlossen (AK-5 erfüllt):** Alle Consumer-Umstellungen (`SpecLab`, `ACTOR`, `Pontix`, `company-brain`, `ai-learning`, `company-mcp` inkl. KANON-Admin-UI) sind lokal getestet und committet; alle direkten Anbieter-Schlüssel wurden aus den Diensten entfernt (`scripts/check-no-provider-keys.sh` Exit 0). Offen in WS-03 bleibt nur T9 (Lasttest).
 > - **OpenTelemetry in allen 6 Java-Backends:** `company-mcp`, `ai-learning` und `Pontix` nutzen nun wie `SpecLab`, `ACTOR` und `company-brain` den Spring-Boot-4.1-Starter `spring-boot-starter-opentelemetry` inkl. `TracingConfig` (`sdlc.spec_ref`).
 > - **Golden Path (`sdlc-plattform`):** `steps/wiki.py` schließt Fehler-Streams sauber (`with exc:`); **44/44** Unit-Tests grün.
-> - **Event-Kette (15/20 lokal umgesetzt):** `company-mcp` persistiert `llm.run` und `budget.warning` direkt im Ereignisspeicher; `SpecLab` sendet `spec.approved`; `ACTOR` sendet `task.created`, `task.done`, `review.feedback` und `merge.approved` (`sdlc-contracts` ergänzt um die 4 Fixtures/Payload-Schemas). WS-03 T14 Prüfskript `scripts/check-no-provider-keys.sh` liegt vor (24 verbleibende Alt-Treffer in `ACTOR`/`ai-learning`/`SpecLab`).
+> - **Event-Kette (15/20 lokal umgesetzt):** `company-mcp` persistiert `llm.run` und `budget.warning` direkt im Ereignisspeicher; `SpecLab` sendet `spec.approved`; `ACTOR` sendet `task.created`, `task.done`, `review.feedback` und `merge.approved` (`sdlc-contracts` ergänzt um die 4 Fixtures/Payload-Schemas).
 > - **Katalog & Doku synchronisiert:** `catalog.yaml` (Spring Boot 4.1 bei `ai-learning`, Ereignislisten für `speclab`/`actor`/`pruefstand`/`company-brain`/`company-mcp`) und `docs/event-registry.md` sind gegen den Code abgeglichen (`catalog-check` und `event-registry-check` OK).
 > - **Blocker CI:** GitHub Actions auf `Arnold1307` blockiert alle Jobs wegen Billing/Spending-Limit (`Billing & plans`). Die neuen Commits vom 25.11. sind lokal auf `main` und noch nicht gepusht.
 
