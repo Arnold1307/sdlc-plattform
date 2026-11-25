@@ -43,7 +43,8 @@ def _post_json(url: str, payload: dict, headers: dict[str, str], timeout: float 
             data = json.loads(resp.read().decode("utf-8"))
             return {"http_status": resp.status, "body": data}
     except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
+        with exc:
+            detail = exc.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"Schritt 7 (company-brain) HTTP {exc.code}: {detail}") from exc
     except urllib.error.URLError as exc:
         raise RuntimeError(f"Schritt 7 (company-brain): nicht erreichbar ({exc})") from exc
@@ -56,7 +57,8 @@ def _get_json(url: str, headers: dict[str, str] | None = None, timeout: float = 
             data = json.loads(resp.read().decode("utf-8"))
             return {"http_status": resp.status, "body": data}
     except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
+        with exc:
+            detail = exc.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"company-brain GET HTTP {exc.code}: {detail}") from exc
     except urllib.error.URLError as exc:
         raise RuntimeError(f"Schritt 7 (company-brain): nicht erreichbar ({exc})") from exc
