@@ -1,6 +1,15 @@
 # Projektstatus SDLC-Workspace
 
-## Aktueller Stand 21.11.2026
+## Aktueller Stand 25.11.2026
+
+- **Alle Arbeitsbäume bereinigt und lokal committet:**
+  - **WS-03 T12 & T13 abgeschlossen (lokal committet):** `ACTOR` (`44a3072`, 6/6 grün), `company-brain` (`bfeddb2`, 12/12 + `ArchitectureTest` 8/8 grün; `WikiEventHttpAdapterTest` getrennt in `48209bd`), `Pontix` (`1940359`, 3/3 grün), `company-mcp` inkl. KANON-Admin-UI (`d6c6d5c`, Backend 12/12 + Angular Admin 188/188 grün) sowie `ai-learning` (`2589674` vom 24.11., 14/14 grün). Offen in WS-03 bleiben T9 (Lasttest) und T14 (Schlüssel entfernen + Guard-Skript).
+  - **Golden Path Schritt 7 (`sdlc-plattform` `73b4385`):** `HTTPError`-Stream-Leak in `golden-path/steps/wiki.py` behoben und Fehlerpfad-Tests ergänzt (**44/44** Python-Unit-Tests grün).
+- **OpenTelemetry Tracing vereinheitlicht (WS-02):** `company-mcp`, `ai-learning` und `Pontix` binden nun ebenfalls `spring-boot-starter-opentelemetry`, `micrometer-registry-prometheus`, OTLP-Konfiguration, Trace-Log-Pattern und `TracingConfig` (`sdlc.spec_ref`-Baggage-Filter + `TracingConfigTest`) ein. Damit verfügen alle **6 Java-Backends** über einheitliches Boot-4.1.2-OTel-Tracing.
+- **Katalog & Ereignisregister synchronisiert:** `catalog.yaml` (ai-learning auf Spring Boot 4.1; produzierte/konsumierte Ereignisse für `pruefstand`, `company-brain`, `company-mcp` nachgezogen; `catalog-check.py` 0 Fehler) und `docs/event-registry.md` (Stand 25.11., veraltete Fixture-Fußnote korrigiert; `event-registry-check.py` OK).
+- **CI-Blocker auf GitHub (`Arnold1307`):** GitHub Actions startet derzeit keine Jobs wegen fehlgeschlagener Zahlung / überschrittenem Spending-Limit (`Billing & plans`). Alle lokalen Commits vom 25.11. liegen sauber auf `main` bereit zum Push, sobald GitHub Billing freigeschaltet ist.
+
+## Stand 21.11.2026
 
 - **Alt-Wiki entfernt (überall):** company-brain indexiert `wiki/**/*.md` statt des alten Ordners; Referenzen `[projekt/]wiki/<seite>.md`, Archiv-Header `x-wiki-sha` (Formatbruch). ACTOR: MCP-Anbieter `COMPANY_BRAIN` mit `brain_search`, `brain_resolve_wiki_ref`, `brain_read_document`, `brain_list_projects`; Flyway `V8` stellt Alt-Verbindungen um. Prüfstand: `load_wiki_context`/`PRUEFSTAND_WIKI_DIR`. SpecLab: Testdaten auf `wiki/`. company-mcp: `V28` setzt `source_system` der Alt-Regelvorschläge auf `company-brain`. sdlc-contracts: `wiki.updated` nennt company-brain als Absender.
 - **Golden Path & company-brain Schritt 7:** Alt-Wiki-Dienst entfernt und durch `company-brain` ersetzt. `company-brain` stellt `POST/GET /api/local/pages` (Dienst-Token `X-Company-Brain-Token`), `spec_ref`-Frontmatter, `changedSince`-Vergleich, Versand von `wiki.updated` (`WikiEventHttpAdapter` an `company-mcp` `POST /api/v1/events`) und OpenTelemetry-Tracing (`spring-boot-starter-opentelemetry`) bereit. `--steps-6-7` (`steps/wiki.py`) prüft Merge + Wiki-Aktualisierung in `company-brain`; Trace-Prüfung erwartet `speclab`, `actor`, `company-brain` (`open-brain`) (+ optional `pruefstand`). Python-Unit-Tests 37/37.

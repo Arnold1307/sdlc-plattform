@@ -133,7 +133,11 @@ projekte:
     repo_remote: "https://github.com/Arnold1307/Pruefstand.git"
     vertraege:
       - "factory-spec/v1"
-    produziert_ereignisse: []
+      - "sdlc-event/v1"
+    produziert_ereignisse:
+      - "review.started"
+      - "review.completed"
+      - "review.failed"
     konsumiert_ereignisse: []
     owner: "zu benennen"
     status: "aktiv"
@@ -153,8 +157,10 @@ projekte:
     # Einheitliche Wissens-Plattform (ADR-003, 16.11.2026): vereint das fruehere Code-Wiki, company-brain und contextchat.
     # Das fruehere Code-Wiki-Repo ist archiviert und aus dem Katalog entfernt (21.11.2026).
     repo_remote: "https://github.com/Arnold1307/company-brain.git"
-    vertraege: []
-    produziert_ereignisse: []
+    vertraege:
+      - "sdlc-event/v1"
+    produziert_ereignisse:
+      - "wiki.updated"
     konsumiert_ereignisse: []
     owner: "zu benennen"
     status: "aktiv"
@@ -227,14 +233,20 @@ projekte:
     vertraege:
       - "sdlc-event/v1"
       - "sdlc-evidence/v1"
-    produziert_ereignisse: []
+    produziert_ereignisse:
+      - "model.changed"
     # EventStore/EvidenceBuilder verarbeiten release.deployed, release.rolled_back,
-    # spec.approved, test.completed u.a.; Empfang belegt keinen echten Produktiv-Deploy.
+    # spec.approved, test.completed, review.*, wiki.updated, model.changed u.a.
     konsumiert_ereignisse:
+      - "model.changed"
       - "release.deployed"
       - "release.rolled_back"
+      - "review.completed"
+      - "review.failed"
+      - "review.started"
       - "spec.approved"
       - "test.completed"
+      - "wiki.updated"
     owner: "zu benennen"
     status: "aktiv"
     slo: "observability/slo/company-mcp.yaml"
@@ -246,7 +258,7 @@ projekte:
     ordner: "ai-learning"
     rolle_in_kette: "befaehigung"
     stack:
-      - "Spring Boot 3.5"
+      - "Spring Boot 4.1"
       - "Angular 22"
     # Benutzerangabe aus der lokalen Remote-URL entfernt; die Adresse ist sonst unveraendert.
     repo_remote: "https://github.com/Arnold1307/ai-learning"
