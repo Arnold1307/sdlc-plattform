@@ -3,7 +3,7 @@
 ## Aktueller Stand 25.11.2026
 
 - **Alle Arbeitsbäume bereinigt und lokal committet:**
-  - **WS-03 T12 & T13 abgeschlossen (lokal committet):** `ACTOR` (`44a3072`, 6/6 grün), `company-brain` (`bfeddb2`, 12/12 + `ArchitectureTest` 8/8 grün; `WikiEventHttpAdapterTest` getrennt in `48209bd`), `Pontix` (`1940359`, 3/3 grün), `company-mcp` inkl. KANON-Admin-UI (`d6c6d5c`, Backend 12/12 + Angular Admin 188/188 grün) sowie `ai-learning` (`2589674` vom 24.11., 14/14 grün). Offen in WS-03 bleiben T9 (Lasttest) und T14 (Schlüssel entfernen + Guard-Skript).
+  - **WS-03 T12, T13 & T14 abgeschlossen (AK-5 erfüllt):** Alle Consumer-Umstellungen committet; alle 24 direkten Provider-Key-Referenzen (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `AZURE_OPENAI_API_KEY`) aus `ACTOR`, `ai-learning` und `SpecLab` entfernt. `scripts/check-no-provider-keys.sh` liefert **Exit 0 (0 Treffer außerhalb von `company-mcp`)**. Offen in WS-03 bleibt nur noch T9 (Lasttest).
   - **Golden Path Schritt 7 (`sdlc-plattform` `73b4385`):** `HTTPError`-Stream-Leak in `golden-path/steps/wiki.py` behoben und Fehlerpfad-Tests ergänzt (**44/44** Python-Unit-Tests grün).
 - **OpenTelemetry Tracing vereinheitlicht (WS-02):** `company-mcp`, `ai-learning` und `Pontix` binden nun ebenfalls `spring-boot-starter-opentelemetry`, `micrometer-registry-prometheus`, OTLP-Konfiguration, Trace-Log-Pattern und `TracingConfig` (`sdlc.spec_ref`-Baggage-Filter + `TracingConfigTest`) ein. Damit verfügen alle **6 Java-Backends** über einheitliches Boot-4.1.2-OTel-Tracing.
 - **Event-Kette erweitert (15/20 lokal umgesetzt, WS-06/WS-03):**
@@ -11,7 +11,7 @@
   - `company-mcp` (`09618d4`): `LedgerWriter` (`llm.run`) und `BudgetGuard` (`budget.warning`) persistieren nun direkt über `EventStoreService.submit` im Ereignisspeicher (zusätzlich zum Puffer); NPE-Fix bei optionalen `null`-Feldern in `LlmRunEvent.asEnvelope()`. Gateway-Unit-Suite **35/35 grün**.
   - `SpecLab` (`c193d73`): `SpecApprovedEventPublisher` sendet `spec.approved` (`sdlc-event/v1`) nach Commit an `COMPANY_MCP_EVENTS_URL` (`X-Company-Mcp-Token`, `X-SDLC-Tenant-Id`, `traceparent`; überspringt mit Warnlog ohne Konfiguration). `ModularityTest` + `SpecApprovedEventPublisherTest` **5/5 grün**.
   - `ACTOR`: `SdlcEventPublisher` sendet `task.created`, `task.done`, `review.feedback` und `merge.approved` (inkl. `POST /api/v1/tasks/{taskId}/approve-merge`) an `COMPANY_MCP_EVENTS_URL`.
-- **WS-03 T14 Prüfskript:** `scripts/check-no-provider-keys.sh` + Unit-Tests (`test_check_no_provider_keys.py`) angelegt; aktueller Befund: 0 Treffer in `company-brain`/`Pipeline`/`Pontix`, noch 24 Treffer in `ACTOR` (9), `ai-learning` (11) und `SpecLab` (4).
+- **WS-03 T14 Prüfskript:** `scripts/check-no-provider-keys.sh` + Unit-Tests (`test_check_no_provider_keys.py`) angelegt und bestanden (**Exit 0**, keine direkten Anbieterschlüssel außerhalb von `company-mcp`).
 - **Katalog & Ereignisregister synchronisiert:** `catalog.yaml` (ai-learning auf Spring Boot 4.1; produzierte/konsumierte Ereignisse für `speclab`, `actor`, `pruefstand`, `company-brain`, `company-mcp` nachgezogen; `catalog-check.py` 0 Fehler) und `docs/event-registry.md` (Stand 25.11., **15/20 lokal umgesetzt**; `event-registry-check.py` OK).
 - **CI-Blocker auf GitHub (`Arnold1307`):** GitHub Actions startet derzeit keine Jobs wegen fehlgeschlagener Zahlung / überschrittenem Spending-Limit (`Billing & plans`). Alle lokalen Commits vom 25.11. liegen sauber auf `main` bereit zum Push, sobald GitHub Billing freigeschaltet ist.
 
