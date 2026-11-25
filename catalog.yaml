@@ -94,8 +94,13 @@ projekte:
     repo_remote: "https://github.com/Arnold1307/ACTOR.git"
     vertraege:
       - "factory-spec/v1"
+      - "sdlc-event/v1"
       - "sdlc-receipt/v1"
-    produziert_ereignisse: []
+    produziert_ereignisse:
+      - "merge.approved"
+      - "review.feedback"
+      - "task.created"
+      - "task.done"
     konsumiert_ereignisse: []
     owner: "zu benennen"
     status: "aktiv"
@@ -243,13 +248,17 @@ projekte:
     konsumiert_ereignisse:
       - "budget.warning"
       - "llm.run"
+      - "merge.approved"
       - "model.changed"
       - "release.deployed"
       - "release.rolled_back"
       - "review.completed"
       - "review.failed"
+      - "review.feedback"
       - "review.started"
       - "spec.approved"
+      - "task.created"
+      - "task.done"
       - "test.completed"
       - "wiki.updated"
     owner: "zu benennen"
