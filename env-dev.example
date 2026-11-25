@@ -1,0 +1,22 @@
+# Vorlage für die lokale Entwicklung und den Golden Path (dev). Kopieren nach `env-dev` und ausfüllen:
+#   cp env-dev.example env-dev
+# `env-dev` steht in .gitignore und darf nie committet werden.
+# Der Golden Path liest die Werte über `docker compose --env-file`.
+
+# Ereignisse an company-mcp (Golden Path, Schritte 6-8)
+COMPANY_MCP_EVENTS_URL=http://company-mcp:8080/api/v1/events
+COMPANY_MCP_SERVICE_TOKEN=local-only-golden-path-mcp-token
+COMPANY_MCP_TENANT_ID=a1a1a1a1-0000-4000-8000-000000000001
+COMPANY_MCP_DB_NAME=tpr
+COMPANY_MCP_DB_USER=tpr
+COMPANY_MCP_DB_PASSWORD=local-only-tpr
+COMPANY_MCP_APP_USER=tpr_app
+COMPANY_MCP_APP_PASSWORD=local-only-tpr-app
+
+# Gemeinsame Dienstwerte im Stack
+ACTOR_HANDOFF_TOKEN=local-only-handoff-token
+JWT_SECRET=local-only-jwt-secret-at-least-32-chars-long
+ENCRYPTION_KEY=0000000000000000000000000000000000000000000000000000000000000000
+
+# Ohne Wert: Golden Path nutzt vorbereitete Antworten, kein echter Schlüssel nötig
+ANTHROPIC_API_KEY=
