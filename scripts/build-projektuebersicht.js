@@ -48,7 +48,7 @@ children.push(
   new Paragraph({ spacing: { after: 400 }, children: [new TextRun({ text: 'Der rote Faden durch den KI-gestützten SDLC', font: FONT, size: 32, color: MUTED })] }),
   new Paragraph({ border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: ACCENT, space: 4 } }, spacing: { after: 300 }, children: [] }),
   para('9 aktive und 4 archivierte Projekte im SDLC-Workspace: was jedes für sich leistet, wie sie zusammenhängen, was in der SDLC-Kette fehlt und was verbessert werden sollte.', { run: { size: 24 } }),
-  para('Stand: 18. November 2026 · Quelle: sdlc-plattform/PROJEKTUEBERSICHT.md (versioniert) · Ersetzt die Fassung vom 15. November 2026', { run: { size: 20, color: MUTED } }),
+  para('Stand: 25. November 2026 · Quelle: sdlc-plattform/PROJEKTUEBERSICHT.md (versioniert) · Ersetzt die Fassung vom 23. November 2026', { run: { size: 20, color: MUTED } }),
   new Paragraph({ children: [new PageBreak()] }),
   new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: 'Inhalt', font: FONT })] }),
   new TableOfContents('Inhalt', { hyperlink: true, headingStyleRange: '1-2' }),

@@ -1,6 +1,6 @@
 # Ereignisregister der SDLC-Kette
 
-Stand: 2026-11-18. Ein Eintrag je Ereignistyp (`event_type` im Umschlag `sdlc-event/v1`).
+Stand: 2026-11-25. Ein Eintrag je Ereignistyp (`event_type` im Umschlag `sdlc-event/v1`).
 Pfade sind relativ zum Workspace `C:\Develop\SDLC`. Geprüft mit `python scripts/event-registry-check.py` (Tests: `scripts/tests/test_event_registry.py`).
 
 ## Status
@@ -45,8 +45,8 @@ Payload-Schemas stehen unter `sdlc-contracts/schemas/payloads/` und sind alle vo
 ## Lücken zwischen Specs und Code
 
 - **Versand fehlt bei SpecLab und ACTOR**: Pipeline (`review.completed`) sendet seit 13.11. nach jedem Review (Fallback: Datei, wenn kein Empfänger konfiguriert ist); company-brain (`wiki.updated`) sendet nach `POST /api/local/pages` an `COMPANY_MCP_EVENTS_URL` (oder überspringt den Versand ohne Konfiguration). SpecLab und ACTOR senden im Code noch keinen `sdlc-event/v1`; ihr Absender braucht den Outbox-Baustein als Java-Abhängigkeit (Entscheidung offen, siehe `docs/entscheidungsvorlage.md`). Die Empfänger in company-mcp sind vorhanden (`EvidenceBuilder` verarbeitet `spec.approved`, `task.done`, `merge.approved`, `review.completed`, `review.feedback`, `wiki.updated`, `llm.run`).
-- **Gateway-Puffer ohne Abnehmer**: `llm.run` und `budget.warning` werden in `LlmRunEventBuffer` gelegt, dort aber nicht versendet. WS-06 wartet auf die Outbox, die im Code nicht existiert.
-- **Keine Fixture für Ereignisse mit Code**: `llm.run`, `budget.warning`, `alert.firing` und `alert.resolved` haben Sender-Code, aber keine Fixture im Vertrag. Die Fixture müsste in `sdlc-contracts` angelegt werden. Dieses Register ändert den Vertrag nicht.
+- **Gateway-Puffer ohne Abnehmer**: `llm.run` und `budget.warning` werden in `LlmRunEventBuffer` gelegt, dort aber nicht versendet. WS-06 wartet auf die Anbindung an den Ereignisspeicher.
+- **Fixtures vorhanden, Versand/Laufzeit offen**: `llm.run`, `budget.warning`, `alert.firing` und `alert.resolved` besitzen inzwischen Fixtures und vorläufige Payload-Schemas in `sdlc-contracts`, bleiben aber `Entwurf`, bis der laufzeitseitige Versand (Gateway-Puffer bzw. Alertmanager-Secret-Dateien) nachgewiesen ist.
 - **Übergaben ohne Umschlag**: `task.handoff` und `review.feedback` laufen heute über `agent-handoff` und `review-feedback` (WS-01), nicht über `sdlc-event`.
 - **Incident-Adapter nicht gebaut**: `incident.closed` (WS-10) hat weder Adapter noch Empfänger-Code; die Entscheidung T1 ist offen.
 - **Skill-Auslöser nicht gebaut**: `skill.publish_requested` (KANON) ist im Code nicht zu finden. `model.changed` schreibt company-mcp beim Alias-Wechsel in den Ereignisspeicher; ein WS-11-Regressionslauf hängt noch nicht daran.
