@@ -73,8 +73,9 @@ projekte:
     repo_remote: "https://github.com/Arnold1307/SpecLab.git"
     vertraege:
       - "factory-spec/v1"
-    # spec.approved ist fuer SpecLab geplant ("kuenftig"), noch nicht im Code belegt.
-    produziert_ereignisse: []
+      - "sdlc-event/v1"
+    produziert_ereignisse:
+      - "spec.approved"
     konsumiert_ereignisse: []
     owner: "zu benennen"
     status: "aktiv"
@@ -234,10 +235,14 @@ projekte:
       - "sdlc-event/v1"
       - "sdlc-evidence/v1"
     produziert_ereignisse:
+      - "budget.warning"
+      - "llm.run"
       - "model.changed"
     # EventStore/EvidenceBuilder verarbeiten release.deployed, release.rolled_back,
-    # spec.approved, test.completed, review.*, wiki.updated, model.changed u.a.
+    # spec.approved, test.completed, review.*, wiki.updated, llm.run, budget.warning, model.changed u.a.
     konsumiert_ereignisse:
+      - "budget.warning"
+      - "llm.run"
       - "model.changed"
       - "release.deployed"
       - "release.rolled_back"
