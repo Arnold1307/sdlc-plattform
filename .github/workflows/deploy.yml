@@ -121,9 +121,10 @@ jobs:
             *) echo "::error::Unbekannte Umgebung '$ENVIRONMENT' (erlaubt: dev, staging, prod)"; exit 1 ;;
           esac
 
-      # Gate 3 (WS-22 A-3, AK-1): prod verlangt die Freigabe in SpecLab. Ohne SPECLAB_RELEASE_API
+      # Gate 3 (WS-22 A-3, T3, AK-1): prod verlangt die Freigabe in SpecLab. Ohne SPECLAB_RELEASE_API
       # bricht der Schritt für prod ab. dev und staging brauchen keine Gate-3-Freigabe.
-      # Annahme, nicht vereinbart: GET <SPECLAB_RELEASE_API>/releases/<version>/gates/3 liefert JSON mit "status".
+      # Vertrag (SpecLab ReleaseGateController): GET <SPECLAB_RELEASE_API>/releases/<version>/gates/3
+      # (mit SPECLAB_RELEASE_API=https://<speclab>/api) liefert JSON mit "status": "approved" | "pending".
       - name: Gate 3 - Freigabe in SpecLab (nur prod)
         if: ${{ inputs.environment == 'prod' }}
         shell: bash
