@@ -211,6 +211,7 @@ jobs:
         run: bash -c "$DEPLOY_COMMAND"
 
       - name: Health-Check
+        id: health
         shell: bash
         env:
           HEALTH_URL: ${{ inputs.health-url }}
@@ -297,11 +298,12 @@ jobs:
           echo "::error::release.deployed nicht angenommen: HTTP ${code:-keine Antwort}."
           exit 1
 
-      # Rollback nur, wenn der Deploy-Schritt gestartet wurde (success oder failure) und danach etwas fehlschlug.
+      # Rollback nur, wenn der Deploy selbst oder der Health-Check fehlschlug. Ein fehlgeschlagenes
+      # Senden des Ereignisses release.deployed rollt eine gesunde Version nicht zurück.
       # Vor dem Deploy abgebrochene Läufe (Gate, Build, Signatur, Smoke-Test) lösen keinen Rollback aus.
       - name: Rollback auf vorige Version
         id: rollback
-        if: ${{ failure() && (steps.deploy.outcome == 'success' || steps.deploy.outcome == 'failure') }}
+        if: ${{ failure() && (steps.deploy.outcome == 'failure' || steps.health.outcome == 'failure') }}
         shell: bash
         env:
           PREVIOUS_VERSION: ${{ inputs.previous-version }}
