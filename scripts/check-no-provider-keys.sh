@@ -27,7 +27,7 @@ for repo in "${CONSUMERS[@]}"; do
     fi
   done < <(
     find "$dir" \
-      \( -name .git -o -name target -o -name node_modules -o -name dist -o -name build -o -name .venv \) -prune -o \
+      \( -name .git -o -name target -o -name node_modules -o -name dist -o -name build -o -name .venv -o -path '*/src/test' \) -prune -o \
       -type f \( -name 'application*.yml' -o -name 'application*.yaml' -o -name 'application*.properties' \
                  -o -name 'docker-compose*.yml' -o -name 'compose*.yml' -o -name '.env' -o -name '.env.*' \) \
       -print | sort

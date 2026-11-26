@@ -57,3 +57,15 @@ class CheckNoProviderKeysTest(unittest.TestCase):
             self.assertEqual(res.returncode, 1)
             self.assertIn("ACTOR/docker-compose.yml", res.stdout)
             self.assertIn("ANTHROPIC_API_KEY", res.stdout)
+
+    def test_opt_in_live_test_config_under_src_test_is_ignored(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            test_res = ws / "ai-learning" / "backend" / "src" / "test" / "resources"
+            test_res.mkdir(parents=True)
+            (test_res / "application.yml").write_text(
+                "api-key: ${OPENAI_API_KEY:kein-key-gesetzt}\n", encoding="utf-8"
+            )
+            res = self._run(ws)
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            self.assertIn("OK:", res.stdout)
