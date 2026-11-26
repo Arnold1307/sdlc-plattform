@@ -1,6 +1,21 @@
 # Projektstatus SDLC-Workspace
 
-## Aktueller Stand 25.11.2026
+## Aktueller Stand 26.11.2026
+
+- **WS-03 KI-Gateway vollständig abgeschlossen (T1–T14 ✅):**
+  - **T9 Lasttest bestanden (`company-mcp/perf/BERICHT.md`):** 50 parallele Clients gegen WireMock, 500 Requests, `0` Fehler, Median-Aufschlag **20,77 ms** (Ziel `< 30 ms`, Durchsatz `1232,5 req/s`). Konfigurierbare Ledger-Haltbarkeit über `gateway.ledger.warten-auf-commit` (`GATEWAY_LEDGER_WAIT_FOR_COMMIT`: `false` = asynchroner Batch für `< 30 ms`, `true` = Group-Commit mit Warten, verifiziert durch `LedgerDurabilityIntegrationTest`).
+  - **Verteilter Alias-Cache (`company-mcp`):** Modell- und Aliasänderungen senden PostgreSQL-`NOTIFY`, sodass alle Instanzen den Auflösungs-Cache sofort leeren (`CacheInvalidierungTest`).
+- **Golden Path live & Lernformate verifiziert:**
+  - **Golden Path live:** Docker-Stack inkl. `company-mcp` + `company-brain` (`COMPANY_BRAIN_ENCRYPTION_KEY` als Base64) lief Schritte 1–8 durch; Schritt 7 meldete `eventDelivery: sent`.
+  - **ai-learning Lernformate + Live-Tests:** Lernkarten, Marp-Folien-PDF, Audio, Mindmap, OpenRouter-Infografik; Backend 1100 grün, Frontend 366 grün, OpenRouter Live-LLM 19/19 grün, Playwright 4/4 grün.
+- **Produktionshärtung abgeschlossen (26.11.):**
+  - **ACTOR:** `DatabasePasswordGuard` verhindert Start im Profil `prod`/`production` bei leerem `DB_PASSWORD` oder Default `changeme` (`DatabasePasswordGuardTest` 6/6 grün).
+  - **company-brain:** `EncryptionKeyProvider` + `SettingsConfig` erzwingen im Profil `prod`/`production` einen gültigen `ENCRYPTION_KEY` beim Start statt lokaler Schlüsseldatei (`EncryptionKeyProviderTest` + `ArchitectureTest` grün).
+  - **Pontix:** `.github/workflows/deploy.yml` nutzt nun GitHub Environments (`dev`/`prod`) inkl. `workflow_dispatch`-Zielwahl.
+  - **Env-Vorlagen (`env-dev.example` / `env-prod.example`):** In allen 7 Diensten vereinheitlicht.
+  - **sdlc-contracts:** Commit `f7abdd8` (4 neue Event-Fixtures/Schemas) auf `origin/main` gepusht.
+
+## Stand 25.11.2026
 
 - **Alle Arbeitsbäume bereinigt und lokal committet:**
   - **WS-03 T12, T13 & T14 abgeschlossen (AK-5 erfüllt):** Alle Consumer-Umstellungen committet; alle 24 direkten Provider-Key-Referenzen (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `AZURE_OPENAI_API_KEY`) aus `ACTOR`, `ai-learning` und `SpecLab` entfernt. `scripts/check-no-provider-keys.sh` liefert **Exit 0 (0 Treffer außerhalb von `company-mcp`)**. Offen in WS-03 bleibt nur noch T9 (Lasttest).
