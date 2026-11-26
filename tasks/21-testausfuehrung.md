@@ -1,6 +1,10 @@
 # WS-21 Testausführung, Testumgebungen und Testdaten – Aufgaben
 
-Spec: `specs/21-testausfuehrung.md` · Status: T1, T5, T8 erledigt (lokal), T2 teilweise, übrige geplant.
+Spec: `specs/21-testausfuehrung.md` · Status: T1, T5, T7, T8 erledigt (lokal), T2 weitgehend (SpecLab + Pipeline erledigt; Pontix JDK-25-Toolchain offen), übrige geplant.
+
+**Nachweis 26.11.2026:**
+- **T7 erledigt (lokal):** `E2E_NOT_PASSED` in `sdlc-contracts/schemas/sdlc-evidence-v1.schema.json` ergänzt (`pytest` 226 + 42 grün); `company-mcp` `EvidenceBuilder` + `EvidenceService` übernehmen `test.completed` (inkl. bestandener `criteria_evidence`, ohne `flaky`/`skipped`/`failed`) und erzeugen `E2E_NOT_PASSED` bei fehlender oder roter E2E-Stufe (`EvidenceBuilderTest` 18/18, Evidence-ITs grün).
+- **T2 erweitert (lokal):** `sdlc-contracts/python/pyproject.toml` bündelt `fixtures/` ins Paket; `Pipeline/tests/test_spec_markdown.py` löst Fixtures per `importlib.resources` auf, wenn `SDLC_CONTRACTS_FIXTURES` und Schwesterverzeichnis fehlen (21/21 grün).
 
 **Nachweisgrenze 14.11.2026:** Die Workflow-Datei für vier Teststufen ist vorhanden, wurde aber nicht in CI abgenommen. T5 und T8 sind lokale Skripte; CI-Einbindung und die Wiederholung/Commit-Zuordnung für Flaky-Tests bleiben offen. Die nachfolgenden Testzahlen sind datierte Läufe und wurden bei dieser Statuskorrektur nicht neu ausgeführt.
 

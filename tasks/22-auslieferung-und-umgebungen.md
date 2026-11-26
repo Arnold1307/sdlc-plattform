@@ -1,8 +1,10 @@
 # WS-22 Auslieferung und Umgebungen – Aufgaben
 
-Spec: `specs/22-auslieferung-und-umgebungen.md` · Status: T1/T2/T4/T7 als Artefakte vorhanden; `staging` ist der lokale Golden-Path-Compose-Stack. Echter Deploy, Rollback und Produktionsreife sind nicht belegt.
+Spec: `specs/22-auslieferung-und-umgebungen.md` · Status: T1/T2/T3/T4/T7 als Artefakte/Code vorhanden; `staging` ist der lokale Golden-Path-Compose-Stack. Echter Deploy, Rollback und Produktionsreife sind nicht belegt.
 
-**Aktueller Stand 14.11.2026:** `.github/workflows/deploy.yml` enthält die Release-/Rollback-Ereignissender; der Golden Path kann im Modus `staging` ein `release.deployed` senden. In `deploy/environments/staging.yaml` ist der lokale Stack unter `http://localhost:8081` beschrieben. Ein GitHub-hosted Runner würde `localhost` auf sich selbst auflösen; die lokale URL ist dort nicht als Host-Staging erreichbar. Der wiederverwendbare Workflow hat außerdem kein konfiguriertes `deploy-command` oder `rollback-command` und bricht ohne Deploy-Befehl absichtlich ab. Ein echter Deploy-/Rollback-Lauf, ein bestätigter SpecLab-Gate-3-Vertrag sowie Environment-/Secret-Konfiguration bleiben offen. Das lokale Compose-Staging ist kein Produktionsnachweis.
+**Nachweis 26.11.2026 (T3 lokal erledigt):** `SpecLab` stellt `GET /api/releases/{version}/gates/3` (`ReleaseGateController` / `ReleaseService.gate3Status`) bereit und liefert `{"status": "approved" | "pending", "gate": 3, ...}` bzw. 404 bei unbekannter Version (`ReleaseRepositoryTest`, `ReleaseGateControllerTest`, `ModularityTest` 9/9 grün). `.github/workflows/deploy.yml` referenziert diesen Vertrag (`SPECLAB_RELEASE_API=https://<speclab>/api`).
+
+**Aktueller Stand 14.11.2026:** `.github/workflows/deploy.yml` enthält die Release-/Rollback-Ereignissender; der Golden Path kann im Modus `staging` ein `release.deployed` senden. In `deploy/environments/staging.yaml` ist der lokale Stack unter `http://localhost:8081` beschrieben. Ein GitHub-hosted Runner würde `localhost` auf sich selbst auflösen; die lokale URL ist dort nicht als Host-Staging erreichbar. Der wiederverwendbare Workflow hat außerdem kein konfiguriertes `deploy-command` oder `rollback-command` und bricht ohne Deploy-Befehl absichtlich ab. Ein echter Deploy-/Rollback-Lauf sowie Environment-/Secret-Konfiguration bleiben offen. Das lokale Compose-Staging ist kein Produktionsnachweis.
 
 **Historischer Stand 13.11.2026:**
 - T1: `deploy/environments/{dev,staging,production}.yaml` (nur Namen, Platzhalter-Adressen, nur `production` mit Gate-3-Pflicht).
