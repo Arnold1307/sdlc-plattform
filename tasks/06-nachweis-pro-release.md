@@ -18,6 +18,10 @@ Spec: `specs/06-nachweis-pro-release.md` · Vor dem Start mit `superpowers:writi
 
 ## Arbeitsstand
 
+### Nachweis 26.11.2026 (A-3 Automatischer Bau + T4/T5 Absender)
+
+- **A-3 Automatischer Nachweis-Bau umgesetzt (`company-mcp`):** `EventStoreService` emittiert nach Commit neu akzeptierter `release.deployed`-Ereignisse `ReleaseDeployedStoredEvent`; `EvidenceAutoBuildListener` (`company-mcp.evidence.auto-build-on-deploy: true` als Standard) baut automatisch Revision 1 (`system:release.deployed`), normiert `prod` → `production` und schützt Event-Intake gegen unvollständige Payloads oder Bau-Konflikte (`EvidenceAutoBuildListenerTest` 3/3 + `EvidenceAutoBuildIntegrationTest` 2/2 grün). Duplikate (AK-4) erzeugen keine zusätzliche Revision; manuelles `:build` verkettet Revision 2 weiterhin per `previous_hash`.
+
 ### Aktueller Code- und Nachweisstand 14.11.2026
 
 Die nachfolgenden früheren Einträge mit „lokal“ oder „nicht committet“ sind historische Arbeitsnotizen und kein aktueller Git-Status. Die Quellstände für **T6** (EvidenceBuilder), **T7** (Evidence-Endpunkte und AUDITOR-Rechte), **T8** (`sdlc-evidence verify`) und **T10** (Golden-Path-Schritt 8) sind inzwischen in den jeweiligen `main`-Branches committet und gepusht. Die alte Aussage, die `AUDITOR`-Rolle fehle im Enum, ist überholt; sie wurde ergänzt.
