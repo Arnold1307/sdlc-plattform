@@ -1,6 +1,14 @@
 # Projektübersicht SDLC-Workspace
 
-> **Statushinweis 23.11.2026 (führend, ergänzt 21.11.):** Seit dem 21.11. ist Folgendes umgesetzt und in Git bzw. auf GitHub festgehalten:
+> **Statushinweis 25.11.2026 (führend):**
+> - **WS-03 KI-Gateway T12, T13 & T14 abgeschlossen (AK-5 erfüllt):** Alle Consumer-Umstellungen (`SpecLab`, `ACTOR`, `Pontix`, `company-brain`, `ai-learning`, `company-mcp` inkl. KANON-Admin-UI) sind lokal getestet und committet; alle direkten Anbieter-Schlüssel wurden aus den Diensten entfernt (`scripts/check-no-provider-keys.sh` Exit 0). Offen in WS-03 bleibt nur T9 (Lasttest).
+> - **OpenTelemetry in allen 6 Java-Backends:** `company-mcp`, `ai-learning` und `Pontix` nutzen nun wie `SpecLab`, `ACTOR` und `company-brain` den Spring-Boot-4.1-Starter `spring-boot-starter-opentelemetry` inkl. `TracingConfig` (`sdlc.spec_ref`).
+> - **Golden Path (`sdlc-plattform`):** `steps/wiki.py` schließt Fehler-Streams sauber (`with exc:`); **44/44** Unit-Tests grün.
+> - **Event-Kette (15/20 lokal umgesetzt):** `company-mcp` persistiert `llm.run` und `budget.warning` direkt im Ereignisspeicher; `SpecLab` sendet `spec.approved`; `ACTOR` sendet `task.created`, `task.done`, `review.feedback` und `merge.approved` (`sdlc-contracts` ergänzt um die 4 Fixtures/Payload-Schemas).
+> - **Katalog & Doku synchronisiert:** `catalog.yaml` (Spring Boot 4.1 bei `ai-learning`, Ereignislisten für `speclab`/`actor`/`pruefstand`/`company-brain`/`company-mcp`) und `docs/event-registry.md` sind gegen den Code abgeglichen (`catalog-check` und `event-registry-check` OK).
+> - **Blocker CI:** GitHub Actions auf `Arnold1307` blockiert alle Jobs wegen Billing/Spending-Limit (`Billing & plans`). Die neuen Commits vom 25.11. sind lokal auf `main` und noch nicht gepusht.
+
+> **Statushinweis 23.11.2026:** Seit dem 21.11. ist Folgendes umgesetzt und in Git bzw. auf GitHub festgehalten:
 > - **Golden Path (sdlc-plattform `bf19163`, `ab23312`):** Schritt 7 (`steps/wiki.py`) läuft direkt gegen company-brain (`--steps-6-7`). Schritt 7 gilt nur als bestanden, wenn `eventDelivery == "sent"` ist. `skipped` und `failed` brechen ab, weil AK-1 ohne `wiki.updated` nicht belegt ist. 40 Unit-Tests grün (23.11.). Der Live-Lauf gegen den Docker-Stack mit company-mcp-Zugangsdaten ist nicht erfolgt.
 > - **company-brain (`79407e9`, `6638327`, `8771761`, `e982ba3`):** Schreib- und Lesepfad `POST/GET /api/local/pages` mit `spec_ref`. Fehlt die `wiki.updated`-Konfiguration, meldet der Dienst `eventDelivery: skipped` und loggt die Namen der fehlenden Einstellungen (nie die Werte). Das Design-Dokument ist korrigiert: `/api/ref` liefert lokale Seiten nicht. `/actuator/prometheus` ist nur für ADMIN erreichbar, andere Actuator-Endpunkte sind gesperrt. Voller Build `mvn verify` grün (23.11.): 369 Unit-Tests (1 übersprungen), 347 Integrationstests (0 übersprungen, Docker verfügbar). Darunter `WikiIT` mit 3 Tests.
 > - **Alt-Wiki überall entfernt (sdlc-plattform `7ad38fa`, ACTOR `1183392`, company-mcp `4bf94d7`, sdlc-contracts `fa5ed36`, `e36b0cf`, Pipeline `f5d1603`, SpecLab `c5dcaa0`):** `openwiki` ist aus Golden Path, Compose, Observability, Katalog und Doku entfernt. Die Wiki-Konvention ist `wiki/`. Der MCP-Anbieter in ACTOR heißt `COMPANY_BRAIN` (Migration V8). `rule_proposal.source_system` lautet `company-brain` (company-mcp V28).
@@ -47,7 +55,7 @@ Für den Pilotfluss gilt als Ziel: SpecLab `APPROVED` → Versand `task.handoff`
 
 **Offen:** Pflichtfreigaben für Security, Datenschutz, QA und Release Manager risikobasiert festlegen; Status-Mapping versionieren; echte ACTOR-Receipt-Zustellung sowie Deploy-/Rollback- und Betriebsnachweise integrieren. Bis dahin sind diese Punkte als geplant/offen zu behandeln.
 
-Stand: 23.11.2026 · Ersetzt die Fassung vom 16.11.2026. Die Statushinweise am Anfang sind führend. Die Fassung vom 05.11.2026 (mit `ki` und Flightdeck) ist überholt und liegt unverändert unter `archiv/Projektuebersicht-2026-11-05.docx`; siehe Abschnitt 9.
+Stand: 25.11.2026 · Ersetzt die Fassung vom 23.11.2026. Die Statushinweise am Anfang sind führend. Die Fassung vom 05.11.2026 (mit `ki` und Flightdeck) ist überholt und liegt unverändert unter `archiv/Projektuebersicht-2026-11-05.docx`; siehe Abschnitt 9.
 Word-Fassung: `Projektuebersicht.docx` im Workspace, erzeugt mit `node scripts/build-projektuebersicht.js PROJEKTUEBERSICHT.md ../Projektuebersicht.docx` (benötigt das npm-Paket `docx`).
 Grundlage: Doku und Code aller Repos, ADR-001 bis ADR-004, Specs WS-01 bis WS-23, lokale Testläufe vom 13.11. und 16.11.2026. Detailstände: [`PROJEKTSTATUS.md`](PROJEKTSTATUS.md), Produktgrenzen: [`PRODUKTKARTE.md`](PRODUKTKARTE.md).
 
@@ -65,7 +73,7 @@ Die Portfolio-Struktur bildet **drei Ketten und eine Klammer**:
 |---|---|---|
 | **Liefer-Kette** (der eigentliche SDLC) | SpecLab → ACTOR / Pontix → Prüfstand → (Auslieferung) → Betrieb | Eine Anforderung wird zur freigegebenen Spec, zu Code, zur geprüften Änderung und zum Release. |
 | **Wissens-Kette** | **company-brain** *(konsolidiert aus Alt-Wiki, company-brain, contextchat)* | Wissen aus Code (`wiki`; `docgen` offen) und Fachdoku (Vault) wird unter `AccessScope` lesbar für Menschen, Agenten (REST; `/mcp` offen) und Prüfung; Abweichungen (`drift`), Wissens-Chat (Context-Ring, Zirkel, Uploads) und Agenten in einer Plattform. |
-| **Regel- und Modell-Kette** | company-skill-path → KANON → company-mcp | Regeln werden vorgeschlagen, als Skill freigegeben und über MCP ausgeliefert; Modelle laufen über ein Gateway mit Budget und Ledger. |
+| **Regel- und Modell-Kette** | **company-mcp** *(konsolidiert mit `company-skill-path` und `KANON`)* | Regeln werden vorgeschlagen, als Skill freigegeben und über MCP ausgeliefert; Modelle laufen über ein Gateway mit Budget und Ledger. |
 | **Befähigung** | ai-learning | Freigegebene Specs und Incident-Lehren werden Lerneinheiten. |
 | **Klammer** | sdlc-contracts, sdlc-plattform | Gemeinsame Formate und Ereignisse; Specs, Golden Path, Observability und Nachweis-Plan für alle. |
 
@@ -117,9 +125,7 @@ flowchart LR
     CB[company-brain<br/>Wiki, Drift, Chat, Agenten]
   end
   subgraph Regel- und Modell-Kette
-    SP[company-skill-path]
-    KA[KANON]
-    MCP[company-mcp<br/>MCP, Gateway, Ereignisse, Nachweis]
+    MCP[company-mcp<br/>MCP, Gateway, Skills/KANON, Ereignisse, Nachweis]
   end
   AL[ai-learning]
 
@@ -132,15 +138,13 @@ flowchart LR
   PR -- Kontext lesen (/api/projects/.../context) --> CB
   AC -- Merge --> CB
   P -- Schritt 7: spec_ref, POST /api/local/pages --> CB
-  PR -. Regelvorschlag, fehlt .-> SP
-  SP -- Vorschlag --> KA
-  KA -- Katalog-Sync --> MCP
+  PR -. Regelvorschlag, fehlt .-> MCP
   MCP -- Skills via MCP --> AC
   MCP -- Skills via MCP --> PX
-  MCP -- /llm/v1 --> SL & AC & PX & PR
+  MCP -- /llm/v1 --> SL & AC & PX & PR & CB & AL
   SL & AC & PR & CB -. sdlc-event/v1 .-> MCP
   AC --> DEP --> OPS
-  OPS -. incident.closed WS-10 .-> SP & AL & SL
+  OPS -. incident.closed WS-10 .-> MCP & AL & SL
   C -.-> SL & AC & PX & PR & AL & MCP
 ```
 

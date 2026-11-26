@@ -1,6 +1,21 @@
 # Projektstatus SDLC-Workspace
 
-## Aktueller Stand 21.11.2026
+## Aktueller Stand 25.11.2026
+
+- **Alle Arbeitsbäume bereinigt und lokal committet:**
+  - **WS-03 T12, T13 & T14 abgeschlossen (AK-5 erfüllt):** Alle Consumer-Umstellungen committet; alle 24 direkten Provider-Key-Referenzen (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `AZURE_OPENAI_API_KEY`) aus `ACTOR`, `ai-learning` und `SpecLab` entfernt. `scripts/check-no-provider-keys.sh` liefert **Exit 0 (0 Treffer außerhalb von `company-mcp`)**. Offen in WS-03 bleibt nur noch T9 (Lasttest).
+  - **Golden Path Schritt 7 (`sdlc-plattform` `73b4385`):** `HTTPError`-Stream-Leak in `golden-path/steps/wiki.py` behoben und Fehlerpfad-Tests ergänzt (**44/44** Python-Unit-Tests grün).
+- **OpenTelemetry Tracing vereinheitlicht (WS-02):** `company-mcp`, `ai-learning` und `Pontix` binden nun ebenfalls `spring-boot-starter-opentelemetry`, `micrometer-registry-prometheus`, OTLP-Konfiguration, Trace-Log-Pattern und `TracingConfig` (`sdlc.spec_ref`-Baggage-Filter + `TracingConfigTest`) ein. Damit verfügen alle **6 Java-Backends** über einheitliches Boot-4.1.2-OTel-Tracing.
+- **Event-Kette erweitert (15/20 lokal umgesetzt, WS-06/WS-03):**
+  - `sdlc-contracts`: 4 neue Fixtures + vorläufige Payload-Schemas (`task.created`, `task.done`, `review.feedback`, `merge.approved`); Python **42 + 225**, Java **56/56**, `check-fixtures.py` **OK**.
+  - `company-mcp` (`09618d4`): `LedgerWriter` (`llm.run`) und `BudgetGuard` (`budget.warning`) persistieren nun direkt über `EventStoreService.submit` im Ereignisspeicher (zusätzlich zum Puffer); NPE-Fix bei optionalen `null`-Feldern in `LlmRunEvent.asEnvelope()`. Gateway-Unit-Suite **35/35 grün**.
+  - `SpecLab` (`c193d73`): `SpecApprovedEventPublisher` sendet `spec.approved` (`sdlc-event/v1`) nach Commit an `COMPANY_MCP_EVENTS_URL` (`X-Company-Mcp-Token`, `X-SDLC-Tenant-Id`, `traceparent`; überspringt mit Warnlog ohne Konfiguration). `ModularityTest` + `SpecApprovedEventPublisherTest` **5/5 grün**.
+  - `ACTOR`: `SdlcEventPublisher` sendet `task.created`, `task.done`, `review.feedback` und `merge.approved` (inkl. `POST /api/v1/tasks/{taskId}/approve-merge`) an `COMPANY_MCP_EVENTS_URL`.
+- **WS-03 T14 Prüfskript:** `scripts/check-no-provider-keys.sh` + Unit-Tests (`test_check_no_provider_keys.py`) angelegt und bestanden (**Exit 0**, keine direkten Anbieterschlüssel außerhalb von `company-mcp`).
+- **Katalog & Ereignisregister synchronisiert:** `catalog.yaml` (ai-learning auf Spring Boot 4.1; produzierte/konsumierte Ereignisse für `speclab`, `actor`, `pruefstand`, `company-brain`, `company-mcp` nachgezogen; `catalog-check.py` 0 Fehler) und `docs/event-registry.md` (Stand 25.11., **15/20 lokal umgesetzt**; `event-registry-check.py` OK).
+- **CI-Blocker auf GitHub (`Arnold1307`):** GitHub Actions startet derzeit keine Jobs wegen fehlgeschlagener Zahlung / überschrittenem Spending-Limit (`Billing & plans`). Alle lokalen Commits vom 25.11. liegen sauber auf `main` bereit zum Push, sobald GitHub Billing freigeschaltet ist.
+
+## Stand 21.11.2026
 
 - **Alt-Wiki entfernt (überall):** company-brain indexiert `wiki/**/*.md` statt des alten Ordners; Referenzen `[projekt/]wiki/<seite>.md`, Archiv-Header `x-wiki-sha` (Formatbruch). ACTOR: MCP-Anbieter `COMPANY_BRAIN` mit `brain_search`, `brain_resolve_wiki_ref`, `brain_read_document`, `brain_list_projects`; Flyway `V8` stellt Alt-Verbindungen um. Prüfstand: `load_wiki_context`/`PRUEFSTAND_WIKI_DIR`. SpecLab: Testdaten auf `wiki/`. company-mcp: `V28` setzt `source_system` der Alt-Regelvorschläge auf `company-brain`. sdlc-contracts: `wiki.updated` nennt company-brain als Absender.
 - **Golden Path & company-brain Schritt 7:** Alt-Wiki-Dienst entfernt und durch `company-brain` ersetzt. `company-brain` stellt `POST/GET /api/local/pages` (Dienst-Token `X-Company-Brain-Token`), `spec_ref`-Frontmatter, `changedSince`-Vergleich, Versand von `wiki.updated` (`WikiEventHttpAdapter` an `company-mcp` `POST /api/v1/events`) und OpenTelemetry-Tracing (`spring-boot-starter-opentelemetry`) bereit. `--steps-6-7` (`steps/wiki.py`) prüft Merge + Wiki-Aktualisierung in `company-brain`; Trace-Prüfung erwartet `speclab`, `actor`, `company-brain` (`open-brain`) (+ optional `pruefstand`). Python-Unit-Tests 37/37.

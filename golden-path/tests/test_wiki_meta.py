@@ -46,7 +46,7 @@ class _FakeBrainHandler(BaseHTTPRequestHandler):
                 "page": body["page"],
                 "sha": body["sha"],
                 "changedSince": True,
-                "spec_ref": spec,
+                "spec_ref": self._returned_spec(spec),
                 "markdown": md,
                 "eventDelivery": self.server.event_delivery,
                 "receipt": {
@@ -75,9 +75,21 @@ class _FakeBrainHandler(BaseHTTPRequestHandler):
                 "sha": "9f2c4a1b",
                 "changedSince": True,
                 "spec_ref": self.server.stored_spec,
-                "markdown": self.server.stored_markdown,
+                "markdown": self._returned_markdown(),
             },
         )
+
+    # Schalter für Fehlerfälle; standardmäßig liefert der Fake korrekte Antworten.
+    def _returned_spec(self, spec: dict) -> dict:
+        if getattr(self.server, "tamper_spec_version", False):
+            return {**spec, "version": "99"}
+        return spec
+
+    def _returned_markdown(self) -> str:
+        md = self.server.stored_markdown
+        if getattr(self.server, "strip_checksum", False):
+            return md.replace("sha256:" + "c" * 64, "")
+        return md
 
     def _reply(self, status: int, payload: dict) -> None:
         raw = json.dumps(payload).encode("utf-8")
@@ -113,6 +125,7 @@ class CompanyBrainStep7DeliveryTests(unittest.TestCase):
             )
         finally:
             server.shutdown()
+            server.server_close()
 
     def test_skipped_event_fails_step_7(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "nicht zugestellt"):
@@ -124,6 +137,58 @@ class CompanyBrainStep7DeliveryTests(unittest.TestCase):
 
     def test_sent_event_passes_step_7(self) -> None:
         self._run("sent")
+
+
+class CompanyBrainStep7ErrorTests(unittest.TestCase):
+    """Jeder Fehlerpfad in Schritt 7 muss abbrechen, statt still als bestanden durchzugehen."""
+
+    SPEC = {"ref": "SPEC-GP-PASSWD", "version": "1", "checksum": "sha256:" + "c" * 64}
+
+    def _start(self, **flags) -> ThreadingHTTPServer:
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _FakeBrainHandler)
+        server.seen = []
+        server.stored_markdown = ""
+        server.stored_spec = {}
+        server.event_delivery = "sent"
+        for name, value in flags.items():
+            setattr(server, name, value)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return server
+
+    def _call(self, url: str, token: str = "brain-secret") -> dict:
+        return update_company_brain_page(
+            company_brain_url=url,
+            service_token=token,
+            merge_sha="9f2c4a1b",
+            base_sha="3a7d1e0f",
+            spec_meta=dict(self.SPEC),
+            trace_id="e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6",
+        )
+
+    def test_wrong_service_token_is_rejected_with_http_401(self) -> None:
+        server = self._start()
+        url = f"http://127.0.0.1:{server.server_address[1]}"
+        with self.assertRaisesRegex(RuntimeError, "HTTP 401"):
+            self._call(url, token="falsch")
+
+    def test_unreachable_company_brain_is_reported(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "nicht erreichbar"):
+            self._call("http://127.0.0.1:1")
+
+    def test_returned_spec_ref_must_match_sent_spec(self) -> None:
+        server = self._start(tamper_spec_version=True)
+        url = f"http://127.0.0.1:{server.server_address[1]}"
+        with self.assertRaisesRegex(RuntimeError, "spec_ref in Antwort weicht ab"):
+            self._call(url)
+
+    def test_page_without_checksum_fails_verification(self) -> None:
+        server = self._start(strip_checksum=True)
+        url = f"http://127.0.0.1:{server.server_address[1]}"
+        with self.assertRaisesRegex(RuntimeError, "Spec-Checksum"):
+            self._call(url)
 
 
 class ParseFactorySpecMetaTests(unittest.TestCase):
