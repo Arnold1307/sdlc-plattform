@@ -20,6 +20,9 @@
   - **WS-21 T2 (`Pipeline` Fixtures):** `sdlc-contracts/python/pyproject.toml` bündelt `fixtures/` mit im Python-Paket; `Pipeline/tests/test_spec_markdown.py` fällt automatisch auf `importlib.resources` zurück (21/21 grün).
   - **WS-21 T2/T3 (Einheitliche Toolchain-Deklaration über alle 9 Repos):** `maven-enforcer-plugin:3.7.0` (`enforce-toolchain`, Maven `>=3.9.0`) in allen 8 POMs (`Pontix` & `company-brain` `[25,)`; übrige 6 POMs `[21,)` — alle 8 bestehen `mvn -B validate`); `.nvmrc` + `"engines.node"` + `node-version-file: .nvmrc` in allen 6 Node/Frontend-Repos (`24` bzw. `22` in `ai-learning`); `.python-version` (`3.12`) in `Pipeline`, `sdlc-contracts` und `sdlc-plattform`.
   - **WS-23 Gateway-Budget-Metrik (PostgreSQL/RLS):** `ReviewEventMetricsIntegrationTest` (inkl. `gateway_budget_usage_ratio_max` gegen echtes PostgreSQL/RLS + `/actuator/prometheus`) **3/3 grün**; `IncidentWebhookIntegrationTest` + `DoraMetricsIntegrationTest` + Evidence-ITs gesamt **42/42 grün**.
+- **Wissens- & Regel-Kette geschlossen (26.11.):**
+  - **`company-brain` `/mcp`-Server (`dev.openbrain.mcp`):** Read-only JSON-RPC-2.0-MCP-Endpunkt (`POST /mcp`, authentifiziert unter `AccessScope`) mit den 4 Tools `brain_search`, `brain_resolve_wiki_ref`, `brain_read_document` und `brain_list_projects` (`McpServerServiceTest` + `ArchitectureTest` inkl. Spring Modulith & ArchUnit grün).
+  - **Prüfstand → `company-mcp` Regelvorschläge:** Neues Opt-in-CLI `pruefstand-submit-proposals` (`Pipeline/src/pruefstand/proposal_submit.py`, `--dry-run`, prüft `status == "draft"` und `requires_human_approval == True`, sendet an `POST /api/v1/rule-proposals` mit `X-Company-Mcp-Token` / `X-Tenant-Id`; `pruefstand-rule-proposals` bleibt offline). Verifiziert durch `Pipeline` (`test_proposals.py` + `test_proposal_submit.py` 14/14 grün) und `company-mcp` (`RuleProposalIngestIntegrationTest` 2/2 grün gegen PostgreSQL/Testcontainers).
 
 ## Stand 25.11.2026
 
