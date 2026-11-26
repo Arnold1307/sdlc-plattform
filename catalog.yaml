@@ -73,8 +73,9 @@ projekte:
     repo_remote: "https://github.com/Arnold1307/SpecLab.git"
     vertraege:
       - "factory-spec/v1"
-    # spec.approved ist fuer SpecLab geplant ("kuenftig"), noch nicht im Code belegt.
-    produziert_ereignisse: []
+      - "sdlc-event/v1"
+    produziert_ereignisse:
+      - "spec.approved"
     konsumiert_ereignisse: []
     owner: "zu benennen"
     status: "aktiv"
@@ -93,8 +94,13 @@ projekte:
     repo_remote: "https://github.com/Arnold1307/ACTOR.git"
     vertraege:
       - "factory-spec/v1"
+      - "sdlc-event/v1"
       - "sdlc-receipt/v1"
-    produziert_ereignisse: []
+    produziert_ereignisse:
+      - "merge.approved"
+      - "review.feedback"
+      - "task.created"
+      - "task.done"
     konsumiert_ereignisse: []
     owner: "zu benennen"
     status: "aktiv"
@@ -133,7 +139,11 @@ projekte:
     repo_remote: "https://github.com/Arnold1307/Pruefstand.git"
     vertraege:
       - "factory-spec/v1"
-    produziert_ereignisse: []
+      - "sdlc-event/v1"
+    produziert_ereignisse:
+      - "review.started"
+      - "review.completed"
+      - "review.failed"
     konsumiert_ereignisse: []
     owner: "zu benennen"
     status: "aktiv"
@@ -153,8 +163,10 @@ projekte:
     # Einheitliche Wissens-Plattform (ADR-003, 16.11.2026): vereint das fruehere Code-Wiki, company-brain und contextchat.
     # Das fruehere Code-Wiki-Repo ist archiviert und aus dem Katalog entfernt (21.11.2026).
     repo_remote: "https://github.com/Arnold1307/company-brain.git"
-    vertraege: []
-    produziert_ereignisse: []
+    vertraege:
+      - "sdlc-event/v1"
+    produziert_ereignisse:
+      - "wiki.updated"
     konsumiert_ereignisse: []
     owner: "zu benennen"
     status: "aktiv"
@@ -227,14 +239,28 @@ projekte:
     vertraege:
       - "sdlc-event/v1"
       - "sdlc-evidence/v1"
-    produziert_ereignisse: []
+    produziert_ereignisse:
+      - "budget.warning"
+      - "llm.run"
+      - "model.changed"
     # EventStore/EvidenceBuilder verarbeiten release.deployed, release.rolled_back,
-    # spec.approved, test.completed u.a.; Empfang belegt keinen echten Produktiv-Deploy.
+    # spec.approved, test.completed, review.*, wiki.updated, llm.run, budget.warning, model.changed u.a.
     konsumiert_ereignisse:
+      - "budget.warning"
+      - "llm.run"
+      - "merge.approved"
+      - "model.changed"
       - "release.deployed"
       - "release.rolled_back"
+      - "review.completed"
+      - "review.failed"
+      - "review.feedback"
+      - "review.started"
       - "spec.approved"
+      - "task.created"
+      - "task.done"
       - "test.completed"
+      - "wiki.updated"
     owner: "zu benennen"
     status: "aktiv"
     slo: "observability/slo/company-mcp.yaml"
@@ -246,7 +272,7 @@ projekte:
     ordner: "ai-learning"
     rolle_in_kette: "befaehigung"
     stack:
-      - "Spring Boot 3.5"
+      - "Spring Boot 4.1"
       - "Angular 22"
     # Benutzerangabe aus der lokalen Remote-URL entfernt; die Adresse ist sonst unveraendert.
     repo_remote: "https://github.com/Arnold1307/ai-learning"

@@ -1,6 +1,6 @@
 # WS-22 T2 (A-2, A-3, AK-1, AK-3): gemeinsamer Deploy-Ablauf als wiederverwendbarer Workflow.
 #
-# Ablauf: Umgebung prüfen -> Gate 3 (nur production) -> Build -> Signatur (cosign) -> Smoke-Test
+# Ablauf: Umgebung prüfen -> Gate 3 (nur prod) -> Build -> Signatur (cosign) -> Smoke-Test
 #         -> Deploy -> Health-Check -> bei Fehler nach Deploy-Start: Rollback auf previous-version.
 #
 # PLATZHALTER - Zielplattform offen (WS-22, Nicht-Ziel und Risiko "Zielplattform fehlt"):
@@ -22,7 +22,7 @@ on:
   workflow_call:
     inputs:
       environment:
-        description: "Umgebung: dev, staging oder production"
+        description: "Umgebung: dev, staging oder prod"
         required: true
         type: string
       version:
@@ -86,7 +86,7 @@ on:
         description: "Dienst-Token für POST /api/v1/events (release.deployed, release.rolled_back); nur nötig, wenn COMPANY_MCP_EVENTS_URL gesetzt ist"
         required: false
       SPECLAB_TOKEN:
-        description: "Token für die SpecLab-API (Gate 3); nur für production nötig"
+        description: "Token für die SpecLab-API (Gate 3); nur für prod nötig"
         required: false
       COSIGN_PRIVATE_KEY:
         description: "cosign-Signaturschlüssel (Inhalt der Schlüsseldatei)"
@@ -117,22 +117,22 @@ jobs:
         shell: bash
         run: |
           case "$ENVIRONMENT" in
-            dev|staging|production) echo "Umgebung: $ENVIRONMENT" ;;
-            *) echo "::error::Unbekannte Umgebung '$ENVIRONMENT' (erlaubt: dev, staging, production)"; exit 1 ;;
+            dev|staging|prod) echo "Umgebung: $ENVIRONMENT" ;;
+            *) echo "::error::Unbekannte Umgebung '$ENVIRONMENT' (erlaubt: dev, staging, prod)"; exit 1 ;;
           esac
 
-      # Gate 3 (WS-22 A-3, AK-1): production verlangt die Freigabe in SpecLab. Ohne SPECLAB_RELEASE_API
-      # bricht der Schritt für production ab. dev und staging brauchen keine Gate-3-Freigabe.
+      # Gate 3 (WS-22 A-3, AK-1): prod verlangt die Freigabe in SpecLab. Ohne SPECLAB_RELEASE_API
+      # bricht der Schritt für prod ab. dev und staging brauchen keine Gate-3-Freigabe.
       # Annahme, nicht vereinbart: GET <SPECLAB_RELEASE_API>/releases/<version>/gates/3 liefert JSON mit "status".
-      - name: Gate 3 - Freigabe in SpecLab (nur production)
-        if: ${{ inputs.environment == 'production' }}
+      - name: Gate 3 - Freigabe in SpecLab (nur prod)
+        if: ${{ inputs.environment == 'prod' }}
         shell: bash
         env:
           SPECLAB_RELEASE_API: ${{ vars.SPECLAB_RELEASE_API }}
           SPECLAB_TOKEN: ${{ secrets.SPECLAB_TOKEN }}
         run: |
           if [ -z "${SPECLAB_RELEASE_API:-}" ]; then
-            echo "::error::SPECLAB_RELEASE_API ist nicht gesetzt. Ohne Gate-3-Abfrage kein Deploy nach production."
+            echo "::error::SPECLAB_RELEASE_API ist nicht gesetzt. Ohne Gate-3-Abfrage kein Deploy nach prod."
             exit 1
           fi
           if [ -z "${SPECLAB_TOKEN:-}" ]; then
@@ -144,7 +144,7 @@ jobs:
             || { echo "::error::Gate-3-Abfrage fehlgeschlagen (${url})."; exit 1; }
           status="$(printf '%s' "$body" | jq -r '.status // empty')"
           if [ "$status" != "approved" ]; then
-            echo "::error::Gate 3 für ${VERSION} ist '${status:-unbekannt}', nicht 'approved'. Deploy nach production abgebrochen."
+            echo "::error::Gate 3 für ${VERSION} ist '${status:-unbekannt}', nicht 'approved'. Deploy nach prod abgebrochen."
             exit 1
           fi
           echo "Gate 3 freigegeben für ${VERSION}."

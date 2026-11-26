@@ -1,0 +1,15 @@
+# Vorlage für den Deploy in die Umgebung `prod` (wiederverwendbarer Workflow deploy.yml).
+# Die Werte liegen als Secrets/Variablen im GitHub-Environment `prod`. Kein Wert gehört in dieses Repository.
+# Legende: [Secret] = geheim, [Variable] = nicht geheim.
+# Gate 3: prod verlangt die Freigabe `approved` in SpecLab (SPECLAB_RELEASE_API + SPECLAB_TOKEN).
+
+# GitHub-Environment `prod` · Secrets
+SPECLAB_TOKEN=                        # [Secret] Pflicht für Gate 3
+COSIGN_PRIVATE_KEY=                   # [Secret] Pflicht, Signatur der Images
+COSIGN_PASSWORD=                      # [Secret] Pflicht, Passwort des Signierschlüssels
+COMPANY_MCP_SERVICE_TOKEN=            # [Secret] Pflicht für release.deployed / release.rolled_back
+
+# GitHub-Environment `prod` · Variablen
+SPECLAB_RELEASE_API=                  # [Variable] Pflicht, Basis-URL der SpecLab-API (Gate 3)
+COMPANY_MCP_EVENTS_URL=               # [Variable] Pflicht für Ereignisse, z. B. https://<mcp-host>/api/v1/events
+COMPANY_MCP_TENANT_ID=                # [Variable] Pflicht, wenn Ereignisse gesendet werden
