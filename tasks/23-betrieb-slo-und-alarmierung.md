@@ -2,6 +2,8 @@
 
 Spec: `specs/23-betrieb-slo-und-alarmierung.md` · Status: T1/T3/T5–T7 lokal umgesetzt; T4 konfiguriert, aber nicht zur Laufzeit abgenommen; T2 teilweise. Zentrale Ablage unter `sdlc-plattform/observability/` statt je Repo (Abweichung von A-1 und A-6).
 
+**Nachweis 26.11.2026 (PostgreSQL/RLS-IT grün):** `company-mcp` `ReviewEventMetricsIntegrationTest` (3/3 grün mit Testcontainers/PostgreSQL) belegt jetzt auch `gateway_budget_usage_ratio_max` (inkl. RLS, Maximalquote ohne Tenant-/Projektlabels und `NaN` bei `limit_eur = 0`/Vorperiode) sowie die Prüfstand-Lifecycle-Zähler über `/actuator/prometheus`. `IncidentWebhookIntegrationTest` und `DoraMetricsIntegrationTest` ebenfalls grün. Offen bleiben Live-Scrape im laufenden Prometheus-Stack, Alertmanager-Secret-Dateien und Bereitschaftszuordnung.
+
 **Aktueller Stand 15.11.2026:** Alt-Wiki-Metriknamen/Labels sind statisch mit dem SLO abgeglichen, aber nicht im laufenden Stack gescrapt. Der company-mcp-Webhook und Alertmanager-Dateiheader sind implementiert; fehlende Secret-Dateien verhindern bisher die authentifizierte Zustell-/Recovery-Probe. Der Pruefstand-Eventexporter ist implementiert und im PostgreSQL-Integrationstest einschliesslich `/actuator/prometheus`-Abruf belegt; ein Scrape des laufenden Prometheus-Stacks und die Runtime-Tenantkonfiguration stehen aus. Gateway-Budget-Gauge und RLS-gefilterter Aggregatpfad sind implementiert; `mvn test-compile` mit JDK 25 ist erfolgreich. Der PostgreSQL/RLS-Integrationstest war mangels Docker nicht ausfuehrbar. Live-Scrape, Runtime-Tenantkonfiguration, Bereitschaftszuordnung und weitere Laufzeitabnahmen bleiben offen. Die detaillierten Metrikgrenzen stehen weiter unten.
 
 **Historischer Stand 13.11.2026 (später ergänzt):**

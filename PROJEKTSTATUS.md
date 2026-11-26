@@ -14,6 +14,11 @@
   - **Pontix:** `.github/workflows/deploy.yml` nutzt nun GitHub Environments (`dev`/`prod`) inkl. `workflow_dispatch`-Zielwahl.
   - **Env-Vorlagen (`env-dev.example` / `env-prod.example`):** In allen 7 Diensten vereinheitlicht.
   - **sdlc-contracts:** Commit `f7abdd8` (4 neue Event-Fixtures/Schemas) auf `origin/main` gepusht.
+- **WS-21, WS-22 & WS-23 Integrationslücken geschlossen (26.11.):**
+  - **WS-22 T3 (SpecLab Gate-3-API):** `GET /api/releases/{version}/gates/3` (`ReleaseGateController` / `ReleaseService.gate3Status`) löst Release-UUID, WorkItem-UUID, WorkItem-Key oder Merge-Commit-SHA auf und liefert `{"status": "approved" | "pending", "gate": 3, ...}` bzw. 404 (`ReleaseRepositoryTest`, `ReleaseGateControllerTest`, `ModularityTest` 9/9 grün). Kommentar in `sdlc-plattform/.github/workflows/deploy.yml` auf den realen Vertrag umgestellt.
+  - **WS-21 T7 (`test.completed` + `E2E_NOT_PASSED`):** `E2E_NOT_PASSED` in `sdlc-contracts/schemas/sdlc-evidence-v1.schema.json` ergänzt (`pytest` 226 + 42 grün); `company-mcp` `EvidenceBuilder` + `EvidenceService` übernehmen `test.completed` (inkl. bestandener `criteria_evidence` ohne `flaky`/`skipped`/`failed`) und melden `E2E_NOT_PASSED` bei fehlender oder roter E2E-Stufe (`EvidenceBuilderTest` 18/18 + Integrationssuite 36/36 grün).
+  - **WS-21 T2 (`Pipeline` Fixtures):** `sdlc-contracts/python/pyproject.toml` bündelt `fixtures/` mit im Python-Paket; `Pipeline/tests/test_spec_markdown.py` fällt automatisch auf `importlib.resources` zurück (21/21 grün).
+  - **WS-23 Gateway-Budget-Metrik (PostgreSQL/RLS):** `ReviewEventMetricsIntegrationTest` (inkl. `gateway_budget_usage_ratio_max` gegen echtes PostgreSQL/RLS + `/actuator/prometheus`) **3/3 grün**; `IncidentWebhookIntegrationTest` + `DoraMetricsIntegrationTest` + Evidence-ITs gesamt **42/42 grün**.
 
 ## Stand 25.11.2026
 
