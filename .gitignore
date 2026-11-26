@@ -11,3 +11,7 @@ eval/replay/out/
 
 # Runtime credentials and local tenant configuration for the Alertmanager overlay
 observability/alertmanager/secrets/
+
+# Ausgefüllte Umgebungsdateien (Vorlagen: env-dev.example, env-prod.example)
+env-dev
+env-prod
