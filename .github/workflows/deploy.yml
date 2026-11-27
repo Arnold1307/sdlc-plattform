@@ -1,13 +1,14 @@
 # WS-22 T2 (A-2, A-3, AK-1, AK-3): gemeinsamer Deploy-Ablauf als wiederverwendbarer Workflow.
 #
 # Ablauf: Umgebung prüfen -> Gate 3 (nur prod) -> Build -> Signatur (cosign) -> Smoke-Test
-#         -> Deploy -> Health-Check -> bei Fehler nach Deploy-Start: Rollback auf previous-version.
+#         -> Server-Wartung (alte Images entfernen, apt update/upgrade) -> Deploy -> Health-Check -> bei Fehler nach Deploy-Start: Rollback auf previous-version.
 #
 # PLATZHALTER - Zielplattform offen (WS-22, Nicht-Ziel und Risiko "Zielplattform fehlt"):
 #   Der Deploy-Schritt führt erst etwas aus, wenn der Aufrufer deploy-command setzt.
 #   Ohne deploy-command bricht der Workflow vor dem Deploy ab. Es wird nie ein Deploy vorgetäuscht.
 #
-# Geheimnisse (nur Namen, Werte liegen im Secret-Speicher): SPECLAB_TOKEN, COSIGN_PRIVATE_KEY, COSIGN_PASSWORD.
+# Geheimnisse (nur Namen, Werte liegen im Secret-Speicher): SPECLAB_TOKEN, COSIGN_PRIVATE_KEY, COSIGN_PASSWORD, DEPLOY_SSH_KEY.
+# Server-Wartung (je GitHub-Environment): Variablen DEPLOY_HOST, DEPLOY_USER, DEPLOY_KNOWN_HOSTS (Host-Schlüssel, Pflicht für StrictHostKeyChecking).
 #   Die Registry-Anmeldung nutzt GITHUB_TOKEN mit packages: write.
 # Variable (keine Geheimnis): SPECLAB_RELEASE_API (Basis-URL der SpecLab-API, Gate 3).
 #
@@ -93,6 +94,9 @@ on:
         required: false
       COSIGN_PASSWORD:
         description: "Passwort des cosign-Schlüssels"
+        required: false
+      DEPLOY_SSH_KEY:
+        description: "Privater SSH-Schlüssel für die Server-Wartung (alte Images entfernen, apt update/upgrade); nur nötig, wenn deploy-command gesetzt ist"
         required: false
 
 permissions:
@@ -192,6 +196,60 @@ jobs:
           SMOKE_IMAGE: ${{ inputs.image }}@${{ steps.build.outputs.digest }}
           SMOKE_COMMAND: ${{ inputs.smoke-command }}
         run: bash -c "$SMOKE_COMMAND"
+
+      # Server-Wartung vor dem Deploy (nur mit deploy-command, damit ohne Zielplattform nichts am Server geändert wird).
+      # Entfernt alte Images dieses Repositories auf dem Server; behalten werden das neue Image und die vorige
+      # Version (Rollback-Ziel). Danach apt-get update und upgrade. Andere Images auf dem Server bleiben unberührt.
+      # Ziel und Zugang kommen aus der Umgebung (GitHub-Environment): Variablen DEPLOY_HOST, DEPLOY_USER,
+      # DEPLOY_KNOWN_HOSTS; Secret DEPLOY_SSH_KEY. Der Benutzer braucht Docker-Rechte und sudo für apt-get.
+      - name: Server-Wartung (alte Images entfernen, apt update/upgrade)
+        if: ${{ inputs.deploy-command != '' }}
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          IMAGE_NAME: ${{ inputs.image }}
+          KEEP_NEW: ${{ inputs.version }}
+          KEEP_PREVIOUS: ${{ inputs.previous-version }}
+        run: |
+          if [ -z "${DEPLOY_HOST:-}" ] || [ -z "${DEPLOY_USER:-}" ]; then
+            echo "::error::Variablen DEPLOY_HOST und DEPLOY_USER fehlen in der Umgebung ${ENVIRONMENT}. Server-Wartung nicht möglich."
+            exit 1
+          fi
+          if [ -z "${DEPLOY_SSH_KEY:-}" ] || [ -z "${DEPLOY_KNOWN_HOSTS:-}" ]; then
+            echo "::error::Secret DEPLOY_SSH_KEY bzw. Variable DEPLOY_KNOWN_HOSTS fehlt. Ohne Host-Schlüssel keine Verbindung."
+            exit 1
+          fi
+          mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+          KEY_FILE="$HOME/.ssh/deploy_key"
+          trap 'rm -f "$KEY_FILE"' EXIT
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          # Argumente shell-sicher an den Remote-Befehl anhängen; das Skript selbst kommt über stdin.
+          REMOTE_ARGS="$(printf '%q ' "$IMAGE_NAME" "$KEEP_NEW" "$KEEP_PREVIOUS")"
+          ssh -i "$KEY_FILE" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            "$DEPLOY_USER@$DEPLOY_HOST" "bash -s -- $REMOTE_ARGS" <<'REMOTE'
+          set -euo pipefail
+          export DEBIAN_FRONTEND=noninteractive
+          IMAGE="$1"; KEEP_NEW="$2"; KEEP_PREVIOUS="$3"
+          echo "Alte Images von ${IMAGE} entfernen (behalten: ${KEEP_NEW}, ${KEEP_PREVIOUS:-keine vorige Version})"
+          docker images --format '{{.Repository}}:{{.Tag}}' | while IFS= read -r ref; do
+            case "$ref" in
+              "${IMAGE}:"*)
+                tag="${ref#"${IMAGE}:"}"
+                if [ -n "$tag" ] && [ "$tag" != "$KEEP_NEW" ] && [ "$tag" != "$KEEP_PREVIOUS" ]; then
+                  docker rmi "$ref" || echo "Nicht entfernt (noch in Benutzung): $ref"
+                fi ;;
+            esac
+          done
+          docker image prune -f
+          sudo apt-get update
+          sudo apt-get -y upgrade
+          REMOTE
 
       # PLATZHALTER: Ohne deploy-command wird hier bewusst abgebrochen. Es findet kein Deploy statt.
       - name: Deploy - PLATZHALTER (Zielplattform offen)
