@@ -10,10 +10,12 @@ Lokale Portfolio-Fixtures fuer Katalog, Golden Path und Observability. Kein Depl
 mvn -f data-init/pom.xml spring-boot:run
 ```
 
+Standard ist ../../data-init: der Ordner data-init neben dem Projekt, ohne fuehrenden Punkt.
+
 Anderes Zielverzeichnis:
 
 ```text
-mvn -f data-init/pom.xml spring-boot:run -Dspring-boot.run.arguments=--data-init.dir=./.data-init
+mvn -f data-init/pom.xml spring-boot:run -Dspring-boot.run.arguments=--data-init.dir=../../data-init
 ```
 
 Ein zweiter Start auf dasselbe Verzeichnis schreibt dieselben Benutzer- und Szenario-Identitaeten neu. Die Profile `prod`, `production` und `kubernetes` werden abgelehnt.
