@@ -43,5 +43,6 @@ Jede umgesetzte Aufgabe referenziert ihre Spec-Kriterien, Commit, Prüfumgebung,
 
 - Mapper-/Kontextbefund: Mit laufendem Docker-Daemon besteht `GatewayEndpointsTest` 6/6; Gateway-Suite gesamt 58/58 grün. Der frühere Befund „fehlender ObjectMapper-Bean“ ist für den aktuellen Stand nicht reproduzierbar.
 - Demo-Alias `test` ist in Produktionsprofilen gesperrt (getestet). Offen: Consumer-Umstellung und Registry/Latenz (WS-03).
+- **Nachtrag 29.11.2026:** Der Alias hängt nicht am Spring-Profil `test`. Er geht nur an, wenn `gateway.test-mode.enabled` wahr ist. Die Antwortdateien liegen unter `company-mcp/backend/src/test/resources/gateway/fixed-replies/`. Consumer-Umstellung und Lasttest sind seit dem 26.11. abgeschlossen.
 
 - **T5 (lokal belegt):** Mobil-Drawer und umbrechender Header. Nachweis: E2E-Test `SpecLab/frontend/e2e/responsive.spec.ts` (auf HEAD rot, im Arbeitsbaum grün). Ergänzt: Reflow 320 CSS-px und Escape-Fokus (5/5 grün). Offen: Screenshots, Rollen-Breitenprüfung.

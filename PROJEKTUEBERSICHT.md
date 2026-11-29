@@ -1,6 +1,12 @@
 # Projektübersicht SDLC-Workspace
 
-> **Statushinweis 27.11.2026 (führend):**
+> **Statushinweis 29.11.2026 (führend):**
+> - **Gateway-Alias `test`:** company-mcp `427e881` (lokal, nicht gepusht) lädt die vorbereiteten Antworten nicht mehr aus dem Laufzeit-Classpath und nicht mehr über das Spring-Profil `test`. Der Alias ist nur mit `gateway.test-mode.enabled=true` aktiv und in `prod`, `production` und `kubernetes` aus. Dateien: `backend/src/test/resources/gateway/fixed-replies/`. Spec A-10 und Aufgabe T8 sind nachgezogen.
+> - **Nachweis:** `TestResponseCatalogTest` 7/7, `GatewayStreamingTest` 7/7, Pipeline `GitHubActionContractTests` 4/4. Die Suiten vom 26.11. wurden nicht erneut gefahren.
+> - **Bleibt:** Boot-Seed `V2__seed_testdata.sql`, Demo-Profil `demo`, die beiden lokalen `wip/`-Branches. Nicht zusammengelegt: Gateway-Header-Clients, factory-spec v1, die zwei Model-Registries in company-mcp.
+> - **Git:** Nur company-mcp liegt einen Commit vor `origin/main`. Die Doku-Änderung in sdlc-plattform ist der Arbeitsstand dieses Hinweises.
+
+> **Statushinweis 27.11.2026:**
 > - **Branches:** Alle Feature-Branches der 9 aktiven Repos sind in `main` enthalten. Der einzige offene Branch war ein Dependabot-Update in SpecLab (npm-Patch/Minor-Gruppe). Er war überholt: `main` hatte `lucide-react`, `@playwright/test`, `@testing-library/user-event` und `axe-core` bereits neuer, und der Branch hätte TypeScript von 5.9 auf 7.x angehoben. Der Merge (`1286f23`) behält den Stand von `main`. SpecLab nach dem Merge: `npm ci`, Build, 238 Unit-Tests und Theme-Kontrast grün.
 > - **Aufgeräumt:** 36 Remote-Branches und die zugehörigen lokalen Branches wurden gelöscht. Auf GitHub steht je Repo nur noch `main`. company-mcp hat zusätzlich `master`, einen Vorfahren von `main` (kein Feature-Branch, bleibt).
 > - **Offen (nur lokal):** `wip/stash-foreign-session-2026-11-06` (SpecLab, 3 Commits) und `wip/stash-drift-findingopened-2026-11-06` (company-brain, 3 Commits). Sie sind nicht gepusht und nicht gemerged. Ob sie gelöscht oder als Backup gepusht werden, ist offen.
@@ -63,7 +69,7 @@
 
 **Konsolidierung Wissens-Plattform (`company-brain`, 16.11.2026):**
 - `company-brain` vereint nun alle drei bisherigen Wissens-Werkzeuge in einem Spring-Boot-4.1.2-Modulith (`catalog`, `ingestion`, `drift`, `changes`, `proposals`, `knowledge`, `assistant`, `identity`, `platform`, `settings`, `setup`, `docgen`, `mcp`, `context`, `agent`, `mcpclient`, `wiki`) mit einer PostgreSQL-17-(`pgvector`)-Datenbank (Flyway V1–V20) und einem React-19-Frontend (88 Frontend-Tests, 347+ Backend-Unit-/Architektur-Tests + Testcontainers-ITs grün).
-- Alt-Wiki (`wiki` mit `/api/ref` und `/api/projects/{id}/context`; `docgen` und `/mcp` sind noch offen) und `contextchat` (Context-Ring, Kontext-Zirkel, PostgreSQL-Uploads `bytea`, Agenten, verschlüsselte persönliche MCP-Tokens, optionale SearXNG-Websuche) sind vollständig unter strikter `AccessScope`- und `owner_id`-Isolation integriert.
+- Alt-Wiki (`wiki` mit `/api/ref` und `/api/projects/{id}/context`; `docgen` ist noch offen, `POST /mcp` ist seit 26.11. umgesetzt) und `contextchat` (Context-Ring, Kontext-Zirkel, PostgreSQL-Uploads `bytea`, Agenten, verschlüsselte persönliche MCP-Tokens, optionale SearXNG-Websuche) sind vollständig unter strikter `AccessScope`- und `owner_id`-Isolation integriert.
 - Alt-Wiki und `contextchat` sind im Dienstkatalog ([`catalog.yaml`](catalog.yaml)) auf `archiviert` gesetzt, auf GitHub schreibgeschützt archiviert (Alt-Wiki-Repo und `Arnold1307/contextchat`). Beide sind lokal entfernt; das Alt-Wiki steht seit 21.11.2026 nicht mehr im Katalog.
 
 **Repositories (Stand 16.11.2026):** 9 aktive Repositories + 4 archivierte (Alt-Wiki, `contextchat`, `company-skill-path`, `KANON`), siehe [`catalog.yaml`](catalog.yaml).
@@ -106,7 +112,7 @@ Die Portfolio-Struktur bildet **drei Ketten und eine Klammer**:
 | Kette | Projekte | Was sie leistet |
 |---|---|---|
 | **Liefer-Kette** (der eigentliche SDLC) | SpecLab → ACTOR / Pontix → Prüfstand → (Auslieferung) → Betrieb | Eine Anforderung wird zur freigegebenen Spec, zu Code, zur geprüften Änderung und zum Release. |
-| **Wissens-Kette** | **company-brain** *(konsolidiert aus Alt-Wiki, company-brain, contextchat)* | Wissen aus Code (`wiki`; `docgen` offen) und Fachdoku (Vault) wird unter `AccessScope` lesbar für Menschen, Agenten (REST; `/mcp` offen) und Prüfung; Abweichungen (`drift`), Wissens-Chat (Context-Ring, Zirkel, Uploads) und Agenten in einer Plattform. |
+| **Wissens-Kette** | **company-brain** *(konsolidiert aus Alt-Wiki, company-brain, contextchat)* | Wissen aus Code (`wiki`; `docgen` offen) und Fachdoku (Vault) wird unter `AccessScope` lesbar für Menschen, Agenten (`POST /mcp`) und Prüfung; Abweichungen (`drift`), Wissens-Chat (Context-Ring, Zirkel, Uploads) und Agenten in einer Plattform. |
 | **Regel- und Modell-Kette** | **company-mcp** *(konsolidiert mit `company-skill-path` und `KANON`)* | Regeln werden vorgeschlagen, als Skill freigegeben und über MCP ausgeliefert; Modelle laufen über ein Gateway mit Budget und Ledger. |
 | **Befähigung** | ai-learning | Freigegebene Specs und Incident-Lehren werden Lerneinheiten. |
 | **Klammer** | sdlc-contracts, sdlc-plattform | Gemeinsame Formate und Ereignisse; Specs, Golden Path, Observability und Nachweis-Plan für alle. |
@@ -125,7 +131,7 @@ Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprec
 | **ACTOR** | `ACTOR` | Umsetzung ohne Jira-Zwang: Spec → Aufgaben → Agenten → Review-Feedback | KI-Kanban-Desktop-App mit Agenten-Pipeline und VCS-Anbindung | Electron 45, React 19, Spring Boot 4.1 | Backend 167 |
 | **Pontix** | `Pontix` | Umsetzung in Jira: Ticket-Veredelung, Superpowers-Workflow, Spec-Validator | Jira-Sidecar für Ticket-Veredelung mit Confluence-RAG und Feedback-Backlog | Java 25, Spring Boot 4.1, React 19, Node-MCP | Backend 1441, Frontend 533 |
 | **Prüfstand** | `Pipeline` | Änderung gegen Spec, Regeln und Tests prüfen (read-only) | Review-CLI für Diffs und GitLab-MRs, Secret-Scan, Offline-Replay | Python | 348 |
-| **company-brain** | `company-brain` | **Einheitliche Wissens-Plattform (ADR-003):** Code-Wiki (`wiki`), Abweichung Vault ↔ Projekt (`drift`), Go-live, Wissens-Chat mit Context-Ring, Kontext-Zirkeln, Ad-hoc-Uploads, Agenten; `docgen` und `/mcp` offen | Vollständige Wissens-, Drift-, Wiki- und Chat-Plattform mit GitLab-`AccessScope` und eigenem Eval-Korpus | Java 25, Spring Boot 4.1, Modulith, React 19, PostgreSQL 17 (`pgvector`) | Backend 369 Unit (1 übersprungen) + 347 IT grün (23.11.), Frontend 93 grün (21.11.) |
+| **company-brain** | `company-brain` | **Einheitliche Wissens-Plattform (ADR-003):** Code-Wiki (`wiki`), Abweichung Vault ↔ Projekt (`drift`), Go-live, Wissens-Chat mit Context-Ring, Kontext-Zirkeln, Ad-hoc-Uploads, Agenten; `POST /mcp` lesend; `docgen` offen | Vollständige Wissens-, Drift-, Wiki- und Chat-Plattform mit GitLab-`AccessScope` und eigenem Eval-Korpus | Java 25, Spring Boot 4.1, Modulith, React 19, PostgreSQL 17 (`pgvector`) | Backend 369 Unit (1 übersprungen) + 347 IT grün (23.11.), Frontend 93 grün (21.11.). Zählung historisch; `/mcp` seit 26.11. im Code |
 | *(archiviert)* **Alt-Wiki** | — | *Aufgegangen in `company-brain` (`wiki`) gemäß ADR-003* | *(Archiviert – siehe `company-brain`)* | TypeScript, Node, React | archiviert (16.11.), lokal und im Katalog entfernt (21.11.) |
 | *(archiviert)* **contextchat** | — | *Aufgegangen in `company-brain` (`context`, `assistant`, `agent`, `mcpclient`) gemäß ADR-003* | *(Archiviert – siehe `company-brain`)* | Spring Boot 4.1, React 19 | archiviert (16.11.), lokal entfernt (18.11.) |
 | *(archiviert)* **company-skill-path** | — | *Aufgegangen in `company-mcp` (`personalskill`, `skillcatalog`, `discover`, `eval`, `ruleproposal`)* | *(Archiviert – siehe `company-mcp`)* | Spring Boot 4.1, Angular 22 | archiviert (16.11.), lokal entfernt (18.11.) |
