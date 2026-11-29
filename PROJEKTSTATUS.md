@@ -2,11 +2,15 @@
 
 ## Aktueller Stand 29.11.2026
 
-- **Gateway-Alias `test` (company-mcp `427e881`, lokal, nicht gepusht):** Das Spring-Profil `test` schaltet die vorbereiteten Antworten nicht mehr ein. Aktiv nur mit `gateway.test-mode.enabled=true`. Die Profile `prod`, `production` und `kubernetes` sperren den Alias auch dann. Die JSON-Dateien liegen unter `backend/src/test/resources/gateway/fixed-replies/` und nicht im Laufzeit-Jar. `application-test.yml` setzt den Schalter für die Testsuiten.
-- **Nachweis dazu:** `TestResponseCatalogTest` 7/7, `GatewayStreamingTest` 7/7, Pipeline `GitHubActionContractTests` 4/4. Die vollen Suiten vom 26.11. wurden nicht erneut gefahren.
-- **Unverändert gelassen:** `V2__seed_testdata.sql` bleibt die lokale Boot-Matrix, weil Flyway 12 eine umbenannte oder geänderte Migration ablehnt. Das Profil `demo` in ai-learning bleibt der lokale Demo-Datensatz. Die Branches `wip/stash-foreign-session-2026-11-06` (SpecLab) und `wip/stash-drift-findingopened-2026-11-06` (company-brain) bleiben lokal.
+- **Lokales `data-init` in allen neun Repos:** Eigenständiges Spring-Boot-Modul. Ein Start schreibt drei Benutzer, drei unterschiedliche Szenarien und die zugehörigen lokalen Sätze nach `./.data-init`. Ein zweiter Start auf dasselbe Verzeichnis behält dieselben Identitäten. Die Profile `prod`, `production` und `kubernetes` werden abgelehnt. Pipeline, sdlc-contracts und sdlc-plattform schreiben nur Dateien, ohne Datenbank. Start: `mvn -f data-init/pom.xml spring-boot:run`.
+- **Keine Pipeline:** kein GitHub-Actions-Job, kein Deploy, kein Golden-Path-Dienst. `V2__seed_testdata.sql` und `DemoDatenSeeder` (Profil `demo`) bleiben unverändert.
+- **Nachweis `data-init`:** je Repo Surefire `DataInitSeedTest` 3/3 und zwei Starts mit Exit 0 und denselben Identitäten. Die vollen Produktsuiten vom 26.11. wurden dafür nicht erneut gefahren.
+- **Commits `data-init` auf `origin/main`:** ACTOR `b0d4d9a`, ai-learning `e03e3c5`, company-brain `5174619`, company-mcp `650e932`, Pipeline `84bdf1e` (`Arnold1307/Pruefstand`), Pontix `d572198` (Remote bleibt `Arnold1307/veritas`), sdlc-contracts `befd8e0`, sdlc-plattform `fbafeb5`, SpecLab `358ce94`.
+- **Gateway-Alias `test` (company-mcp `427e881`, in `650e932` enthalten):** Das Spring-Profil `test` schaltet die vorbereiteten Antworten nicht mehr ein. Aktiv nur mit `gateway.test-mode.enabled=true`. Die Profile `prod`, `production` und `kubernetes` sperren den Alias auch dann. Die JSON-Dateien liegen unter `backend/src/test/resources/gateway/fixed-replies/` und nicht im Laufzeit-Jar. `application-test.yml` setzt den Schalter für die Testsuiten.
+- **Nachweis dazu:** `TestResponseCatalogTest` 7/7, `GatewayStreamingTest` 7/7, Pipeline `GitHubActionContractTests` 4/4.
+- **Unverändert gelassen:** Die Branches `wip/stash-foreign-session-2026-11-06` (SpecLab) und `wip/stash-drift-findingopened-2026-11-06` (company-brain) bleiben lokal.
 - **Nur festgehalten, nicht umgesetzt:** ein gemeinsamer Gateway-Header-Client, eine gemeinsame Beschreibung von factory-spec v1, eine Registry-Schnittstelle in company-mcp. Archivierte Repos bleiben archiviert.
-- **Git:** company-mcp `main` ist einen Commit vor `origin/main`. Die übrigen acht Repos waren vor diesem Doku-Stand unverändert auf `origin/main`.
+- **Git:** Alle neun Repos stehen auf `main` und sind mit `origin/main` gleich, einschließlich dieses Dokumentstands nach dem Push.
 
 ## Stand 26.11.2026
 
