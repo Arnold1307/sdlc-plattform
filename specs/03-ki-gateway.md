@@ -23,7 +23,7 @@ company-mcp wird der **einzige Weg zu Sprachmodellen**. Die Dienste rufen eine O
 - **A-7 Begrenzung.** Rate Limit pro Dienst-Client (Anfragen und Tokens pro Minute), 429 mit `Retry-After`.
 - **A-8 Anbieterschlüssel** liegen nur im Gateway (verschlüsselt, wie heute die Registry). Dienste haben keine Anbieterschlüssel mehr.
 - **A-9 Ausfall.** Zeitüberschreitung pro Alias konfigurierbar; bei Anbieterfehler 502 mit Code `PROVIDER_ERROR`. Ein Ersatzmodell nur, wenn es in der Registry für dieselbe Datenklasse ausdrücklich als Ersatz eingetragen ist; der Ledger vermerkt das.
-- **A-10 Prüfmodus.** Alias `test` liefert vorbereitete Antworten aus Dateien (für Golden Path und CI), damit keine echten Aufrufe nötig sind.
+- **A-10 Prüfmodus.** Alias `test` liefert vorbereitete Antworten und ruft keinen Anbieter auf. Er ist nur aktiv, wenn `gateway.test-mode.enabled` wahr ist. Die Profile `prod`, `production` und `kubernetes` schalten ihn ab, auch wenn der Schalter gesetzt ist. Das Spring-Profil `test` schaltet ihn nicht ein. Die Antwortdateien liegen auf der Test-Classpath (`gateway/fixed-replies/`) und nicht im Laufzeit-Artefakt.
 
 ## Akzeptanzkriterien
 
