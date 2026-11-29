@@ -1,10 +1,12 @@
 # Projektübersicht SDLC-Workspace
 
 > **Statushinweis 29.11.2026 (führend):**
-> - **Gateway-Alias `test`:** company-mcp `427e881` (lokal, nicht gepusht) lädt die vorbereiteten Antworten nicht mehr aus dem Laufzeit-Classpath und nicht mehr über das Spring-Profil `test`. Der Alias ist nur mit `gateway.test-mode.enabled=true` aktiv und in `prod`, `production` und `kubernetes` aus. Dateien: `backend/src/test/resources/gateway/fixed-replies/`. Spec A-10 und Aufgabe T8 sind nachgezogen.
+> - **`data-init`:** In allen neun Repos ein lokales Spring-Boot-Modul. Ein Start legt drei Benutzer, drei Szenarien und die zugehörigen Sätze unter `./.data-init` ab. Zweiter Start, gleiche Identitäten. Profile `prod`, `production` und `kubernetes` werden abgelehnt. Kein Actions-Job, kein Deploy, kein Golden-Path-Dienst. Pipeline, sdlc-contracts und sdlc-plattform schreiben nur Dateien.
+> - **Commits:** ACTOR `b0d4d9a`, ai-learning `e03e3c5`, company-brain `5174619`, company-mcp `650e932`, Pipeline `84bdf1e`, Pontix `d572198` (Remote `Arnold1307/veritas`), sdlc-contracts `befd8e0`, sdlc-plattform `fbafeb5`, SpecLab `358ce94`. Nachweis je Repo: `DataInitSeedTest` 3/3 und zwei Starts mit Exit 0.
+> - **Gateway-Alias `test`:** company-mcp `427e881` (in `650e932` auf `origin/main`) lädt die vorbereiteten Antworten nicht mehr aus dem Laufzeit-Classpath und nicht mehr über das Spring-Profil `test`. Der Alias ist nur mit `gateway.test-mode.enabled=true` aktiv und in `prod`, `production` und `kubernetes` aus. Dateien: `backend/src/test/resources/gateway/fixed-replies/`.
 > - **Nachweis:** `TestResponseCatalogTest` 7/7, `GatewayStreamingTest` 7/7, Pipeline `GitHubActionContractTests` 4/4. Die Suiten vom 26.11. wurden nicht erneut gefahren.
 > - **Bleibt:** Boot-Seed `V2__seed_testdata.sql`, Demo-Profil `demo`, die beiden lokalen `wip/`-Branches. Nicht zusammengelegt: Gateway-Header-Clients, factory-spec v1, die zwei Model-Registries in company-mcp.
-> - **Git:** Nur company-mcp liegt einen Commit vor `origin/main`. Die Doku-Änderung in sdlc-plattform ist der Arbeitsstand dieses Hinweises.
+> - **Git:** Alle neun Repos auf `main`, gleich `origin/main`.
 
 > **Statushinweis 27.11.2026:**
 > - **Branches:** Alle Feature-Branches der 9 aktiven Repos sind in `main` enthalten. Der einzige offene Branch war ein Dependabot-Update in SpecLab (npm-Patch/Minor-Gruppe). Er war überholt: `main` hatte `lucide-react`, `@playwright/test`, `@testing-library/user-event` und `axe-core` bereits neuer, und der Branch hätte TypeScript von 5.9 auf 7.x angehoben. Der Merge (`1286f23`) behält den Stand von `main`. SpecLab nach dem Merge: `npm ci`, Build, 238 Unit-Tests und Theme-Kontrast grün.
