@@ -1,6 +1,14 @@
 # Projektstatus SDLC-Workspace
 
-## Aktueller Stand 26.11.2026
+## Aktueller Stand 29.11.2026
+
+- **Gateway-Alias `test` (company-mcp `427e881`, lokal, nicht gepusht):** Das Spring-Profil `test` schaltet die vorbereiteten Antworten nicht mehr ein. Aktiv nur mit `gateway.test-mode.enabled=true`. Die Profile `prod`, `production` und `kubernetes` sperren den Alias auch dann. Die JSON-Dateien liegen unter `backend/src/test/resources/gateway/fixed-replies/` und nicht im Laufzeit-Jar. `application-test.yml` setzt den Schalter für die Testsuiten.
+- **Nachweis dazu:** `TestResponseCatalogTest` 7/7, `GatewayStreamingTest` 7/7, Pipeline `GitHubActionContractTests` 4/4. Die vollen Suiten vom 26.11. wurden nicht erneut gefahren.
+- **Unverändert gelassen:** `V2__seed_testdata.sql` bleibt die lokale Boot-Matrix, weil Flyway 12 eine umbenannte oder geänderte Migration ablehnt. Das Profil `demo` in ai-learning bleibt der lokale Demo-Datensatz. Die Branches `wip/stash-foreign-session-2026-11-06` (SpecLab) und `wip/stash-drift-findingopened-2026-11-06` (company-brain) bleiben lokal.
+- **Nur festgehalten, nicht umgesetzt:** ein gemeinsamer Gateway-Header-Client, eine gemeinsame Beschreibung von factory-spec v1, eine Registry-Schnittstelle in company-mcp. Archivierte Repos bleiben archiviert.
+- **Git:** company-mcp `main` ist einen Commit vor `origin/main`. Die übrigen acht Repos waren vor diesem Doku-Stand unverändert auf `origin/main`.
+
+## Stand 26.11.2026
 
 - **WS-03 KI-Gateway vollständig abgeschlossen (T1–T14 ✅):**
   - **T9 Lasttest bestanden (`company-mcp/perf/BERICHT.md`):** 50 parallele Clients gegen WireMock, 500 Requests, `0` Fehler, Median-Aufschlag **20,77 ms** (Ziel `< 30 ms`, Durchsatz `1232,5 req/s`). Konfigurierbare Ledger-Haltbarkeit über `gateway.ledger.warten-auf-commit` (`GATEWAY_LEDGER_WAIT_FOR_COMMIT`: `false` = asynchroner Batch für `< 30 ms`, `true` = Group-Commit mit Warten, verifiziert durch `LedgerDurabilityIntegrationTest`).
@@ -57,7 +65,7 @@
 
 ## Stand 16.11.2026
 
-Dies ist die führende Übersicht für den aktuellen Umsetzungs- und Nachweisstand. Die detaillierten Einträge ab „Stand: 09.11.2026“ sind chronologische Arbeitsnotizen; sie sind keine aktuelle Statusquelle, sofern ein späterer Nachtrag sie nicht ausdrücklich bestätigt. Der ausführbare Arbeitsplan ist [SDLC Integrationsreife nächste Schritte](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). Die aggregierte Portfolio-Beschreibung steht in [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md).
+Dies ist der Stand vom 16.11.2026. Führend ist der Abschnitt „Aktueller Stand 29.11.2026“ oben. Die detaillierten Einträge ab „Stand: 09.11.2026“ sind chronologische Arbeitsnotizen; sie sind keine aktuelle Statusquelle, sofern ein späterer Nachtrag sie nicht ausdrücklich bestätigt. Der ausführbare Arbeitsplan ist [SDLC Integrationsreife nächste Schritte](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). Die aggregierte Portfolio-Beschreibung steht in [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md).
 
 ### Konsolidierung Wissens-Plattform (`company-brain`, 16.11.2026 – ADR-003 / Plan 5 abgeschlossen)
 
@@ -212,7 +220,7 @@ Diese Punkte sind Teilergebnisse, keine E2E- oder Releasefreigabe. Details und G
 
 - **Frühere Blockade überholt:** Mit laufendem Docker-Daemon startet `GatewayEndpointsTest` den Spring-Kontext und besteht 6/6 (`target/surefire-reports`, 19:52). Die frühere Meldung „kein qualifizierender ObjectMapper-Bean“ tritt im aktuellen Quellstand nicht mehr auf.
 - **Gesamte Gateway-Suite:** `mvn -B "-Dtest=de.adesso.ccr.gateway.**.*Test" test` → 58 Tests, 0 Fehler, BUILD SUCCESS. Die SSE-Fälle aus WS-19 Task 2 (Usage, Abbruch, Fehler nach Payload ohne Fallback-Replay, Fallback vor Payload, UTF-8 über Puffergrenzen, vorzeitiges Complete) sind darin enthalten.
-- **Demo-Alias `test`:** Produktionsprofile (`prod`, `production`, `kubernetes`) sperren ihn auch bei explizitem Schalter (`TestResponseCatalogTest`). Offen: weitere nicht standardisierte Profile wie `staging` sind nur durch den expliziten Schalter `gateway.test-mode.enabled` geschützt.
+- **Demo-Alias `test` (Stand 13.11., Schaltung seit 29.11. enger):** Produktionsprofile (`prod`, `production`, `kubernetes`) sperren ihn auch bei explizitem Schalter (`TestResponseCatalogTest`). Seit `427e881` schaltet das Spring-Profil `test` den Alias nicht mehr ein. Maßgeblich ist der Abschnitt vom 29.11. oben.
 - **Nicht gecommittet:** Die Änderungen in `company-mcp/backend` (Gateway, Migration `V19`, neue Controller) sind untracked bzw. modifiziert. Nicht gepusht.
 - **Weiter offen:** Consumer-Umstellung (WS-03 T7), Lastmessung, Registry-Ereignis, Schlüsselabbau.
 
