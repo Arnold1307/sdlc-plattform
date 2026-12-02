@@ -66,4 +66,4 @@ ACTOR Flush-Fix: `cd ../../ACTOR/backend; mvn "-Dtest=ReviewFeedbackServiceTest"
 - Build-Kontexte zeigen auf `../../SpecLab/backend` und `../../ACTOR/backend`.
 - SpecLab/ACTOR-Images nutzen `docker/Dockerfile.*` und installieren `sdlc-contracts` aus dem lokalen Java-Modul (nicht Maven Central).
 - Vorführung: [VORFUEHRUNG.md](VORFUEHRUNG.md). CI: [`.github/workflows/golden-path.yml`](../.github/workflows/golden-path.yml).
-- OTLP-Endpunkt in Compose: `http://otel-collector:4318/v1/traces`. Collector-Config `otel-collector.yaml` sampelt im Demo 100 %.
+- OTLP-Endpunkt in Compose: `http://otel-collector:4318/v1/traces`. Collector-Config `otel-collector.yaml` sampelt im Demo 100 %. company-brain setzt hier `OTEL_TRACES_EXPORT_ENABLED=true`, weil das eigene Compose den Export abschaltet. OTLP-Metriken bleiben aus; Prometheus scrapt weiter.
