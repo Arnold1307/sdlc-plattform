@@ -1,10 +1,13 @@
 # Projektübersicht SDLC-Workspace
 
-> **Statushinweis 02.12.2026 (führend):**
-> - **`company-brain` (`7b8c493` auf `origin/main`):** Einrichtungs-Assistent für Reload nach Schritt 1 ohne Sitzung behoben (`GET /api/setup` in `GitLabConnectionFilter` offen, `adminAuthenticated`, expliziter Setup-Code-Submit auf `/einrichtung`), **`docgen`-Modul („Doku aus Code“) umgesetzt** (`V21__doc_run.sql`, `codePaths`, `PublishBatchProposal`, `/api/doc-runs*`, `/doku` + zweispaltiger Diff + `409 DOCGEN_CONFLICT`-Schutz), **`review`-Endpunkt** (`POST /api/reviews/merge-request`, `X-Company-Brain-Token`) und Compose-OTLP-Abschaltung committet und gepusht. Nachweis: Backend `mvn -B verify` grün (426 Surefire, 0 Fehler, 1 übersprungen; 351 Failsafe-ITs, 0 Fehler; JaCoCo `>= 85 %` über 317 Klassen), Frontend `npm run check` (29 Dateien / 100 Tests) + `build` grün.
-> - **Prüfstand (`Pipeline` / `Arnold1307/Pruefstand`, `88f6d22` auf `origin/main`):** Klon unter `Pipeline/` wiederhergestellt; neues Modul `pruefstand.brain_review` (`pruefstand-brain-review` + Opt-in in `integrations.py`, `integrated_cli.py`, `action_runner.py` über `COMPANY_BRAIN_URL` / `COMPANY_BRAIN_TOKEN`) bindet `POST /api/reviews/merge-request` fail-closed an (lokaler Secret- inkl. `glpat-`- und Diff-Limit-Guard, `_NoRedirect`, Schema-v2-Befunde). Nachweis: `pytest` **361 bestanden, 72 Subtests** grün.
-> - **Live-Docker-Start & Proben (`http://localhost:8080`):** Container `company-brain-app-1` & `company-brain-db-1` healthy, `/actuator/health` `UP`, `GET /api/setup` liefert `adminAuthenticated: false`, **0 OTLP/`localhost:4318`-Logfehler**, `401 UNAUTHENTICATED` ohne Token, Live-Probe `pruefstand.brain_review` gegen `localhost:8080` (`SETUP_REQUIRED`) und Secret-Guard (`SECRET` lokal vor Netzwerkaufruf) bestätigt.
-> - **Bereinigt & synchronisiert:** Lokale `wip/stash-*`-Branches in `SpecLab` und `company-brain` gelöscht; `sdlc-plattform` (`111 passed`, `catalog-check`, `event-registry-check`, `check-fixtures` OK) nachgezogen.
+> **Statushinweis 02.12.2026 (führend, Abschluss Phase 2):**
+> - **`company-brain` (Agenten-Webhooks & durchsuchbare Uploads inkl. PDFBox):** Flyway `V22__agent_webhook_and_upload_search.sql`, signierte Agenten-Webhooks (`POST /hooks/agents/{token}`, `X-Agent-Signature-256`, Rotation, Rate-Limit `10/min`, `AgentsPage.tsx`), PDF-Textextraktion über Apache PDFBox `3.0.8`, überlappendes Chunking (`upload_chunk` mit GIN-FTS), `GET /api/context/uploads/search` und Such-UI in `ContextPage.tsx`. Nachweis: Backend `mvn -B verify` **440 Surefire** (0 Fehler, 1 pre-existing übersprungen in `DriftEvalProfileTest`) + **354 Failsafe-ITs** (0 Fehler) + JaCoCo `>= 85 %` (325 Klassen); Frontend `npm run check` (**31 Dateien / 102 Tests**) + `npm run build` grün; lokaler Standalone-Container auf `:8080` (`V22` migriert) healthy.
+> - **`sdlc-contracts` & `Pipeline`:** Vorläufiges Payload-Schema + Fixture für `skill.publish_requested`, `tests/test_event_fixtures.py` nach `tests/test_root_event_fixtures.py` umbenannt (**279 / 236 Python, 56 Java**); `Pipeline/.gitignore` ignoriert tägliche `eval/replay/out/*.json` und `pruefstand.brain_review` propagiert `TRACEPARENT` per `cli_span` (**362 passed, 72 subtests passed**).
+> - **`company-mcp` (WS-11):** Flyway `V29__regression_run.sql`, `SkillPublishRequestedPublisher` (`SubmissionSubmitted` → `skill.publish_requested`), `EventStoreService` → `RegressionTriggerListener` → `RegressionRunService`/`RegressionController` (`/api/v1/regressions*`, Drop-Schwelle `0.03`, Budgetlimit `20 EUR`, `CURATOR`/`PLATFORM_ADMIN`/`ADMIN`-Override mit Pflichtbegründung). Nachweis: `mvn -B test` **502 Tests** (0 Fehler, 1 pre-existing übersprungen in `GatewayLatencyBenchmarkTest`).
+> - **Golden Path & WS-23 Live-Nachweis (`sdlc-plattform`):** `golden-path/steps/review.py` + `run.py` rufen `pruefstand.brain_review` (`review.company_brain`); voller Live-Lauf `2026-12-02T083723Z-c35f95df` inkl. `--check-trace` grün mit allen **5 Diensten** in Tempo (`['actor', 'company-mcp', 'open-brain', 'pruefstand', 'speclab']`). Alertmanager lieferte `alert.firing` (`08:36:22Z`) und `alert.resolved` (`08:41:22Z`) mit File-Secrets (`/run/secrets/*`) in `company-mcp` `sdlc_event`; Live-`model.changed` erzeugte `tpr_regression_run` (`PASSED`).
+>
+> *Vorlauf 02.12.2026 (`company-brain` `7b8c493`, `Pipeline` `88f6d22`, `sdlc-plattform` `ad60f1d`):*
+> - **`company-brain` (`7b8c493`):** Einrichtungs-Assistent für Reload nach Schritt 1 ohne Sitzung behoben (`adminAuthenticated`), **`docgen`-Modul („Doku aus Code“)** + `codePaths`, **`review`-Endpunkt** (`POST /api/reviews/merge-request`) und **`pruefstand.brain_review`** (`88f6d22`) umgesetzt sowie live gegen `:8080` geprüft.
 
 > **Statushinweis 29.11.2026:**
 > - **company-brain, lokal und nicht committet:** `POST /api/reviews/merge-request` prüft einen Diff gegen Specs und Fachwissen (`X-Company-Brain-Token`, Modul `review`). `ok` nur bei gefundenem Wissen ohne belegtes Konfliktzitat. Die Pipeline ruft den Endpunkt noch nicht auf. Das eigene Compose exportiert keine OTLP-Traces und keine OTLP-Metriken; der Golden Path schaltet den Trace-Export für company-brain ein. Geändert sind die Arbeitskopien von `company-brain` und `sdlc-plattform`. Die übrigen sieben Repos sind davon unberührt.
@@ -251,13 +254,13 @@ Wichtig: Der Quellstand `sdlc-contracts 2.0.0` einschließlich Commit `9bf158a` 
 | Sicherheit im Build | Prüfstand (Secret-Scan) | **Dateien angelegt** | WS-12: `security.yml` (Gitleaks, Trivy, Semgrep, SBOM) und Dependabot-Vorlage; Action-Versionen ungeprüft, nicht in Repos eingebunden |
 | Build und CI | je Repo | teilweise | WS-12, plus Reproduzierbarkeit (WS-21 A-4) |
 | **Auslieferung und Umgebungen** | GitHub Actions / bestehendes lokales Compose-Staging | **teilweise** | **WS-22:** Umgebungsdateien, Deploy-Workflow, Release-/Rollback-Sender und Probevorlage vorhanden; kein konkreter Deploy-/Rollback-Aufruf oder echter Staging-Lauf |
-| Release-Nachweis | company-mcp | weit fortgeschritten | WS-06: Ereignisspeicher, Builder, Endpunkte, Revisionen fertig; offen: PDF, Absender (T4/T5), Oberfläche (T9 Dateien fertig), Muster-PDF (T11) |
-| **Betrieb, Alarmierung, Bereitschaft** | Observability-Stack (lokal) | **teilweise lokal** | **WS-23:** Service-Ziele, Regeln, Dashboards, Runbooks, Prober und Webhook vorhanden; Pruefstand-Eventexporter mit Start/Erfolg/Fehler im PostgreSQL/RLS-Integrationstest belegt; laufender Scrape, authentifizierte Zustellung, Budgetexport und Bereitschaft offen |
-| Incident und Lernen | WS-10 (Entwurf) | geplant | Abhängig von WS-23 (Erkennung) |
+| Release-Nachweis | company-mcp | **gut (inkl. PDF & Auto-Build)** | WS-06: Ereignisspeicher, Builder, Endpunkte, Revisionen (`V21`), Auto-Build (`EvidenceAutoBuildListener`), `openhtmltopdf-pdfbox` (`MusterNachweisPdfTest`), Rolle `AUDITOR`; offen: realer Staging-Deploy-Nachweis (WS-22) |
+| **Betrieb, Alarmierung, Bereitschaft** | Observability-Stack (lokal) | **lokal nachgewiesen (WS-23)** | **WS-23:** Service-Ziele, Regeln, Dashboards, Runbooks, Prober (`ReviewEventMetricsIntegrationTest`), Alertmanager-Webhook mit Secret-Dateien (`/run/secrets/*`) und Live-Zustellung an `company-mcp` belegt; offener Produktiv-Betrieb: Bereitschafts-Rotation |
+| Incident und Lernen | WS-10 (Entwurf) | geplant | Abhängig von WS-10 Adapter-Auswahl (T1) |
 | Wirkung messen | WS-07 (Entwurf) | geplant | Abhängig von Ereignissen und WS-22 |
 | Querschnitt: Identität | WS-04 (Entwurf) | geplant | Entra-Mandant nötig |
-| Querschnitt: KI-Governance | company-mcp Gateway, Modell-Registry | gut im Aufbau | WS-17 Datenschutzbeschluss, WS-11 Regression |
-| Querschnitt: Wissen | **company-brain** (konsolidiert aus Alt-Wiki, company-brain, contextchat) | **gut (02.12. inkl. `/mcp`, `review`, `docgen`)** | Alt-Wiki und `contextchat` archiviert und entfernt; `/mcp`-Server, schreibender Wiki-Endpunkt, `review`-Endpunkt und `docgen`-Modul („Doku aus Code“) umgesetzt |
+| Querschnitt: KI-Governance | company-mcp Gateway, Modell-Registry | **gut (inkl. WS-11)** | WS-11 Regressionsläufe (`tpr_regression_run`, Drop-Limit `0.03`, Budgetlimit `20 EUR`, `model.changed` + `skill.publish_requested`) umgesetzt; offen: WS-17 Datenschutzbeschluss |
+| Querschnitt: Wissen | **company-brain** (konsolidiert aus Alt-Wiki, company-brain, contextchat) | **gut (02.12. inkl. `/mcp`, `review`, `docgen`, Webhooks, Upload-FTS)** | Alt-Wiki und `contextchat` archiviert und entfernt; `/mcp`, `POST/GET /api/local/pages`, `review`-Endpunkt, `docgen`, signierte Agenten-Webhooks (`/hooks/agents/{token}`) und durchsuchbare Uploads inkl. PDFBox-Extraktion (`upload_chunk`) umgesetzt |
 
 ---
 
@@ -274,12 +277,12 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 - **Neu 13.11.:** CLI `sdlc-evidence verify` (Hash, Kette, Status; WS-06 T8, lokal).
 - **Outbox-Nachtrag 15.11.2026:** Modul `java-outbox` ist auf `0.2.0` versioniert; PostgreSQL-Relay nutzt `FOR UPDATE SKIP LOCKED` mit Lease und dokumentiert Retry/Dead-Letter. Ein expliziter Release-Tag fehlt; Dienst-Scheduler und ACTOR-Absender sind weiterhin offen. Historische Testzahlen unten sind kein aktueller Laufnachweis.
 - **Historisch 13.11.:** Outbox-Modul `java-outbox` mit JDBC-Speicher (16 Tests; WS-06 T3 weitgehend). Nachweis-Endpunkte JSON, HTML, `:build` mit Revisionen (V21; 28 Tests in den Nachweisklassen). Oberfläche „Nachweise“ im Admin-Frontend (170 Tests, Build grün). Fixtures für Ereignisse `test.completed`, `release.deployed`, `release.rolled_back` (sdlc-contracts Python 108 grün).
-- **Offen:** Scheduler- und Absender-Anbindung der Outbox (WS-06 T3/T4); Design-Abschnitt (WS-20 T1); sicheres paralleles Claiming/Locking für Relays. Der 2.0.0-Quellstand ist auf `main`; ein `v2.0.0`-Tag fehlt.
+- **Erledigt nach 13.11.:** Scheduler-/Outbox-Bausteine (`java-outbox` 0.2.0), Tag `v2.0.0`, vorläufiges Payload-Schema + Fixture für `skill.publish_requested` sowie Umbenennung von `tests/test_root_event_fixtures.py` umgesetzt. Offen bleibt der Design-Abschnitt (WS-20 T1).
 
 ### sdlc-plattform
 - **Allein:** Spec- und Planungsarchiv mit Golden-Path-Runner und lokalem Observability-Stack.
-- **Im Verbund:** Hält die Workstreams, die ADRs und den Ende-zu-Ende-Lauf; künftig wiederverwendbare Workflows (Security, Test-Stufen, Deploy).
-- **Offen:** Realer CI-Lauf des Golden Path; Loki-Nachweis; Workflows aus WS-12, WS-21, WS-22.
+- **Im Verbund:** Hält die Workstreams, die ADRs und den Ende-zu-Ende-Lauf (inkl. `Prüfstand → company-brain`, `trace.tempo` und lokalem Alertmanager-Nachweis); künftig wiederverwendbare Workflows im realen CI-Betrieb.
+- **Offen:** Realer CI-Lauf des Golden Path und produktiver Server-Deploy (WS-22); Loki-Log-Screenshot (AK-3).
 
 ### SpecLab
 - **Allein:** Spec-Werkstatt: KI-Rückfragen, Workshops, Qualitätsampel, Review, Gates 1–3, Workflow-Vorlagen, Audit-Log mit Hash-Kette, Retro.
@@ -288,23 +291,23 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 
 ### ACTOR
 - **Allein:** KI-Kanban als Desktop-App: Jede Spalte ein spezialisierter Agent, VCS-Anbindung, Review-Feedback.
-- **Im Verbund:** Importiert `factory-spec/v1` mit Empfangsbestätigung, nimmt Prüfstand-Feedback an, liefert Merge mit `spec_ref`.
-- **Offen:** Kontext aus `company-brain` und Skills über company-mcp; Absender `task.*`, `merge.approved` (WS-06 T4).
+- **Im Verbund:** Importiert `factory-spec/v1` mit Empfangsbestätigung, nimmt Prüfstand-Feedback an, liefert Merge mit `spec_ref`, konsumiert `company-brain` über MCP-Anbieter `COMPANY_BRAIN` und sendet `task.created`, `task.done`, `review.feedback`, `merge.approved` an `company-mcp`.
+- **Offen:** Prompt-Nutzung für Skills aus `company-mcp`.
 
 ### Pontix
 - **Allein:** Jira-Sidecar: Ticket-Veredelung (INVEST, Gherkin), Confluence-RAG, 7-Stufen-Workflow, Feedback & Backlog.
 - **Im Verbund:** Gleiche Verträge wie ACTOR für Jira-Teams; Spec-Validator für SpecLab.
-- **Offen (historischer Stand 13.11.):** Quellcommit `sdlc-contracts 2.0.0` ist inzwischen auf `main`; `v2.0.0` ist noch nicht getaggt. JDK 25 als Voraussetzung dokumentieren und in CI festlegen.
+- **Status:** `sdlc-contracts` `2.0.0` (inkl. Tag `v2.0.0`), JDK 25 und Gateway-Header-Client sind auf `main` umgesetzt.
 
 ### Prüfstand (Pipeline)
-- **Allein:** Read-only Review-CLI für Diffs, GitHub-PRs und GitLab-MRs, Secret-Scan, Offline-Replay bekannter Fehler (`361` Tests + `72` Subtests grün).
-- **Im Verbund:** Prüft gegen Spec, Regeln und Tests; liefert `review.feedback` an ACTOR, `review.completed` an `company-mcp` sowie opt-in Diff-Prüfungen an `company-brain` (`POST /api/reviews/merge-request`, `88f6d22`).
-- **Offen:** Echte MRs im Live-Betrieb gegen freigegebenen Anbieter (WS-14); automatischer Regelvorschlag-Empfang in `company-skill-path`/`company-mcp`-Workflows; CI-Lauf auf GitHub Actions (Account-Limit).
+- **Allein:** Read-only Review-CLI für Diffs, GitHub-PRs und GitLab-MRs, Secret-Scan, Offline-Replay bekannter Fehler (`eval/replay/out/*.json` in `.gitignore`, Baseline bleibt getrackt).
+- **Im Verbund:** Prüft gegen Spec, Regeln und Tests; liefert `review.feedback` an ACTOR, `review.started`/`completed`/`failed` an `company-mcp`, Regelvorschläge opt-in an `company-mcp` (`pruefstand-submit-proposals`) sowie Diff-Prüfungen inkl. `traceparent` an `company-brain` (`pruefstand.brain_review`).
+- **Offen:** Echte MRs im Live-Betrieb gegen freigegebenen Anbieter (WS-14); CI-Lauf auf GitHub Actions (Account-Limit).
 
 ### company-brain (Open Brain – konsolidierte Wissens-Plattform)
-- **Allein:** Einheitliche Wissens-Plattform: zeigt Drift zwischen fachlichem Vault und Code-Projekt, bietet Code-Wiki (`/api/ref`, `/api/projects/{id}/context`, `POST/GET /api/local/pages` mit `spec_ref` und `wiki.updated`), Merge-Request-Prüfung (`POST /api/reviews/merge-request`), Code-zu-Doku-Generator (`docgen`, `/api/doc-runs*`, `/doku`), Wissens-Chat mit Context-Ring, Kontext-Zirkel, PostgreSQL-gestützte Ad-hoc-Uploads, geplante/manuelle Agenten, persönliche MCP-Server-Tokens, `POST /mcp` sowie eigenen Eval-Korpus (40 synthetische Fälle).
+- **Allein:** Einheitliche Wissens-Plattform: zeigt Drift zwischen fachlichem Vault und Code-Projekt, bietet Code-Wiki (`/api/ref`, `/api/projects/{id}/context`, `POST/GET /api/local/pages` mit `spec_ref` und `wiki.updated`), Merge-Request-Prüfung (`POST /api/reviews/merge-request`), Code-zu-Doku-Generator (`docgen`, `/api/doc-runs*`, `/doku`), Wissens-Chat mit Context-Ring, Kontext-Zirkel, durchsuchbare PostgreSQL-Ad-hoc-Uploads (`upload_chunk` FTS + PDFBox-Extraktion, `/api/context/uploads/search`), geplante/manuelle sowie HMAC-SHA256-signierte Webhook-Agenten (`/hooks/agents/{token}`, Rotation, Rate-Limit), persönliche MCP-Server-Tokens, `POST /mcp` sowie eigenen Eval-Korpus (40 synthetische Fälle).
 - **Im Verbund:** Einzige Wissens-Plattform des SDLC-Workspaces (revidierter ADR-003, 16.11.2026); ersetzt Alt-Wiki und `contextchat` unter strikter GitLab-`AccessScope`-Bindung, übernimmt Schritt 7 im Golden Path und bedient `pruefstand.brain_review` über `/api/reviews/merge-request`.
-- **Offen:** Datenschutzbeschluss (WS-17) vor Eval-Export; Agenten-Webhook-Auslöser; Ad-hoc-Upload-Suchindexierung.
+- **Offen:** Datenschutzbeschluss (WS-17) vor Eval-Export.
 
 ### Alt-Wiki *(archiviert 16.11.2026)*
 - **Status:** Lesepfad in `company-brain` (Modul `wiki`) aufgegangen; Deprecation-Banner gesetzt, archiviert. Am 21.11.2026 lokal, im Golden Path, in der Observability und im Katalog entfernt.
@@ -319,9 +322,9 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 - **Status:** Vollständig in `company-mcp` aufgegangen: Organisationshierarchie (`org`), Governance-Submissions mit Prüfkette und Vier-Augen-Freigabe, Releases, Installationen, Kill-Switch, Audit-Hash-Chain (`governance`), AI Gateway (`ai`). `ARCHIVED.md` gesetzt, auf GitHub archiviert, lokaler Klon am 18.11.2026 entfernt. Die Rolle „einzige Schreibstelle für freigegebene Skills“ (ADR-001) liegt damit bei `company-mcp`.
 
 ### company-mcp
-- **Allein:** MCP-Server mit Katalog für Tools, Prompts und Resources pro Mandant, Projekt und Person.
-- **Im Verbund:** Liefert Skills, betreibt das KI-Gateway mit Ledger und Budget, nimmt Ereignisse an (neu, mit Mandantenprüfung) und wird den Nachweis bauen.
-- **Offen:** Consumer-Umstellung aufs Gateway; PDF-Abhängigkeit in der POM; Absender (WS-06 T4/T5); CI-Lauf gegen `sdlc-contracts` 2.0.0 nicht belegt (Tag nicht gepusht).
+- **Allein:** MCP-Server mit Katalog für Tools, Prompts und Resources pro Mandant, Projekt und Person, Skill-Governance, KI-Gateway, Ereignisspeicher, Release-Nachweisen (inkl. `openhtmltopdf-pdfbox` und Rolle `AUDITOR`) sowie WS-11-Regressionsläufen (`tpr_regression_run`).
+- **Im Verbund:** Liefert Skills, betreibt das KI-Gateway mit Ledger und Budget, nimmt Ereignisse an (mit Mandantenprüfung) inkl. `skill.publish_requested` und `alert.firing`/`alert.resolved`, baut Nachweise (inkl. Auto-Build auf `release.deployed`) und stößt WS-11-Regressionsläufe bei `model.changed`/`skill.publish_requested` an.
+- **Offen:** Produktiver CI-Lauf gegen GitHub Actions (Account-Limit).
 
 ### ai-learning
 - **Allein:** Aus Artikel, PDF oder Notizen entsteht eine Micro-Lerneinheit mit Video, Text und Fragenbank.
@@ -344,13 +347,13 @@ Die nachfolgenden Vorschläge sind nicht gegen den Arbeitsstand vom 14.11.2026 n
 | [WS-22](specs/22-auslieferung-und-umgebungen.md) | Auslieferung und Umgebungen | `release.deployed` ist simuliert; ohne echten Deploy kein belastbarer Nachweis und keine DORA-Kennzahlen | Deploy-Workflow gegen lokale `staging` |
 | [WS-23](specs/23-betrieb-slo-und-alarmierung.md) | Betrieb: Service-Ziele, Alarmierung, Bereitschaft | WS-10 beginnt nach dem Incident; die Erkennung fehlt | `slo.yaml` und Alarm „nicht erreichbar“ |
 
-### 6.2 Offene Übergaben in bestehenden Workstreams
+### 6.2 Offene Übergaben (Stand nach Schließung der 13.11.-Lücken)
 
-1. Absender der Ereignisse (WS-06 T3–T5) – ohne sie bleibt der Nachweis leer.
-2. Consumer-Umstellung aufs Gateway (WS-03 T11–T14) – sonst laufen Modellaufrufe am Ledger vorbei.
-3. Prüfstand → company-skill-path – der Befund-Rückkanal ist der einzige Lernweg aus dem Review.
-4. KANON → company-mcp Ende-zu-Ende – heute nur vorbereitet.
-5. ACTOR-Kontext aus company-brain und company-mcp (Anbieter `COMPANY_BRAIN` seit `1183392` statt `OPENWIKI`, `COMPANY_MCP` vorhanden; Nutzung im Prompt offen).
+1. ~~Absender der Ereignisse (WS-06 T3–T5)~~ → umgesetzt (`SpecApprovedEventPublisher`, `ACTOR SdlcEventPublisher`, `company-brain WikiEventHttpAdapter`, `Pipeline`, `company-mcp`).
+2. ~~Consumer-Umstellung aufs Gateway (WS-03 T11–T14)~~ → umgesetzt (`check-no-provider-keys.sh` Exit 0).
+3. ~~Prüfstand → Regelvorschläge an company-mcp~~ → umgesetzt (`pruefstand-submit-proposals` → `/api/v1/rule-proposals`).
+4. ~~Prüfstand → company-brain MR-Review~~ → umgesetzt (`pruefstand.brain_review` + Golden Path `steps/review.py`).
+5. ACTOR-Prompt-Nutzung für Skills aus `company-mcp` (McpProvider `COMPANY_BRAIN` und `COMPANY_MCP` sind vorhanden; Prompt-Integration bleibt offen).
 
 ---
 
@@ -362,17 +365,16 @@ Die nachfolgenden Vorschläge sind nicht gegen den Arbeitsstand vom 14.11.2026 n
 - **Erledigt, nicht mehr offen:** Doppelte Migration `V16` in SpecLab (`V27` ist getrackt); Telemetrie-Modul der Pipeline ist committet.
 - **WS-12 A-1 aktualisieren:** KANON und company-brain haben inzwischen ein Remote; offen ist nur, dass alle Remotes unter `Arnold1307` mit dem angemeldeten Konto nicht erreichbar sind.
 
-### 7.1a Befunde aus den Subagent-Läufen (13.11.)
-- **Rolle `AUDITOR`** fehlt im Java-Enum `iam.Role`. Der Nachweis-Endpunkt nutzt bisher nur eine Konstante. Eine Bindung mit diesem Wert scheitert beim Laden. Änderung in `iam` braucht Freigabe.
-- **Zuordnung Release → Ereignisse** hat keinen Vertrag: `release_id`, `commit_from`, `commit_to`, `tasks` sind im `release.deployed`-Payload nur Konvention. Gehört als Payload-Schema in `sdlc-contracts`; die Payload-Schemas sind heute vorläufig.
-- **PDF-Ausgabe** braucht den Eintrag `openhtmltopdf-pdfbox` in der POM von company-mcp. Der Cache ist vollständig, der Eintrag fehlt.
-- **Lücke im Nachweis-Bau:** Der automatische Bau bei `release.deployed` (A-3) ist nicht umgesetzt; heute nur manuell über `:build`. `previous_hash` gilt nur innerhalb eines Release.
-- **Namenskonflikt:** Zwei Dateien heißen `test_event_fixtures.py` (in `sdlc-contracts/python/tests` und `sdlc-contracts/tests`). Beide laufen, eine sollte umbenannt werden.
-- **Ungeprüft:** jq-Filter in den Workflows, Action-Versionen in `security.yml`, `POST /api/v1/events`-Verfügbarkeit im Golden Path. Der erste echte CI-Lauf muss das zeigen.
+### 7.1a Befunde aus den Subagent-Läufen (13.11. — Status nachgezogen)
+- ~~**Rolle `AUDITOR`** fehlt im Java-Enum `iam.Role`~~ → erledigt in `company-mcp` `iam.Role` (`AUDITOR`, `EvidenceAccess`).
+- ~~**Zuordnung Release → Ereignisse** hat keinen Vertrag~~ → Payload-Schemas für `release.deployed`, `test.completed` u. a. in `sdlc-contracts/schemas/payloads/` (vorläufig) ergänzt.
+- ~~**PDF-Ausgabe** braucht `openhtmltopdf-pdfbox` in der POM von company-mcp~~ → erledigt (`openhtmltopdf-pdfbox:1.0.10` + `MusterNachweisPdfTest`).
+- ~~**Lücke im Nachweis-Bau** bei `release.deployed` (A-3)~~ → erledigt durch `EvidenceAutoBuildListener` in `company-mcp`.
+- ~~**Namenskonflikt:** Zwei Dateien heißen `test_event_fixtures.py`~~ → umbenannt nach `sdlc-contracts/tests/test_root_event_fixtures.py`.
+- **Ungeprüft:** jq-Filter in den Workflows, Action-Versionen in `security.yml` im echten GitHub-Actions-CI-Lauf (durch Account-Billing-Limit blockiert).
 - **Staging-Modus** des Golden Path braucht `GOLDEN_PATH_IMAGE_DIGEST`, weil der Lauf kein Image baut.
-- **Outbox:** `due()` sperrt keine Zeilen; bei parallelen Relays Doppelzustellung möglich (Empfänger muss über `event_id` idempotent sein). `FOR UPDATE SKIP LOCKED` fehlt.
-- **Pipeline-Branch:** Die früheren uncommitteten Änderungen liegen im Stash `stash@{0}` der Pipeline (Stand 15.11. noch vorhanden). Entscheidung: committen oder verwerfen.
-- **Testartefakt** `eval/replay/out/*.json` entsteht beim Pipeline-Test und ist nicht in `.gitignore`.
+- ~~**Outbox:** `FOR UPDATE SKIP LOCKED` fehlt~~ → erledigt in `sdlc-contracts/java-outbox` (0.2.0).
+- ~~**Testartefakt** `eval/replay/out/*.json` nicht in `.gitignore`~~ → in `Pipeline/.gitignore` ignoriert (Baseline `2026-11-10.json` und `latest.json` bleiben getrackt).
 
 ### 7.2 Strukturell
 - **Ein Ort für Dienst-Metadaten:** `sdlc-plattform/catalog.yaml` mit Dienst, Besitzer, Repo, Ports, Verträgen, Versionen, Runbook, Dashboard. Heute ist dieses Wissen über README-Dateien verteilt. Wird von WS-13 (App-Leiste), WS-22 (Umgebungen) und WS-23 (Runbooks) gelesen.

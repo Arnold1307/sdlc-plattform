@@ -243,8 +243,9 @@ projekte:
       - "budget.warning"
       - "llm.run"
       - "model.changed"
+      - "skill.publish_requested"
     # EventStore/EvidenceBuilder verarbeiten release.deployed, release.rolled_back,
-    # spec.approved, test.completed, review.*, wiki.updated, llm.run, budget.warning, model.changed u.a.
+    # spec.approved, test.completed, review.*, wiki.updated, llm.run, budget.warning, model.changed, skill.publish_requested u.a.
     konsumiert_ereignisse:
       - "budget.warning"
       - "llm.run"
@@ -256,6 +257,7 @@ projekte:
       - "review.failed"
       - "review.feedback"
       - "review.started"
+      - "skill.publish_requested"
       - "spec.approved"
       - "task.created"
       - "task.done"
