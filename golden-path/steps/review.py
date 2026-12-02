@@ -10,6 +10,7 @@ import subprocess
 import sys
 import uuid
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -27,9 +28,16 @@ def _pythonpath() -> str:
     return os.pathsep.join(parts)
 
 
-def _run(cmd: list[str], *, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+def _run(
+    cmd: list[str],
+    *,
+    cwd: Path | None = None,
+    extra_env: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
     env["PYTHONPATH"] = _pythonpath()
+    if extra_env:
+        env.update(extra_env)
     return subprocess.run(
         cmd,
         cwd=str(cwd) if cwd else None,
@@ -268,6 +276,62 @@ def post_human_feedback(
         raise RuntimeError(f"Schritt 5 (ACTOR): nicht erreichbar ({exc})") from exc
 
 
+def run_brain_review(
+    *,
+    diff_path: Path,
+    project: str,
+    commit: str,
+    brain_url: str,
+    brain_token: str,
+    out_path: Path,
+    findings_path: Path,
+    trace_id: str | None = None,
+) -> dict:
+    """Ruft pruefstand.brain_review gegen POST /api/reviews/merge-request auf."""
+    cmd = [
+        sys.executable,
+        "-m",
+        "pruefstand.brain_review",
+        "--diff-file",
+        str(diff_path),
+        "--project",
+        project,
+        "--commit-sha",
+        commit,
+        "--brain-url",
+        brain_url,
+        "--output",
+        str(out_path),
+        "--findings-output",
+        str(findings_path),
+    ]
+    parsed_scheme = urllib.parse.urlparse(brain_url)
+    host = (parsed_scheme.hostname or "").lower()
+    if parsed_scheme.scheme == "http" and host not in {"localhost", "127.0.0.1", "::1"}:
+        cmd.append("--allow-insecure-http")
+    extra_env = {
+        "COMPANY_BRAIN_TOKEN": brain_token,
+        "OTEL_EXPORTER_OTLP_ENDPOINT": _otlp_base_endpoint(
+            os.environ.get("PRUEFSTAND_OTLP_ENDPOINT", "http://localhost:4318")
+        ),
+    }
+    if trace_id:
+        extra_env["TRACEPARENT"] = f"00-{trace_id}-{uuid.uuid4().hex[:16]}-01"
+    proc = _run(cmd, extra_env=extra_env)
+    if proc.returncode not in (0, 2):
+        raise RuntimeError(f"pruefstand.brain_review fehlgeschlagen ({proc.returncode}): {proc.stderr}")
+    try:
+        decision = json.loads(out_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"pruefstand.brain_review Ausgabe unlesbar ({exc})") from exc
+    return {
+        "exit_code": proc.returncode,
+        "decision": decision,
+        "output_path": str(out_path),
+        "findings_path": str(findings_path),
+    }
+
+
 def run_steps_3_to_5(
     root: Path,
     *,
@@ -277,8 +341,10 @@ def run_steps_3_to_5(
     trace_id: str,
     out_dir: Path,
     project: str = "demo-passwd",
+    brain_url: str | None = None,
+    brain_token: str | None = None,
 ) -> dict:
-    """Führt Diff → scan → change → handoff → human feedback aus."""
+    """Führt Diff → scan → change → handoff → (optional company-brain review) → human feedback aus."""
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     work = out_dir / f"demo-workdir-{stamp}"
     artifacts = out_dir / f"review-{stamp}"
@@ -294,6 +360,18 @@ def run_steps_3_to_5(
         tests_dir=work / "tests",
         change_path=artifacts / "change.md",
     )
+    brain_review = None
+    if brain_url and brain_token:
+        brain_review = run_brain_review(
+            diff_path=artifacts / "passwd.diff",
+            project=project,
+            commit=commit,
+            brain_url=brain_url,
+            brain_token=brain_token,
+            out_path=artifacts / "brain-review.json",
+            findings_path=artifacts / "brain-findings.json",
+            trace_id=trace_id,
+        )
     handoff = run_handoff(
         report_path=artifacts / "scan.json",
         handoff_path=artifacts / "handoff.json",
@@ -314,6 +392,7 @@ def run_steps_3_to_5(
         "commit": commit,
         "findings": len(report.get("findings") or []),
         "artifacts": str(artifacts),
+        "brain_review": brain_review,
         "handoff": handoff,
         "feedback": feedback,
         "change_md": str(artifacts / "change.md"),

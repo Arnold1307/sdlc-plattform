@@ -110,6 +110,64 @@ class ReviewRuntimeTests(unittest.TestCase):
             server.server_close()
             thread.join(timeout=2)
 
+    def test_brain_review_posts_diff_with_token_and_traceparent(self):
+        received: list[tuple[dict[str, str], dict[str, object]]] = []
+
+        class BrainHandler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                length = int(self.headers["Content-Length"])
+                payload = json.loads(self.rfile.read(length).decode("utf-8"))
+                received.append((dict(self.headers), payload))
+                body = json.dumps({
+                    "ok": True,
+                    "reasons": [],
+                    "checkedSpecs": ["wiki/passwd.md"],
+                }).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), BrainHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                diff = Path(directory) / "passwd.diff"
+                diff.write_text("diff --git a/app.py b/app.py\n+ok = True\n", encoding="utf-8")
+                out = Path(directory) / "brain-review.json"
+                findings = Path(directory) / "brain-findings.json"
+                res = review.run_brain_review(
+                    diff_path=diff,
+                    project="demo-passwd",
+                    commit="a" * 40,
+                    brain_url=f"http://127.0.0.1:{server.server_port}",
+                    brain_token="golden-path-brain-token",
+                    out_path=out,
+                    findings_path=findings,
+                    trace_id="d" * 32,
+                )
+                self.assertEqual(res["exit_code"], 0)
+                self.assertTrue(res["decision"]["ok"])
+                self.assertTrue(out.is_file())
+                self.assertTrue(findings.is_file())
+                findings_json = json.loads(findings.read_text(encoding="utf-8"))
+                self.assertEqual(findings_json["findings"], [])
+            headers, body = received[0]
+            token_hdr = next((v for k, v in headers.items() if k.lower() == "x-company-brain-token"), "")
+            trace_hdr = next((v for k, v in headers.items() if k.lower() == "traceparent"), "")
+            self.assertEqual(token_hdr, "golden-path-brain-token")
+            self.assertRegex(trace_hdr, r"^00-" + "d" * 32 + r"-[0-9a-f]{16}-01$")
+            self.assertEqual(body["project"], "demo-passwd")
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -50,3 +50,21 @@ Die Compose-Konfigurationen wurden so angepasst, dass Golden Path und Observabil
 - `review.feedback` wird über die API gesendet; eine reale menschliche Freigabe liegt nicht vor (siehe WS-06 / Verbesserungsplan).
 
 **Nachtrag Blocker (korrigiert):** `origin/main` enthält `telemetry.py`, den `cli_span`-Aufruf in `handoff_cli.py` und den Extra `otel` (Commit `aa48a87`). Ein lokaler Commit auf dem Feature-Branch wurde deshalb verworfen (Reset auf `aff3d6f`, Arbeitsbaum unverändert). Geprüft aus einem Archiv von `origin/main`: Telemetrie-Tests 9/9, Handoff-Tests 27/27 grün. Offen bleibt ein echter CI-Lauf von `golden-path` auf GitHub.
+
+## Live-Nachweis Golden Path & WS-23 Alertmanager, 02.12.2026
+
+**Golden Path E2E inkl. `company-brain` & `pruefstand` (WS-02 / WS-05):**
+
+- Lauf: `golden-path/out/2026-12-02T083723Z-c35f95df-lauf.json`, `trace_id=c35f95dfc5d14410b9ff9675ea3fd70a`
+- Aufruf: `PRUEFSTAND_OTLP_ENDPOINT=http://localhost:4318` mit OpenTelemetry-Venv (`run.py --steps-1-2 --steps-3-5 --steps-6-7 --steps-8 --check-trace`, Exit `0`, `Protokoll: Schema ok`)
+- Schritte & Nachweise: `review.diff_scan_change` (`findings=1`), `review.company_brain` (`pruefstand.brain_review` ausgelöst; Demo-Diff greift fail-closed wegen Test-Passwort im Secret-Guard `SECRET`, separate Clean-Diff-Probe an `http://localhost:8083` lieferte `SETUP_REQUIRED` JSON), `wiki.company_brain_update` (`eventDelivery: "sent"`, `changedSince: true`), `release.deployed: simulated`
+- Tempo (`GET /api/traces/c35f95dfc5d14410b9ff9675ea3fd70a`): HTTP `200`, alle 5 Dienste erfasst: `['actor', 'company-mcp', 'open-brain', 'pruefstand', 'speclab']` (`missing=[]`)
+
+**WS-23 Alertmanager-Live-Zustellung über gemountete Secret-Dateien (`compose.alerting.yml`):**
+
+- Verzeichnisse unter `observability/alertmanager/secrets/` durch Git-ignorierte Secret-Dateien (`company-mcp-token`, `tenant-id` für Mandant `a1a1a1a1-0000-4000-8000-000000000001`) ersetzt; Alertmanager (`:9093`) und Golden Path `company-mcp` (`:8084`) über `sdlc-observability_default` verbunden.
+- Ergebnis in PostgreSQL `sdlc_event` (`source_system = 'alertmanager'`):
+  - `SLO_*_nicht_erreichbar` (`alert.firing`, 4 Ereignisse über `retry_stage.go` `Notify success` um `08:35:12Z–08:35:28Z`)
+  - Live-Probe `SdlcLiveProbe` (`trace_id=904cf9faa012edd7ce5ff5f3760cf9c0`): `alert.firing` (`event_id=ce07ee7a-5ea8-3c47-aa72-fdb39469706e`, empfangen `08:36:22Z` nach `group_wait: 30s`) und nach Auflösen über `/api/v2/alerts` (`endsAt` rückdatiert) anschließend `alert.resolved` (`event_id=3835d0d0-88d6-31b9-8d24-d1859a5ef9d3`, empfangen `08:41:22Z` nach `group_interval: 5m`).
+- **WS-11 Live-Gegenprobe auf `company-mcp` (`:8084`):** `POST /api/v1/events` (`model.changed`, `201 accepted`) legte automatisch `tpr_regression_run` (`default-chat:gpt-4o-mini->claude-sonnet-4`, `status=PASSED`) an.
+- **Grenzen:** Lokaler Docker-Desktop-Stack; Loki-Log-Screenshot (AK-3) und echter Staging-server-Deploy (WS-22) bleiben weiterhin gesonderte Nachweise.
