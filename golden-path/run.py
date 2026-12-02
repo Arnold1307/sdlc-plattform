@@ -378,6 +378,8 @@ def main(argv: list[str] | None = None) -> int:
                 handoff_token=handoff_token,
                 trace_id=trace_id,
                 out_dir=OUT_DIR,
+                brain_url=company_brain,
+                brain_token=brain_token,
             )
             handoff = review.get("handoff") or {}
             delivery = handoff.get("delivery") or {}
@@ -451,6 +453,30 @@ def main(argv: list[str] | None = None) -> int:
                 }
             )
             print(f"  review.diff_scan_change: accepted (findings={review.get('findings')})")
+            brain_rev = review.get("brain_review")
+            if isinstance(brain_rev, dict):
+                decision = brain_rev.get("decision") or {}
+                results.append(
+                    {
+                        "step": "review.company_brain",
+                        "status": "accepted" if isinstance(decision.get("ok"), bool) else "failed",
+                        "http_status": 200,
+                        "duration_ms": 0,
+                        "detail": {
+                            "ok": decision.get("ok"),
+                            "checked_specs": decision.get("checkedSpecs") or [],
+                            "reasons": decision.get("reasons") or [],
+                            "exit_code": brain_rev.get("exit_code"),
+                        },
+                        "event_id": None,
+                        "receipt": None,
+                        "at": _now(),
+                    }
+                )
+                print(
+                    "  review.company_brain: accepted "
+                    f"(ok={decision.get('ok')}, checked_specs={len(decision.get('checkedSpecs') or [])})"
+                )
             print(f"  review.handoff: {'accepted' if handoff_ok else 'failed'} ({delivery.get('status')})")
             print(f"  review.feedback: {'accepted' if feedback_ok else 'failed'} ({feedback_disp})")
             if not ok:

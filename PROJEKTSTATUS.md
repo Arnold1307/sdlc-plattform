@@ -1,6 +1,25 @@
 # Projektstatus SDLC-Workspace
 
-## Aktueller Stand 02.12.2026
+## Aktueller Stand 02.12.2026 (Abschluss Phase 2: Restfunktionen, WS-11, Golden Path & WS-23 Live-Nachweis)
+
+- **`company-brain` (Agenten-Webhooks & durchsuchbare Uploads inkl. PDFBox):**
+  - **Migration `V22__agent_webhook_and_upload_search.sql`:** `agent_definition.webhook_secret_enc` (`TokenCipher` via `EncryptionKeyProvider`) sowie Tabelle `upload_chunk` mit generiertem `tsvector('german', content)`-Feld, GIN-Index (`upload_chunk_tsv_idx`) und Owner-Index.
+  - **Signierte Agenten-Webhooks:** `POST /hooks/agents/{token}` (`AgentWebhookController`, erlaubt in `SecurityConfig` ohne Session, während Setup mit `503` durch `SetupGuardFilter` blockiert). Konstantzeit-HMAC-SHA256-Prüfung (`X-Agent-Signature-256: sha256=<hex>`), Rate-Limit (`10/min` → `429 AGENT_WEBHOOK_RATE_LIMITED`), Secret-Maskierung durch `SecretScanner`, Einmalanzeige und Rotation (`POST /api/agents/{id}/webhook-secret/rotate`) sowie UI in `AgentsPage.tsx`.
+  - **Durchsuchbare Ad-hoc-Uploads & PDFBox:** `PdfBoxTextExtractor` (`org.apache.pdfbox:pdfbox:3.0.8`, max. 200 Seiten / 500 000 Zeichen), `UploadChunker` (`1200` Zeichen, `120` Überlappung), `GET /api/context/uploads/search?q=...` (strikte Owner-Isolation), Chat-Kontext-Anbindung auch für extrahierte PDFs (`ChatContext`) sowie Suchfeld & Chunk-Anzeige in `ContextPage.tsx`.
+  - **Nachweis `company-brain`:** `mvn -B verify` grün — **440** Surefire-Unit-/Architekturtests (`ArchitectureTest` inkl. Spring Modulith & ArchUnit, 0 Fehler, 1 pre-existing übersprungen in `DriftEvalProfileTest`), **354** Failsafe-Integrationstests (0 Fehler, 0 übersprungen), JaCoCo `>= 85 %` Line Coverage über 325 Klassen erfüllt (`BUILD SUCCESS`). Frontend `npm run check` (`tsc -b`, `eslint --max-warnings 0`, Vitest **31 Dateien / 102 Tests**) und `npm run build` grün.
+- **`sdlc-contracts` (Contract-Erweiterung & Hygiene):**
+  - Neues vorläufiges Payload-Schema `schemas/payloads/skill-publish-requested.payload.schema.json`, gültiges Event-Fixture `fixtures/events/valid/skill-publish-requested.json` und Registry-Test in `python/tests/test_event_fixtures_registry.py`; `tests/test_event_fixtures.py` nach `tests/test_root_event_fixtures.py` umbenannt (keine pytest-Kollision mehr).
+  - **Nachweis `sdlc-contracts`:** `python -m pytest tests python/tests -q` (**279 passed**), `python/` (`236 passed`), `mvn -B -f java/pom.xml test` (**56 passed**).
+- **`company-mcp` (WS-11 `skill.publish_requested` & `tpr_regression_run`):**
+  - **Migration `V29__regression_run.sql`:** Mandantenisolierte Tabelle `tpr_regression_run` (`FORCE ROW LEVEL SECURITY`, `GRANT ... TO tpr_app`).
+  - **Ereigniskette & Regression:** `SubmissionService` (`SubmissionSubmitted`) → `SkillPublishRequestedPublisher` → `EventStoreService` (`model.changed` + `skill.publish_requested` → `RegressionTriggerStoredEvent`) → `RegressionTriggerListener` → `RegressionRunService` (Drop-Schwelle `0.03`, Kostenlimit `20 EUR`, `CURATOR`/`PLATFORM_ADMIN`/`ADMIN`-Override mit Pflichtbegründung und Audit-Eintrag über `RegressionController` `/api/v1/regressions*`).
+  - **Nachweis `company-mcp`:** `mvn -B test` grün — **502** Tests (0 Fehler, 1 pre-existing übersprungen in `GatewayLatencyBenchmarkTest`, inkl. `RegressionRunServiceTest` 3/3 und `RegressionTriggerIntegrationTest` 2/2 gegen PostgreSQL/RLS).
+- **Prüfstand (`Pipeline`) & Golden Path (`Prüfstand → company-brain`):**
+  - `Pipeline/.gitignore` ignoriert tägliche Replay-Artefakte `eval/replay/out/*.json` (Baseline `2026-11-10.json` und `latest.json` bleiben getrackt); `pruefstand.brain_review` nutzt nun `cli_span("pruefstand-brain-review")` zur `TRACEPARENT`-Weitergabe (`362 passed, 72 subtests passed`, sauberes `git status`).
+  - `golden-path/steps/review.py` & `run.py` verdrahten `run_brain_review` (`review.company_brain`, `test_review_runtime.py`: **45 passed**); vollständiger Live-Lauf `2026-12-02T083723Z-c35f95df` (`trace_id=c35f95dfc5d14410b9ff9675ea3fd70a`) grün inkl. `--check-trace` mit allen **5 Diensten** in Tempo (`['actor', 'company-mcp', 'open-brain', 'pruefstand', 'speclab']`, `missing=[]`) und `wiki.updated` `eventDelivery: "sent"`.
+- **WS-23 Live-Nachweis Alertmanager (`observability/NACHWEIS.md`):**
+  - Fehlerhafte leere Secret-Verzeichnisse unter `observability/alertmanager/secrets/` durch echte Git-ignorierte Secret-Dateien ersetzt; Alertmanager (`:9093`) stellte im gemeinsamen Stack `alert.firing` (`SLO_*` sowie `SdlcLiveProbe` um `08:36:22Z`) und nach Auflösen auch `alert.resolved` (`SdlcLiveProbe` um `08:41:22Z`, identische `trace_id=904cf9faa012edd7ce5ff5f3760cf9c0`) authentifiziert in `company-mcp` `sdlc_event` zu. Live-Event `model.changed` auf `:8084` erzeugte `tpr_regression_run` (`PASSED`).
+- **Stand 02.12.2026 (Vorlauf vor Phase 2 — bereits gepusht: `company-brain` `7b8c493`, `Pipeline` `88f6d22`, `sdlc-plattform` `ad60f1d`):**
 
 - **`company-brain` (`7b8c493` auf `origin/main`):**
   - **Einrichtungs-Assistent (Reload/Auth-Fix):** `GET /api/setup` bleibt in `GitLabConnectionFilter` erreichbar (auch nach Schritt 1 ohne persönlichen GitLab-PAT) und liefert `adminAuthenticated`. Auf `/einrichtung` (Schritte 2–4) fragt `SetupPage` beim Reload ohne Sitzung explizit über „Code übernehmen“ nach dem Einrichtungscode (`X-Setup-Code`) statt beim Tippen oder durch `403` festzulaufen.
