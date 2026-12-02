@@ -55,6 +55,11 @@ Nur Dashboard, keine Benachrichtigung. Bei Bedarf im Dashboard beobachten.
 - Fachlicher Endpunkt für die Prüfung: `/api/search` (401 erwartet, ohne Anmeldung).
 - Metriken: `/actuator/prometheus` verlangt die Rolle `ADMIN`. Ein authentifizierter Scrape ist noch offen (wie bei SpecLab).
 - company-brain ist Teil des Golden Path (Port 8083, Schritt 7: `POST/GET /api/local/pages` mit `X-Company-Brain-Token` und Versand von `wiki.updated`).
+- Das eigene Compose exportiert keine OTLP-Traces und keine OTLP-Metriken. Verbindungsfehler auf `localhost:4318` kommen von einem Export ohne Collector. Der Golden Path setzt `OTEL_TRACES_EXPORT_ENABLED=true` und `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT`. `OTEL_EXPORTER_OTLP_ENDPOINT` nicht auf eine Trace-URL setzen.
+- `POST /api/reviews/merge-request` mit `X-Company-Brain-Token` prüft einen Diff gegen Specs und Fachwissen. Der Endpunkt bleibt während der Einrichtung erreichbar. Die Pipeline (`Pipeline` / `Arnold1307/Pruefstand`, `pruefstand.brain_review`) bindet ihn opt-in über `COMPANY_BRAIN_URL` und `COMPANY_BRAIN_TOKEN` an.
+- Doku-Erzeugung aus Code (`docgen`, UI `/doku`, Endpunkte `/api/doc-runs*`) nutzt `codePaths` aus dem Katalog und schlägt erzeugte Notizen über Vault-MR vor (`409 DOCGEN_CONFLICT` schützt manuelle Notizen ohne `generated: true`).
+- Einrichtung (`/api/setup`): Nach Admin-Anlage bleibt `/api/setup` erreichbar und liefert `adminAuthenticated`, sodass ein Reload auf Schritt 2–4 ohne Sitzung explizit den Setup-Code (`X-Setup-Code`) anfordert statt mit `GITLAB_CONNECTION_REQUIRED` abzuweisen.
+- Ist Host-Port 5432 belegt, die Datenbank mit einer Compose-Override-Datei auf `127.0.0.1:5433` legen. `docker-compose.yml` veröffentlicht standardmäßig `5432`.
 
 ## Eskalation und Incident
 
@@ -64,4 +69,4 @@ Nur Dashboard, keine Benachrichtigung. Bei Bedarf im Dashboard beobachten.
 ## Pflege
 
 - Besitzer und Rotation werden vom Besitzer gepflegt, nicht vom Autor dieser Vorlage.
-- Stand: [Datum eintragen]
+- Stand: 02.12.2026

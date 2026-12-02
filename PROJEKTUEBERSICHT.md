@@ -1,6 +1,13 @@
 # Projektübersicht SDLC-Workspace
 
-> **Statushinweis 29.11.2026 (führend):**
+> **Statushinweis 02.12.2026 (führend):**
+> - **`company-brain` (`7b8c493` auf `origin/main`):** Einrichtungs-Assistent für Reload nach Schritt 1 ohne Sitzung behoben (`GET /api/setup` in `GitLabConnectionFilter` offen, `adminAuthenticated`, expliziter Setup-Code-Submit auf `/einrichtung`), **`docgen`-Modul („Doku aus Code“) umgesetzt** (`V21__doc_run.sql`, `codePaths`, `PublishBatchProposal`, `/api/doc-runs*`, `/doku` + zweispaltiger Diff + `409 DOCGEN_CONFLICT`-Schutz), **`review`-Endpunkt** (`POST /api/reviews/merge-request`, `X-Company-Brain-Token`) und Compose-OTLP-Abschaltung committet und gepusht. Nachweis: Backend `mvn -B verify` grün (426 Surefire, 0 Fehler, 1 übersprungen; 351 Failsafe-ITs, 0 Fehler; JaCoCo `>= 85 %` über 317 Klassen), Frontend `npm run check` (29 Dateien / 100 Tests) + `build` grün.
+> - **Prüfstand (`Pipeline` / `Arnold1307/Pruefstand`, `88f6d22` auf `origin/main`):** Klon unter `Pipeline/` wiederhergestellt; neues Modul `pruefstand.brain_review` (`pruefstand-brain-review` + Opt-in in `integrations.py`, `integrated_cli.py`, `action_runner.py` über `COMPANY_BRAIN_URL` / `COMPANY_BRAIN_TOKEN`) bindet `POST /api/reviews/merge-request` fail-closed an (lokaler Secret- inkl. `glpat-`- und Diff-Limit-Guard, `_NoRedirect`, Schema-v2-Befunde). Nachweis: `pytest` **361 bestanden, 72 Subtests** grün.
+> - **Live-Docker-Start & Proben (`http://localhost:8080`):** Container `company-brain-app-1` & `company-brain-db-1` healthy, `/actuator/health` `UP`, `GET /api/setup` liefert `adminAuthenticated: false`, **0 OTLP/`localhost:4318`-Logfehler**, `401 UNAUTHENTICATED` ohne Token, Live-Probe `pruefstand.brain_review` gegen `localhost:8080` (`SETUP_REQUIRED`) und Secret-Guard (`SECRET` lokal vor Netzwerkaufruf) bestätigt.
+> - **Bereinigt & synchronisiert:** Lokale `wip/stash-*`-Branches in `SpecLab` und `company-brain` gelöscht; `sdlc-plattform` (`111 passed`, `catalog-check`, `event-registry-check`, `check-fixtures` OK) nachgezogen.
+
+> **Statushinweis 29.11.2026:**
+> - **company-brain, lokal und nicht committet:** `POST /api/reviews/merge-request` prüft einen Diff gegen Specs und Fachwissen (`X-Company-Brain-Token`, Modul `review`). `ok` nur bei gefundenem Wissen ohne belegtes Konfliktzitat. Die Pipeline ruft den Endpunkt noch nicht auf. Das eigene Compose exportiert keine OTLP-Traces und keine OTLP-Metriken; der Golden Path schaltet den Trace-Export für company-brain ein. Geändert sind die Arbeitskopien von `company-brain` und `sdlc-plattform`. Die übrigen sieben Repos sind davon unberührt.
 > - **`data-init`:** In allen neun Repos ein lokales Spring-Boot-Modul. Ein Start legt drei Benutzer, drei Szenarien und die zugehörigen Sätze unter `../../data-init/<projekt>` (eigener Ordner je Projekt unter `data-init` neben den Projekten, ohne führenden Punkt) ab. Zweiter Start, gleiche Identitäten. Profile `prod`, `production` und `kubernetes` werden abgelehnt. Kein Actions-Job, kein Deploy, kein Golden-Path-Dienst. Pipeline, sdlc-contracts und sdlc-plattform schreiben nur Dateien.
 > - **Commits:** ACTOR `b0d4d9a`, ai-learning `e03e3c5`, company-brain `5174619`, company-mcp `650e932`, Pipeline `84bdf1e`, Pontix `d572198` (Remote `Arnold1307/veritas`), sdlc-contracts `befd8e0`, sdlc-plattform `fbafeb5`, SpecLab `358ce94`. Nachweis je Repo: `DataInitSeedTest` 3/3 und zwei Starts mit Exit 0.
 > - **Gateway-Alias `test`:** company-mcp `427e881` (in `650e932` auf `origin/main`) lädt die vorbereiteten Antworten nicht mehr aus dem Laufzeit-Classpath und nicht mehr über das Spring-Profil `test`. Der Alias ist nur mit `gateway.test-mode.enabled=true` aktiv und in `prod`, `production` und `kubernetes` aus. Dateien: `backend/src/test/resources/gateway/fixed-replies/`.
@@ -114,7 +121,7 @@ Die Portfolio-Struktur bildet **drei Ketten und eine Klammer**:
 | Kette | Projekte | Was sie leistet |
 |---|---|---|
 | **Liefer-Kette** (der eigentliche SDLC) | SpecLab → ACTOR / Pontix → Prüfstand → (Auslieferung) → Betrieb | Eine Anforderung wird zur freigegebenen Spec, zu Code, zur geprüften Änderung und zum Release. |
-| **Wissens-Kette** | **company-brain** *(konsolidiert aus Alt-Wiki, company-brain, contextchat)* | Wissen aus Code (`wiki`; `docgen` offen) und Fachdoku (Vault) wird unter `AccessScope` lesbar für Menschen, Agenten (`POST /mcp`) und Prüfung; Abweichungen (`drift`), Wissens-Chat (Context-Ring, Zirkel, Uploads) und Agenten in einer Plattform. |
+| **Wissens-Kette** | **company-brain** *(konsolidiert aus Alt-Wiki, company-brain, contextchat)* | Wissen aus Code (`wiki`; `docgen` offen) und Fachdoku (Vault) wird unter `AccessScope` lesbar für Menschen, Agenten (`POST /mcp`) und Prüfung; Abweichungen (`drift`), Merge-Request-Prüfung (`POST /api/reviews/merge-request`), Wissens-Chat (Context-Ring, Zirkel, Uploads) und Agenten in einer Plattform. |
 | **Regel- und Modell-Kette** | **company-mcp** *(konsolidiert mit `company-skill-path` und `KANON`)* | Regeln werden vorgeschlagen, als Skill freigegeben und über MCP ausgeliefert; Modelle laufen über ein Gateway mit Budget und Ledger. |
 | **Befähigung** | ai-learning | Freigegebene Specs und Incident-Lehren werden Lerneinheiten. |
 | **Klammer** | sdlc-contracts, sdlc-plattform | Gemeinsame Formate und Ereignisse; Specs, Golden Path, Observability und Nachweis-Plan für alle. |
@@ -133,7 +140,7 @@ Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprec
 | **ACTOR** | `ACTOR` | Umsetzung ohne Jira-Zwang: Spec → Aufgaben → Agenten → Review-Feedback | KI-Kanban-Desktop-App mit Agenten-Pipeline und VCS-Anbindung | Electron 45, React 19, Spring Boot 4.1 | Backend 167 |
 | **Pontix** | `Pontix` | Umsetzung in Jira: Ticket-Veredelung, Superpowers-Workflow, Spec-Validator | Jira-Sidecar für Ticket-Veredelung mit Confluence-RAG und Feedback-Backlog | Java 25, Spring Boot 4.1, React 19, Node-MCP | Backend 1441, Frontend 533 |
 | **Prüfstand** | `Pipeline` | Änderung gegen Spec, Regeln und Tests prüfen (read-only) | Review-CLI für Diffs und GitLab-MRs, Secret-Scan, Offline-Replay | Python | 348 |
-| **company-brain** | `company-brain` | **Einheitliche Wissens-Plattform (ADR-003):** Code-Wiki (`wiki`), Abweichung Vault ↔ Projekt (`drift`), Go-live, Wissens-Chat mit Context-Ring, Kontext-Zirkeln, Ad-hoc-Uploads, Agenten; `POST /mcp` lesend; `docgen` offen | Vollständige Wissens-, Drift-, Wiki- und Chat-Plattform mit GitLab-`AccessScope` und eigenem Eval-Korpus | Java 25, Spring Boot 4.1, Modulith, React 19, PostgreSQL 17 (`pgvector`) | Backend 369 Unit (1 übersprungen) + 347 IT grün (23.11.), Frontend 93 grün (21.11.). Zählung historisch; `/mcp` seit 26.11. im Code |
+| **company-brain** | `company-brain` | **Einheitliche Wissens-Plattform (ADR-003):** Code-Wiki (`wiki`), Abweichung Vault ↔ Projekt (`drift`), Merge-Request-Prüfung (`POST /api/reviews/merge-request`, lokal 29.11.), Go-live, Wissens-Chat mit Context-Ring, Kontext-Zirkeln, Ad-hoc-Uploads, Agenten; `POST /mcp` lesend; `docgen` offen | Vollständige Wissens-, Drift-, Wiki- und Chat-Plattform mit GitLab-`AccessScope` und eigenem Eval-Korpus | Java 25, Spring Boot 4.1, Modulith, React 19, PostgreSQL 17 (`pgvector`) | Backend 369 Unit (1 übersprungen) + 347 IT grün (23.11.), Frontend 93 grün (21.11.). Zählung historisch; `/mcp` seit 26.11. im Code |
 | *(archiviert)* **Alt-Wiki** | — | *Aufgegangen in `company-brain` (`wiki`) gemäß ADR-003* | *(Archiviert – siehe `company-brain`)* | TypeScript, Node, React | archiviert (16.11.), lokal und im Katalog entfernt (21.11.) |
 | *(archiviert)* **contextchat** | — | *Aufgegangen in `company-brain` (`context`, `assistant`, `agent`, `mcpclient`) gemäß ADR-003* | *(Archiviert – siehe `company-brain`)* | Spring Boot 4.1, React 19 | archiviert (16.11.), lokal entfernt (18.11.) |
 | *(archiviert)* **company-skill-path** | — | *Aufgegangen in `company-mcp` (`personalskill`, `skillcatalog`, `discover`, `eval`, `ruleproposal`)* | *(Archiviert – siehe `company-mcp`)* | Spring Boot 4.1, Angular 22 | archiviert (16.11.), lokal entfernt (18.11.) |
@@ -202,6 +209,7 @@ Durchgezogen: umgesetzt (mindestens lokal belegt). Gestrichelt: vorbereitet oder
 | ACTOR → Prüfstand → ACTOR | Review und Feedback | Handoff-CLI, `review.feedback` | lokal belegt im Golden Path |
 | ACTOR/Prüfstand → company-brain | Wiki-Seite & Kontext-Bundle zur Änderung | `/api/ref`, `/api/projects/{id}/context`; ACTOR-Anbieter `COMPANY_BRAIN` | Lesepfad durch `WikiIT` belegt; ACTOR-Anbieter `COMPANY_BRAIN` committet (`1183392`); `/mcp` fehlt (21.11.) |
 | Golden Path → company-brain | Wiki-Seite mit `spec_ref` und Ereignis `wiki.updated` (Schritt 7) | `POST/GET /api/local/pages`, Header `X-Company-Brain-Token`, Antwortfeld `eventDelivery` | Lokal umgesetzt und per Unit-Tests belegt (40 Tests, 23.11.). Schritt 7 gilt nur bei `eventDelivery = sent`. Live-Lauf gegen company-mcp offen (Zugangsdaten fehlen) |
+| Prüfstand → company-brain | Diff eines Merge Requests gegen Specs und Fachwissen | `POST /api/reviews/merge-request`, Header `X-Company-Brain-Token` | **Umgesetzt & lokal verdrahtet (02.12., `7b8c493` / `88f6d22`):** Endpunkt in `company-brain` + Opt-in-Client `pruefstand.brain_review` (`integrated_cli`, `action_runner`, `pruefstand-brain-review`); Live-HTTP- und lokaler Secret-Fail-Closed-Nachweis gegen `localhost:8080` belegt. |
 | Alle → Tempo | Trace über Dienste | W3C `traceparent`, OTLP | lokal belegt (speclab, actor, Alt-Wiki-Hub, pruefstand) |
 | company-skill-path → KANON | Regelvorschlag | Service-Token-Einreichung | vorbereitet, nicht Ende-zu-Ende getestet |
 | KANON → company-mcp | Freigegebene Skills | Katalog-Sync | vorbereitet, nicht Ende-zu-Ende getestet |
@@ -249,7 +257,7 @@ Wichtig: Der Quellstand `sdlc-contracts 2.0.0` einschließlich Commit `9bf158a` 
 | Wirkung messen | WS-07 (Entwurf) | geplant | Abhängig von Ereignissen und WS-22 |
 | Querschnitt: Identität | WS-04 (Entwurf) | geplant | Entra-Mandant nötig |
 | Querschnitt: KI-Governance | company-mcp Gateway, Modell-Registry | gut im Aufbau | WS-17 Datenschutzbeschluss, WS-11 Regression |
-| Querschnitt: Wissen | **company-brain** (konsolidiert aus Alt-Wiki, company-brain, contextchat) | **gut (konsolidiert 16.11.)** | Alt-Wiki und `contextchat` archiviert und entfernt; offen: `docgen`, `/mcp`, schreibender Wiki-Endpunkt |
+| Querschnitt: Wissen | **company-brain** (konsolidiert aus Alt-Wiki, company-brain, contextchat) | **gut (02.12. inkl. `/mcp`, `review`, `docgen`)** | Alt-Wiki und `contextchat` archiviert und entfernt; `/mcp`-Server, schreibender Wiki-Endpunkt, `review`-Endpunkt und `docgen`-Modul („Doku aus Code“) umgesetzt |
 
 ---
 
@@ -289,14 +297,14 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 - **Offen (historischer Stand 13.11.):** Quellcommit `sdlc-contracts 2.0.0` ist inzwischen auf `main`; `v2.0.0` ist noch nicht getaggt. JDK 25 als Voraussetzung dokumentieren und in CI festlegen.
 
 ### Prüfstand (Pipeline)
-- **Allein:** Read-only Review-CLI für Diffs und GitLab-MRs, Secret-Scan, Offline-Replay bekannter Fehler.
-- **Im Verbund:** Prüft gegen Spec, Regeln und Tests; liefert `review.feedback` an ACTOR; künftig `review.completed`.
-- **Offen:** Echte MRs mit freigegebenem Anbieter (WS-14); Spec-Abdeckung (WS-09); Regelvorschläge an company-skill-path. Der Vertragspin lautet `sdlc-contracts>=2.0,<3` (geprüft 15.11.); ein CI-Lauf dazu ist nicht belegt. Das Telemetrie-Modul ist committet.
+- **Allein:** Read-only Review-CLI für Diffs, GitHub-PRs und GitLab-MRs, Secret-Scan, Offline-Replay bekannter Fehler (`361` Tests + `72` Subtests grün).
+- **Im Verbund:** Prüft gegen Spec, Regeln und Tests; liefert `review.feedback` an ACTOR, `review.completed` an `company-mcp` sowie opt-in Diff-Prüfungen an `company-brain` (`POST /api/reviews/merge-request`, `88f6d22`).
+- **Offen:** Echte MRs im Live-Betrieb gegen freigegebenen Anbieter (WS-14); automatischer Regelvorschlag-Empfang in `company-skill-path`/`company-mcp`-Workflows; CI-Lauf auf GitHub Actions (Account-Limit).
 
 ### company-brain (Open Brain – konsolidierte Wissens-Plattform)
-- **Allein:** Einheitliche Wissens-Plattform: zeigt Drift zwischen fachlichem Vault und Code-Projekt, bietet Code-Wiki (`/api/ref`, `/api/projects/{id}/context`, `POST/GET /api/local/pages` mit `spec_ref` und `wiki.updated`), Wissens-Chat mit Context-Ring, Kontext-Zirkel, PostgreSQL-gestützte Ad-hoc-Uploads, geplante/manuelle Agenten, persönliche MCP-Server-Tokens sowie eigenen Eval-Korpus (`docgen` und `/mcp`-Server sind offen) (40 synthetische Fälle).
-- **Im Verbund:** Einzige Wissens-Plattform des SDLC-Workspaces (revidierter ADR-003, 16.11.2026); ersetzt Alt-Wiki und `contextchat` unter strikter GitLab-`AccessScope`-Bindung und übernimmt Schritt 7 im Golden Path.
-- **Offen:** Datenschutzbeschluss (WS-17) vor Eval-Export; `docgen`-Modul und `/mcp`-Server.
+- **Allein:** Einheitliche Wissens-Plattform: zeigt Drift zwischen fachlichem Vault und Code-Projekt, bietet Code-Wiki (`/api/ref`, `/api/projects/{id}/context`, `POST/GET /api/local/pages` mit `spec_ref` und `wiki.updated`), Merge-Request-Prüfung (`POST /api/reviews/merge-request`), Code-zu-Doku-Generator (`docgen`, `/api/doc-runs*`, `/doku`), Wissens-Chat mit Context-Ring, Kontext-Zirkel, PostgreSQL-gestützte Ad-hoc-Uploads, geplante/manuelle Agenten, persönliche MCP-Server-Tokens, `POST /mcp` sowie eigenen Eval-Korpus (40 synthetische Fälle).
+- **Im Verbund:** Einzige Wissens-Plattform des SDLC-Workspaces (revidierter ADR-003, 16.11.2026); ersetzt Alt-Wiki und `contextchat` unter strikter GitLab-`AccessScope`-Bindung, übernimmt Schritt 7 im Golden Path und bedient `pruefstand.brain_review` über `/api/reviews/merge-request`.
+- **Offen:** Datenschutzbeschluss (WS-17) vor Eval-Export; Agenten-Webhook-Auslöser; Ad-hoc-Upload-Suchindexierung.
 
 ### Alt-Wiki *(archiviert 16.11.2026)*
 - **Status:** Lesepfad in `company-brain` (Modul `wiki`) aufgegangen; Deprecation-Banner gesetzt, archiviert. Am 21.11.2026 lokal, im Golden Path, in der Observability und im Katalog entfernt.
