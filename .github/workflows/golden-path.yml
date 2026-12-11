@@ -28,6 +28,15 @@ jobs:
         with:
           path: repo/sdlc-plattform
 
+      - name: Require GH_MULTI_REPO_TOKEN
+        env:
+          GH_MULTI_REPO_TOKEN: ${{ secrets.GH_MULTI_REPO_TOKEN }}
+        run: |
+          if [ -z "$GH_MULTI_REPO_TOKEN" ]; then
+            echo "::error title=Missing secret GH_MULTI_REPO_TOKEN::The repository secret GH_MULTI_REPO_TOKEN is not set. github.token cannot read the private sibling repos (SpecLab, ACTOR, company-brain, Pruefstand, sdlc-contracts). Create GH_MULTI_REPO_TOKEN with read access to those repos."
+            exit 1
+          fi
+
       - name: Checkout SpecLab
         uses: actions/checkout@v4
         with:
@@ -105,4 +114,9 @@ jobs:
       - name: Compose down
         if: always()
         working-directory: repo/sdlc-plattform/golden-path
-        run: docker compose --profile obs --env-file .env down
+        run: |
+          if [ ! -f .env ]; then
+            echo "No .env found (earlier step failed before 'Prepare env'); skipping compose down."
+            exit 0
+          fi
+          docker compose --profile obs --env-file .env down
