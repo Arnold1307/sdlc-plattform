@@ -1,5 +1,7 @@
 # WS-10: Rückkanal aus dem Betrieb
 
+> **Überführt (12.12.2026, ADR-005):** Diese Spec ist in das Projekt Einsatz (Quelle; der Empfänger in company-mcp ist gebaut) aufgegangen; dort liegen README und Specs (`../../Einsatz/specs/`). Diese Fassung bleibt als Herkunft erhalten. Kette: `docs/sdlc-kette.md`.
+
 Status: Entwurf · Phase 3 · Abhängigkeiten: WS-01 (Ereignisse), WS-08 (ADR-001: KANON als Skill-Quelle)
 
 ## Problem
