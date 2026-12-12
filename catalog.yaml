@@ -301,7 +301,7 @@ projekte:
       - "Modulith"
       - "React 19"
     # Phase 0: Idee, Bedarf, Priorisierung (Gate G0).
-    repo_remote: "unbekannt"
+    repo_remote: "https://github.com/Arnold1307/Radar.git"
     vertraege:
       - "sdlc-event/v1"
     # geplant produziert: idea.accepted, idea.rejected
@@ -322,7 +322,7 @@ projekte:
       - "Python"
       - "Structurizr DSL"
     # Phase 2: Architektur und Design, ADR-Register, Bedrohungsmodell (ex WS-20).
-    repo_remote: "unbekannt"
+    repo_remote: "https://github.com/Arnold1307/Bauplan.git"
     vertraege:
       - "sdlc-event/v1"
     # geplant produziert: design.approved, risk.accepted
@@ -343,7 +343,7 @@ projekte:
       - "Python"
       - "GitHub Actions"
     # Phase 5: Build und CI, SBOM, SLSA-Provenance (ex WS-12 CI-Teil).
-    repo_remote: "unbekannt"
+    repo_remote: "https://github.com/Arnold1307/Werkbank.git"
     vertraege:
       - "sdlc-event/v1"
     # geplant produziert: build.completed
@@ -364,7 +364,7 @@ projekte:
       - "Python"
       - "FastAPI"
     # Phase 6: Testausfuehrung, Testdaten, Testumgebungen (ex WS-21); uebernimmt test.completed von sdlc-plattform.
-    repo_remote: "unbekannt"
+    repo_remote: "https://github.com/Arnold1307/Testfeld.git"
     vertraege:
       - "sdlc-event/v1"
     # geplant produziert: test.completed, test.flaky_detected
@@ -386,7 +386,7 @@ projekte:
       - "FastAPI"
       - "Dependency-Track"
     # Phase 7: Sicherheit und Lieferkette (ex WS-12 Scans).
-    repo_remote: "unbekannt"
+    repo_remote: "https://github.com/Arnold1307/Schild.git"
     vertraege:
       - "sdlc-event/v1"
     # geplant produziert: security.gate_evaluated, security.exception_granted, vulnerability.detected
@@ -408,7 +408,7 @@ projekte:
       - "Compose"
       - "flagd"
     # Phase 8: Auslieferung und Umgebungen (ex WS-22); uebernimmt release.* von sdlc-plattform.
-    repo_remote: "unbekannt"
+    repo_remote: "https://github.com/Arnold1307/Rampe.git"
     vertraege:
       - "sdlc-event/v1"
     # geplant produziert: release.deployed, release.rolled_back, release.blocked
@@ -431,7 +431,7 @@ projekte:
       - "Alertmanager"
       - "Python"
     # Phase 10: Betrieb, SLO, Alarmierung, Bereitschaft (ex WS-23); uebernimmt observability/ von sdlc-plattform.
-    repo_remote: "unbekannt"
+    repo_remote: "https://github.com/Arnold1307/Leitstand.git"
     vertraege:
       - "sdlc-event/v1"
     # geplant produziert: alert.firing, alert.resolved, slo.budget_exhausted
@@ -453,7 +453,7 @@ projekte:
       - "Modulith"
       - "React 19"
     # Phase 11: Incident und Nachbetrachtung (ex WS-10); Quelle fuer den vorhandenen company-mcp-Empfaenger /api/v1/incidents/closed.
-    repo_remote: "unbekannt"
+    repo_remote: "https://github.com/Arnold1307/Einsatz.git"
     vertraege:
       - "sdlc-event/v1"
     # geplant produziert: incident.opened, incident.resolved, postmortem.published (incident.closed entsteht in company-mcp)
@@ -475,7 +475,7 @@ projekte:
       - "PostgreSQL"
       - "Grafana"
     # Phase 12: Wirkung messen, DORA und K-1..K-12 (ex WS-07).
-    repo_remote: "unbekannt"
+    repo_remote: "https://github.com/Arnold1307/Pegel.git"
     vertraege:
       - "sdlc-event/v1"
     # geplant produziert: keine
@@ -497,7 +497,7 @@ projekte:
       - "Python"
       - "OpenTofu"
     # Querschnitt: Identitaet, Zugang, Geheimnisse (ex WS-04).
-    repo_remote: "unbekannt"
+    repo_remote: "https://github.com/Arnold1307/Pforte.git"
     vertraege:
       - "sdlc-event/v1"
     # geplant produziert: access.review_completed
