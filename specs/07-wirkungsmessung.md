@@ -1,6 +1,6 @@
 # WS-07: Wirkungsmessung
 
-> **Überführt (12.12.2026, ADR-005):** Diese Spec ist in das Projekt Pegel aufgegangen; dort liegen README und Specs (`../../Pegel/specs/`). Diese Fassung bleibt als Herkunft erhalten. Kette: `docs/sdlc-kette.md`.
+> **Überführt (12.12.2026, ADR-005):** Diese Spec ist in das Projekt Tidemark aufgegangen; dort liegen README und Specs (`../../Tidemark/specs/`). Diese Fassung bleibt als Herkunft erhalten. Kette: `docs/sdlc-kette.md`.
 
 Status: Entwurf · Phase 2 · Abhängigkeiten: WS-02 (Metriken), WS-05/WS-06 (Ereignisse)
 
