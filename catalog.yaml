@@ -118,8 +118,8 @@ projekte:
       - "React 19"
       - "Node-MCP"
     # Aus dem Portfolio entfernt (ADR-002 revidiert, 12.12.2026). Lokaler Klon und Duplikat "pons"
-    # entfernt; Sicherung unter C:\Develop\_archiv. GitHub-Archivierung von Arnold1307/veritas und
-    # Arnold1307/pons steht noch aus.
+    # entfernt; Sicherung unter C:\Develop\_archiv. GitHub: Arnold1307/veritas leitet auf
+    # Arnold1307/pons um; das Repo ist seit 12.12.2026 archiviert (nur lesbar).
     repo_remote: "https://github.com/Arnold1307/veritas.git"
     vertraege: []
     produziert_ereignisse: []
