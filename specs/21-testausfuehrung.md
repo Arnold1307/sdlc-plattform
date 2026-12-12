@@ -1,5 +1,7 @@
 # WS-21: Testausführung, Testumgebungen und Testdaten
 
+> **Überführt (12.12.2026, ADR-005):** Diese Spec ist in das Projekt Testfeld aufgegangen; dort liegen README und Specs (`../../Testfeld/specs/`). Diese Fassung bleibt als Herkunft erhalten. Kette: `docs/sdlc-kette.md`.
+
 Status: Entwurf · Phase 2 · Abhängigkeiten: WS-05 (Golden Path), WS-06 (Nachweis), WS-09 (Spec-Abdeckung), WS-12 (CI)
 
 ## Problem

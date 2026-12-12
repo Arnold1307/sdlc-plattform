@@ -1,5 +1,7 @@
 # WS-22: Auslieferung und Umgebungen
 
+> **Überführt (12.12.2026, ADR-005):** Diese Spec ist in das Projekt Rampe aufgegangen; dort liegen README und Specs (`../../Rampe/specs/`). Diese Fassung bleibt als Herkunft erhalten. Kette: `docs/sdlc-kette.md`.
+
 Status: Entwurf · Phase 3 · Abhängigkeiten: WS-06 (Nachweis), WS-12 (Release, Rollback), WS-21 (Tests) · Führend: CI/CD in den Repos, Freigabe in SpecLab (Gate 3)
 
 ## Problem

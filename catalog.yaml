@@ -287,3 +287,225 @@ projekte:
     slo: ""
     runbook: ""
     dashboard: ""
+
+  # --- Phasenprojekte (ADR-005, 12.12.2026) ---
+  # Nur Specs, kein Code und kein Remote. Geplante Ereignisse stehen als Kommentar, weil die
+  # Fixtures in sdlc-contracts noch fehlen (Katalogregel). Kette: docs/sdlc-kette.md.
+
+  radar:
+    name: "Radar"
+    ordner: "Radar"
+    rolle_in_kette: "liefern"
+    stack:
+      - "Spring Boot 4.1"
+      - "Modulith"
+      - "React 19"
+    # Phase 0: Idee, Bedarf, Priorisierung (Gate G0).
+    repo_remote: "unbekannt"
+    vertraege:
+      - "sdlc-event/v1"
+    # geplant produziert: idea.accepted, idea.rejected
+    produziert_ereignisse: []
+    # geplant konsumiert: incident.closed, spec.approved
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "entwurf"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  bauplan:
+    name: "Bauplan"
+    ordner: "Bauplan"
+    rolle_in_kette: "liefern"
+    stack:
+      - "Python"
+      - "Structurizr DSL"
+    # Phase 2: Architektur und Design, ADR-Register, Bedrohungsmodell (ex WS-20).
+    repo_remote: "unbekannt"
+    vertraege:
+      - "sdlc-event/v1"
+    # geplant produziert: design.approved, risk.accepted
+    produziert_ereignisse: []
+    # geplant konsumiert: spec.approved
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "entwurf"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  werkbank:
+    name: "Werkbank"
+    ordner: "Werkbank"
+    rolle_in_kette: "liefern"
+    stack:
+      - "Python"
+      - "GitHub Actions"
+    # Phase 5: Build und CI, SBOM, SLSA-Provenance (ex WS-12 CI-Teil).
+    repo_remote: "unbekannt"
+    vertraege:
+      - "sdlc-event/v1"
+    # geplant produziert: build.completed
+    produziert_ereignisse: []
+    # geplant konsumiert: merge.approved
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "entwurf"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  testfeld:
+    name: "Testfeld"
+    ordner: "Testfeld"
+    rolle_in_kette: "liefern"
+    stack:
+      - "Python"
+      - "FastAPI"
+    # Phase 6: Testausfuehrung, Testdaten, Testumgebungen (ex WS-21); uebernimmt test.completed von sdlc-plattform.
+    repo_remote: "unbekannt"
+    vertraege:
+      - "sdlc-event/v1"
+    # geplant produziert: test.completed, test.flaky_detected
+    produziert_ereignisse: []
+    # geplant konsumiert: build.completed
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "entwurf"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  schild:
+    name: "Schild"
+    ordner: "Schild"
+    rolle_in_kette: "liefern"
+    stack:
+      - "Python"
+      - "FastAPI"
+      - "Dependency-Track"
+    # Phase 7: Sicherheit und Lieferkette (ex WS-12 Scans).
+    repo_remote: "unbekannt"
+    vertraege:
+      - "sdlc-event/v1"
+    # geplant produziert: security.gate_evaluated, security.exception_granted, vulnerability.detected
+    produziert_ereignisse: []
+    # geplant konsumiert: build.completed, release.deployed
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "entwurf"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  rampe:
+    name: "Rampe"
+    ordner: "Rampe"
+    rolle_in_kette: "liefern"
+    stack:
+      - "Python"
+      - "Compose"
+      - "flagd"
+    # Phase 8: Auslieferung und Umgebungen (ex WS-22); uebernimmt release.* von sdlc-plattform.
+    repo_remote: "unbekannt"
+    vertraege:
+      - "sdlc-event/v1"
+    # geplant produziert: release.deployed, release.rolled_back, release.blocked
+    produziert_ereignisse: []
+    # geplant konsumiert: build.completed, slo.budget_exhausted, vulnerability.detected
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "entwurf"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  leitstand:
+    name: "Leitstand"
+    ordner: "Leitstand"
+    rolle_in_kette: "liefern"
+    stack:
+      - "Prometheus"
+      - "Grafana"
+      - "Alertmanager"
+      - "Python"
+    # Phase 10: Betrieb, SLO, Alarmierung, Bereitschaft (ex WS-23); uebernimmt observability/ von sdlc-plattform.
+    repo_remote: "unbekannt"
+    vertraege:
+      - "sdlc-event/v1"
+    # geplant produziert: alert.firing, alert.resolved, slo.budget_exhausted
+    produziert_ereignisse: []
+    # geplant konsumiert: release.deployed, release.rolled_back, incident.opened, incident.resolved
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "entwurf"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  einsatz:
+    name: "Einsatz"
+    ordner: "Einsatz"
+    rolle_in_kette: "liefern"
+    stack:
+      - "Spring Boot 4.1"
+      - "Modulith"
+      - "React 19"
+    # Phase 11: Incident und Nachbetrachtung (ex WS-10); Quelle fuer den vorhandenen company-mcp-Empfaenger /api/v1/incidents/closed.
+    repo_remote: "unbekannt"
+    vertraege:
+      - "sdlc-event/v1"
+    # geplant produziert: incident.opened, incident.resolved, postmortem.published (incident.closed entsteht in company-mcp)
+    produziert_ereignisse: []
+    # geplant konsumiert: release.deployed, release.rolled_back, alert.firing, alert.resolved, slo.budget_exhausted, vulnerability.detected, task.done
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "entwurf"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  pegel:
+    name: "Pegel"
+    ordner: "Pegel"
+    rolle_in_kette: "klammer"
+    stack:
+      - "Python"
+      - "PostgreSQL"
+      - "Grafana"
+    # Phase 12: Wirkung messen, DORA und K-1..K-12 (ex WS-07).
+    repo_remote: "unbekannt"
+    vertraege:
+      - "sdlc-event/v1"
+    # geplant produziert: keine
+    produziert_ereignisse: []
+    # geplant konsumiert: alle ueber den Ereignis-Feed (WS-24)
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "entwurf"
+    slo: ""
+    runbook: ""
+    dashboard: ""
+
+  pforte:
+    name: "Pforte"
+    ordner: "Pforte"
+    rolle_in_kette: "klammer"
+    stack:
+      - "Spring Boot 4.1"
+      - "Python"
+      - "OpenTofu"
+    # Querschnitt: Identitaet, Zugang, Geheimnisse (ex WS-04).
+    repo_remote: "unbekannt"
+    vertraege:
+      - "sdlc-event/v1"
+    # geplant produziert: access.review_completed
+    produziert_ereignisse: []
+    # geplant konsumiert: keine
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "entwurf"
+    slo: ""
+    runbook: ""
+    dashboard: ""

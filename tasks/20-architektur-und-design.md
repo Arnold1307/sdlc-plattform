@@ -1,6 +1,6 @@
 # WS-20 Architektur- und Design-Stufe – Aufgaben
 
-Spec: `specs/20-architektur-und-design.md` · Status: T6 umgesetzt (lokal), übrige Aufgaben geplant. Vor dem Start mit `superpowers:writing-plans` verfeinern.
+Spec: `specs/20-architektur-und-design.md` · Status (geprüft 12.12.2026): T1, T2 umgesetzt (`sdlc-contracts` 2.1.0, `## Design` mit Parser), T6 umgesetzt (lokal), T8 teilweise (`THREAT_MODEL_MISSING` in company-mcp `EvidenceGaps`, aber kein Absender setzt `threat_model_required`/`threat_model_present`). Rest überführt in das Projekt Bauplan (ADR-005). Vor dem Start mit `superpowers:writing-plans` verfeinern.
 
 **T6 erledigt 13.11.2026:** `scripts/adr-register.py` mit 11 Tests (zuerst rot), Register `adr/REGISTER.md` über 4 ADRs. Auffällig: Die vorhandenen ADRs nennen Specs als „Spec WS-08“, das Skript erwartet `specs/NN-…md`. Die Spalte „betroffene Specs“ ist deshalb leer. Entscheidung nötig: Format der ADRs oder Auflösungsregel.
 

@@ -1,5 +1,7 @@
 # WS-12: Betriebsreife – Release, Rollback, Sicherheitsscans, CI
 
+> **Überführt (12.12.2026, ADR-005):** Diese Spec ist in die Projekte Werkbank (CI, Release-Bau), Schild (Scans, Abhängigkeits-Updates), Rampe (Rollback, Expand/Contract) und Leitstand (Health, Backup, Bereitschaft) aufgegangen; dort liegen jeweils README und Specs (`../../<Projekt>/specs/`). Diese Fassung bleibt als Herkunft erhalten. Kette: `docs/sdlc-kette.md`.
+
 Status: Entwurf · Phase 1 (Sofortmaßnahmen sofort, Rest parallel) · Abhängigkeiten: keine
 
 ## Ausgangslage (geprüft am 08.11.2026)
