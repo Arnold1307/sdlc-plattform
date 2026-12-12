@@ -1,5 +1,13 @@
 # Projektstatus SDLC-Workspace
 
+## Aktueller Stand 12.12.2026 (Portfolio-Bereinigung)
+
+- **Pontix und `pons` entfernt (ADR-002, revidiert):** `pons` war ein Duplikat von Pontix (gleicher Commit `b42a964`, Remotes `Arnold1307/pons` und `Arnold1307/veritas`). Beide lokalen Klone und ihre drei Orca-Worktrees sind gelöscht. Sicherung unter `C:\Develop\_archiv`: `pontix-20261212.bundle` und `pons-20261212.bundle` (alle Branches, inkl. des ungepushten Commits `6448cce` auf `fix/sdlc-contracts-proposal`), Arbeitskopien als `.tar.gz` (mit lokaler `.env`) und der unkommittierte Pontix-Diff. **Offen:** beide GitHub-Repos archivieren.
+- **SpecLab:** `PontixFactorySpecValidator`, die Properties, der Test und die Variablen `SPECLAB_PONTIX_VALIDATOR_*` (in `application.yml`, `.env.example`, `docker-compose.yml`) sind entfernt; `FactorySpecValidatorConfig` liefert nur noch die lokale Strukturprüfung.
+- **Übersichtsseite:** `sdlc-overview` (lokales Repo ohne Commit und Remote) nach `sdlc-plattform/site/` verschoben; Inhalte ohne Pontix neu gebaut.
+- **Doku:** ADR-001 (Skills in company-mcp) und ADR-002 (nur ACTOR) revidiert, Register neu erzeugt; Produktkarte, Projektübersicht, Glossar, Katalog (`pontix` → `archiviert`), `check-no-provider-keys.sh` sowie die laufenden Specs und Aufgaben nachgezogen. Datierte Pläne, Reviews und Changelog-Einträge bleiben als Historie unverändert.
+- **Portfolio danach:** 8 Repos mit je einer Aufgabe (siehe `PRODUKTKARTE.md`).
+
 ## Aktueller Stand 02.12.2026 (Abschluss Phase 2: Restfunktionen, WS-11, Golden Path & WS-23 Live-Nachweis)
 
 - **`company-brain` (Agenten-Webhooks & durchsuchbare Uploads inkl. PDFBox):**

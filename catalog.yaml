@@ -117,15 +117,15 @@ projekte:
       - "Spring Boot 4.1"
       - "React 19"
       - "Node-MCP"
-    # Die Remote heisst "veritas" (Arnold1307/veritas), der Ordner "Pontix". Bitte bestaetigen.
+    # Aus dem Portfolio entfernt (ADR-002 revidiert, 12.12.2026). Lokaler Klon und Duplikat "pons"
+    # entfernt; Sicherung unter C:\Develop\_archiv. GitHub-Archivierung von Arnold1307/veritas und
+    # Arnold1307/pons steht noch aus.
     repo_remote: "https://github.com/Arnold1307/veritas.git"
-    vertraege:
-      - "factory-spec/v1"
-      - "sdlc-receipt/v1"
+    vertraege: []
     produziert_ereignisse: []
     konsumiert_ereignisse: []
     owner: "zu benennen"
-    status: "aktiv"
+    status: "archiviert"
     slo: ""
     runbook: ""
     dashboard: ""

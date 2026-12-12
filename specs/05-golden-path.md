@@ -68,4 +68,4 @@ Ein Befehl startet alle beteiligten Dienste mit Demo-Daten und spielt den komple
 ## Risiken
 
 - **Startzeit** vieler Spring-Dienste. Gegenmaßnahme: vorgebaute Images, Healthchecks, `depends_on: condition: service_healthy`.
-- **Pontix fehlt im Pfad** (Entscheidung E2). Wenn Pontix als Jira-Variante bleibt, folgt ein zweiter Pfad später.
+- **Kein zweiter Pfad:** Pontix ist entfernt (ADR-002, revidiert 12.12.2026); ACTOR ist der einzige Umsetzungspfad.

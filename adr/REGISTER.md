@@ -18,8 +18,8 @@ Repos ohne ADR-Ordner erscheinen erst, wenn ihr Ordner per `--dir` angegeben wir
 
 | ID | Titel | Status | Datum | Betroffene Specs |
 |---|---|---|---|---|
-| ADR-001 | Quelle der Wahrheit für Skills | Angenommen | 10.11.2026 | – |
-| ADR-002 | Umsetzungssystem und Golden Path | Angenommen | 10.11.2026 | – |
+| ADR-001 | Quelle der Wahrheit für Skills | Angenommen | 16.11.2026 | – |
+| ADR-002 | Umsetzungssystem und Golden Path | Angenommen | 12.12.2026 | – |
 | ADR-003 | Konsolidierte Wissens-Plattform (`company-brain`) | Angenommen | 16.11.2026 | specs/08-portfolio-bereinigung.md |
 | ADR-004 | Frontend-Standard | Angenommen | 10.11.2026 | – |
 

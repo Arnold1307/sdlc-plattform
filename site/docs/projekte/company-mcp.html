@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>company-mcp: SDLC-Werkzeugkette</title>
+<meta name="description" content="Die Zentrale für Regeln, KI-Modelle und Kosten, und der Ort, an dem der Release-Nachweis entsteht.">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="masthead">
+  <a class="brand" href="../index.html">SDLC-Werkzeugkette</a>
+  <nav aria-label="Hauptnavigation">
+    <a href="../index.html#weg">Der Weg</a>
+    <a href="../index.html#projekte">Projekte</a>
+    <a href="../index.html#begriffe">Begriffe</a>
+  </nav>
+</header>
+<main id="inhalt">
+
+<article class="detail chain-regeln">
+  <header class="detail-head">
+    <p class="crumbs"><a href="../index.html#projekte">Alle Projekte</a> <span aria-hidden="true">/</span> <a href="../index.html#kette-regeln">Regel- und Modell-Kette</a></p>
+    <h1>company-mcp</h1>
+    <p class="lead">Die Zentrale für Regeln, KI-Modelle und Kosten, und der Ort, an dem der Release-Nachweis entsteht.</p>
+    <p class="head-actions">
+      <a class="button" href="https://github.com/Arnold1307/company-mcp">Code auf GitHub ansehen</a>
+      <span class="status status-lokal">Funktionsfähig, lokal geprüft</span>
+    </p>
+  </header>
+
+  <nav class="mini-route" aria-label="Wo das Projekt im Ablauf steht">
+    <ol class="route" aria-label="Der Weg einer Anforderung">
+    <li class="station">
+      <span class="station-no" aria-hidden="true">1</span>
+      <span class="station-step">Anforderung klären</span>
+      <a class="station-name" href="../projekte/speclab.html">SpecLab</a>
+      
+      <p class="station-text">Aus einem Wunsch wird eine geprüfte, freigegebene Spezifikation.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">2</span>
+      <span class="station-step">Umsetzen</span>
+      <a class="station-name" href="../projekte/actor.html">ACTOR</a>
+      
+      <p class="station-text">KI-Agenten und Menschen setzen die Spec in Aufgaben und Code um.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">3</span>
+      <span class="station-step">Prüfen</span>
+      <a class="station-name" href="../projekte/pruefstand.html">Prüfstand</a>
+      
+      <p class="station-text">Jede Code-Änderung wird gegen Spec, Regeln und Geheimnisse geprüft.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">4</span>
+      <span class="station-step">Wissen festhalten</span>
+      <a class="station-name" href="../projekte/company-brain.html">company-brain</a>
+      
+      <p class="station-text">Was sich geändert hat, landet im Projektwissen, mit Verweis auf die Spec.</p>
+    </li>
+    <li class="station is-here">
+      <span class="station-no" aria-hidden="true">5</span>
+      <span class="station-step">Belegen</span>
+      <a class="station-name" href="../projekte/company-mcp.html" aria-current="page">company-mcp</a>
+      
+      <p class="station-text">Am Ende steht ein Nachweis: welche Spec, welches Modell, welche Kosten, wer freigegeben hat.</p>
+    </li>
+  </ol>
+    <p class="support">Daneben: <a class="chip chain-lernen" href="../projekte/ai-learning.html">ai-learning</a> macht aus Specs Lerneinheiten. <a class="chip chain-klammer" href="../projekte/sdlc-contracts.html">sdlc-contracts</a> und <a class="chip chain-klammer" href="../projekte/sdlc-plattform.html">sdlc-plattform</a> halten alles zusammen.</p>
+  </nav>
+
+  <section class="layer layer-plain" aria-labelledby="einfach">
+    <h2 id="einfach">In einfachen Worten</h2>
+    <div class="plain-grid">
+      <div>
+        <h3>Was ist das?</h3>
+        <p>company-mcp liefert KI-Agenten genau die Regeln, Prompts und Werkzeuge, die für ihr Team freigegeben sind. Alle KI-Aufrufe können über ein gemeinsames Gateway laufen, das Kosten bucht und Budgets einhält. Und es sammelt die Ereignisse aller Projekte, um daraus pro Release einen prüfbaren Nachweis zu bauen.</p>
+        <h3>Welches Problem löst es?</h3>
+        <p>Ohne zentrale Stelle hat jedes Team eigene Prompts, niemand weiß, welche KI-Modelle mit welchen Daten arbeiten, und die Kosten tauchen erst auf der Rechnung auf. Im Audit lässt sich dann nicht belegen, wie eine Änderung entstanden ist. company-mcp schafft eine Quelle für Regeln, eine Kasse für KI-Kosten und ein Dokument pro Release.</p>
+      </div>
+      <aside>
+        <h3>Für wen?</h3>
+        <ul class="audience"><li>Plattform- und KI-Verantwortliche</li><li>Kuratoren für Teamregeln</li><li>Sicherheitsverantwortliche</li><li>Auditoren und Release-Manager</li><li>KI-Agenten über MCP</li></ul>
+      </aside>
+    </div>
+    <figure class="example">
+      <figcaption>Ein Beispiel</figcaption>
+      <p>Ein Entwickler schreibt einen Skill „So bauen wir Stornierungen“, testet ihn im Eval Lab gegen zwei Modelle und reicht ihn ein. Nach automatischen Prüfungen gibt eine zweite Person frei (Vier-Augen-Prinzip). Ab dann bekommt jeder Agent des Teams den Skill über MCP. Beim Release sammelt company-mcp alle Ereignisse von Spec-Freigabe bis Merge und erzeugt den Nachweis als JSON, HTML oder PDF.</p>
+    </figure>
+  </section>
+
+  <section class="layer" aria-labelledby="kann">
+    <h2 id="kann">Was es kann</h2>
+    <ul class="caps"><li><strong>MCP-Server</strong> Agenten wie Claude Code oder Cursor finden und laden Skills und Werkzeuge, jeweils nur den Satz, der für Firma, Projekt und Person gilt.</li><li><strong>Skill-Werkstatt</strong> Eigene Skills entwerfen, mit KI verbessern, prüfen und im Eval Lab gegen mehrere Modelle testen.</li><li><strong>Freigabe mit vier Augen</strong> Eingereichte Skills durchlaufen eine automatische Prüfkette inklusive Lizenzcheck und brauchen die Freigabe einer zweiten Person.</li><li><strong>Notfall-Sperre</strong> Eine fehlerhafte Skill-Version lässt sich sofort sperren, mit Wirkungsanalyse und Protokolleintrag.</li><li><strong>KI-Gateway</strong> Ein gemeinsamer, OpenAI-kompatibler Zugang zu Modellen mit Kostenbuch, Euro-Budget, Rate-Limit und Ausweichmodell.</li><li><strong>Modell-Governance</strong> Modelle werden je Datenklasse freigegeben, von öffentlich bis vertraulich.</li><li><strong>Release-Nachweis</strong> Aus den Ereignissen aller Projekte entsteht pro Release ein Dokument mit Hash-Kette, als JSON, HTML oder PDF.</li><li><strong>Regressionsläufe</strong> Wechselt ein Modell oder kommt ein neuer Skill, prüft ein automatischer Lauf, ob die Qualität sinkt.</li></ul>
+  </section>
+
+  <section class="layer" aria-labelledby="zusammen">
+    <h2 id="zusammen">Wie es mit den anderen zusammenspielt</h2>
+    <div class="io">
+      <div><h3>Bekommt von</h3><ul class="links"><li><a class="chip chain-liefer" href="speclab.html">SpecLab</a> Ereignisse wie <code>spec.approved</code>.</li><li><a class="chip chain-liefer" href="actor.html">ACTOR</a> Ereignisse zu Aufgaben und Merges.</li><li><a class="chip chain-liefer" href="pruefstand.html">Prüfstand</a> Review-Ereignisse und Regelvorschläge.</li><li><a class="chip chain-wissen" href="company-brain.html">company-brain</a> Ereignis <code>wiki.updated</code>.</li><li><a class="chip chain-klammer" href="sdlc-plattform.html">sdlc-plattform</a> Test- und Release-Ereignisse sowie Alarme aus dem Betrieb.</li></ul></div>
+      <div><h3>Gibt weiter an</h3><ul class="links"><li><a class="chip chain-liefer" href="actor.html">ACTOR</a> Freigegebene Skills über MCP.</li><li><a class="chip chain-klammer" href="sdlc-contracts.html">sdlc-contracts</a> Nachweise im Format <code>sdlc-evidence/v1</code>, prüfbar mit der CLI <code>sdlc-evidence verify</code>.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="layer layer-tech" aria-labelledby="technik">
+    <h2 id="technik">Für Entwicklerinnen und Entwickler</h2>
+    <p>Eine Full-Stack-Anwendung mit Mandantentrennung direkt in der Datenbank (PostgreSQL Row-Level Security): Firma, Projekt und Person sehen nur ihre Daten, Persönliches hat Vorrang vor Projekt und Firma. Ein Ereignisspeicher nimmt Meldungen aller Projekte an, ein Builder setzt daraus die Release-Nachweise zusammen. Zwei frühere Projekte für Regel-Workflows und Skill-Governance sind hier aufgegangen.</p>
+    <div class="tech-grid">
+      <div>
+        <h3>Technik</h3>
+        <ul class="stack"><li>Java 25, Spring Boot 4.2, Spring AI 2.1</li><li>PostgreSQL 16 mit pgvector und Row-Level Security</li><li>Angular 22 mit Nx</li><li>Anmeldung per Token oder Entra ID</li></ul>
+      </div>
+      <div>
+        <h3>Schnellstart</h3>
+        <pre><code>docker compose up -d --build
+# Backend: http://localhost:8080   Portal: http://localhost:4200</code></pre>
+        <p class="muted">Demo-Konten mit den Rollen Admin, Editor und Viewer sind vorbereitet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="layer" aria-labelledby="stand">
+    <h2 id="stand">Stand und Grenzen</h2>
+    <p><span class="status status-lokal">Funktionsfähig, lokal geprüft</span> Umfangreich umgesetzt mit großer Backend-Testsuite: Skills, Gateway, Ereignisspeicher, Nachweise und Regressionsläufe.</p>
+    <ul class="limits"><li>Ein Nachweis aus einem echten Staging-Deployment steht noch aus.</li><li>Nicht alle Projekte leiten ihre KI-Aufrufe bereits über das Gateway.</li></ul>
+  </section>
+
+  <section class="repo-box" aria-labelledby="mitmachen">
+    <h2 id="mitmachen">Quellcode</h2>
+    <p>Der vollständige Code, die Dokumentation und die Tests liegen offen auf GitHub unter <a href="https://github.com/Arnold1307/company-mcp">Arnold1307/company-mcp</a>.</p>
+  </section>
+
+  <nav class="pager" aria-label="Weitere Projekte">
+    <a href="company-brain.html"><span>Vorheriges Projekt</span> company-brain</a>
+    <a href="ai-learning.html"><span>Nächstes Projekt</span> ai-learning</a>
+  </nav>
+</article>
+
+</main>
+<footer class="foot">
+  <p>Arnold Krieger. Stand Dezember 2026. Alle Projekte sind Open Source auf GitHub.</p>
+</footer>
+</body>
+</html>

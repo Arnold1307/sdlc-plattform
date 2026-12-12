@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORKSPACE="${1:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
 
 PATTERN='(ANTHROPIC_API_KEY|OPENAI_API_KEY|AZURE_OPENAI_API_KEY)'
-CONSUMERS=(ACTOR ai-learning company-brain Pipeline Pontix SpecLab)
+CONSUMERS=(ACTOR ai-learning company-brain Pipeline SpecLab)
 
 found=0
 for repo in "${CONSUMERS[@]}"; do

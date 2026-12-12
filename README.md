@@ -38,6 +38,8 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 
 **Übersichten zu Skripten und Workflows:** [scripts/README.md](scripts/README.md) (Skripte, Aufruf, Tests) · [.github/workflows/README.md](.github/workflows/README.md) (Workflows und Gates) · [observability/README.md](observability/README.md) (Stack, Alerting, Prober).
 
+**Übersichtsseite:** [site/README.md](site/README.md): statische Website, die alle acht Projekte erklärt (früher eigenes Repo `sdlc-overview`, seit 12.12.2026 hier). Bauen mit `python site/build.py`.
+
 **Aktueller Umsetzungs- und Nachweisstand:** [PROJEKTSTATUS.md](PROJEKTSTATUS.md) ist die führende Statusübersicht; der [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md) hält die nächsten überprüfbaren Schritte fest. Tabellen mit älteren Stichtagen in der Portfolio-Übersicht sind historische Snapshots, keine aktuellen Abnahmen.
 
 **Projektübersicht, 13.11.2026:** [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md) – alle Projekte, Zusammenhänge, SDLC-Abdeckung, Lücken und Verbesserungen. WS-20 bis WS-23 schließen die dort festgestellten Lücken in Design, Test, Auslieferung und Betrieb.
@@ -65,8 +67,8 @@ Phase 3 (Ausbau)
 
 | Nr. | Entscheidung | Status / Beschluss | Blockiert |
 |---|---|---|---|
-| E1 | Quelle der Wahrheit für Skills | KANON führt, company-mcp liefert aus, company-skill-path wird Regel-Workflow auf KANON | 08, 10, 11 |
-| E2 | Umsetzungssystem: ACTOR oder Pontix | ACTOR für Teams ohne Jira, Pontix als Jira-Sidecar; nur **ein** Golden Path (ACTOR) | 05, 08 |
+| E1 | Quelle der Wahrheit für Skills | **Revidiert (ADR-001):** company-mcp ist die einzige Skill-Plattform; KANON und company-skill-path sind darin aufgegangen und archiviert | 08, 10, 11 |
+| E2 | Umsetzungssystem: ACTOR oder Pontix | **ACTOR ist das einzige Umsetzungssystem**; Pontix und `pons` sind entfernt (ADR-002, revidiert 12.12.2026) | 05, 08 |
 | E3 | Rolle von contextchat, company-brain, Alt-Wiki | **Revidiert 16.11.2026 (ADR-003):** `company-brain` (Open Brain) vereint Code-Wiki, `docgen`, Abweichungsprüfung, Chat/Context-Ring/Uploads/Agenten und `/mcp`; Alt-Wiki und `contextchat` werden auf GitHub archiviert | 08 |
 | E4 | Ort des Nachweis-Moduls | company-mcp (hat Run-Ledger und Kosten) | 06 |
 | E5 | Identitätsanbieter | Entra ID für alle Dienste; lokales Login nur im Profil `dev` | 04 |
