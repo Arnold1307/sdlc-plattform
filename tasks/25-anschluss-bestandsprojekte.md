@@ -13,8 +13,8 @@ Spec: `specs/25-anschluss-bestandsprojekte.md` · Status: Entwurf (12.12.2026), 
 | T7 | company-mcp: Metrik `sdlc_event_schema_violations_total{type,source}` beim Empfang | company-mcp `evidence/EventStoreService` | IT | A-3 |
 | T8 | Health-Indikator `sdlcEvents` und Zähler nicht gesendeter Ereignisse in allen Java-Sendern | SpecLab, ACTOR, company-brain | AK-4 | A-4 |
 | T9 | SpecLab: `threat_model_required`/`threat_model_present` in `spec.approved` | SpecLab `spec/infrastructure` | AK-5 | A-6 |
-| T10 | SpecLab: `idea_ref`, `design_relevant`, `design_ref` (nach Radar M1 und Bauplan M1) | SpecLab `spec/` | Exporttest | A-6 |
+| T10 | SpecLab: `idea_ref`, `design_relevant`, `design_ref` (nach Lodestar M1 und Keystone M1) | SpecLab `spec/` | Exporttest | A-6 |
 | T11 | ACTOR: Design-Sperre, ADR-Pfad und MADR als PR, Commit-Trailer, Aufgabenimport mit Receipt | ACTOR `work/` | je Test | A-7 |
-| T12 | Prüfstand: `register.json`, Testfeld-API, Schild-SARIF; Lizenz- und SBOM-Code abgeben | Pipeline | pytest; Übergangszeit dokumentiert | A-8 |
+| T12 | Prüfstand: `register.json`, Crucible-API, Aegis-SARIF; Lizenz- und SBOM-Code abgeben | Pipeline | pytest; Übergangszeit dokumentiert | A-8 |
 | T13 | company-brain und ai-learning: Feed-Konsumenten für `design.approved` und `postmortem.published` | company-brain, ai-learning | IT gegen Feed-Fixture | A-9, A-10 |
 | T14 | company-mcp: `release_id` beide Formen, `design.approved` vorrangig, neue Lückencodes, Erweiterung `incidents/closed` | company-mcp `evidence/`, `incidents/` | Builder- und IT-Tests | A-11 |
