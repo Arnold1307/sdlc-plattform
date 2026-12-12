@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sdlc-contracts: SDLC-Werkzeugkette</title>
+<meta name="description" content="Die gemeinsame Sprache aller Projekte: Formate, Ereignisse und Prüfwerkzeuge.">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="masthead">
+  <a class="brand" href="../index.html">SDLC-Werkzeugkette</a>
+  <nav aria-label="Hauptnavigation">
+    <a href="../index.html#weg">Der Weg</a>
+    <a href="../index.html#projekte">Projekte</a>
+    <a href="../index.html#begriffe">Begriffe</a>
+  </nav>
+</header>
+<main id="inhalt">
+
+<article class="detail chain-klammer">
+  <header class="detail-head">
+    <p class="crumbs"><a href="../index.html#projekte">Alle Projekte</a> <span aria-hidden="true">/</span> <a href="../index.html#kette-klammer">Klammer</a></p>
+    <h1>sdlc-contracts</h1>
+    <p class="lead">Die gemeinsame Sprache aller Projekte: Formate, Ereignisse und Prüfwerkzeuge.</p>
+    <p class="head-actions">
+      <a class="button" href="https://github.com/Arnold1307/sdlc-contracts">Code auf GitHub ansehen</a>
+      <span class="status status-stabil">Stabil und versioniert</span>
+    </p>
+  </header>
+
+  <nav class="mini-route" aria-label="Wo das Projekt im Ablauf steht">
+    <ol class="route" aria-label="Der Weg einer Anforderung">
+    <li class="station">
+      <span class="station-no" aria-hidden="true">1</span>
+      <span class="station-step">Anforderung klären</span>
+      <a class="station-name" href="../projekte/speclab.html">SpecLab</a>
+      
+      <p class="station-text">Aus einem Wunsch wird eine geprüfte, freigegebene Spezifikation.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">2</span>
+      <span class="station-step">Umsetzen</span>
+      <a class="station-name" href="../projekte/actor.html">ACTOR</a>
+      
+      <p class="station-text">KI-Agenten und Menschen setzen die Spec in Aufgaben und Code um.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">3</span>
+      <span class="station-step">Prüfen</span>
+      <a class="station-name" href="../projekte/pruefstand.html">Prüfstand</a>
+      
+      <p class="station-text">Jede Code-Änderung wird gegen Spec, Regeln und Geheimnisse geprüft.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">4</span>
+      <span class="station-step">Wissen festhalten</span>
+      <a class="station-name" href="../projekte/company-brain.html">company-brain</a>
+      
+      <p class="station-text">Was sich geändert hat, landet im Projektwissen, mit Verweis auf die Spec.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">5</span>
+      <span class="station-step">Belegen</span>
+      <a class="station-name" href="../projekte/company-mcp.html">company-mcp</a>
+      
+      <p class="station-text">Am Ende steht ein Nachweis: welche Spec, welches Modell, welche Kosten, wer freigegeben hat.</p>
+    </li>
+  </ol>
+    <p class="support">Daneben: <a class="chip chain-lernen" href="../projekte/ai-learning.html">ai-learning</a> macht aus Specs Lerneinheiten. <a class="chip chain-klammer" href="../projekte/sdlc-contracts.html" aria-current="page">sdlc-contracts</a> und <a class="chip chain-klammer" href="../projekte/sdlc-plattform.html">sdlc-plattform</a> halten alles zusammen.</p>
+  </nav>
+
+  <section class="layer layer-plain" aria-labelledby="einfach">
+    <h2 id="einfach">In einfachen Worten</h2>
+    <div class="plain-grid">
+      <div>
+        <h3>Was ist das?</h3>
+        <p>sdlc-contracts legt fest, wie eine Spec, ein Ereignis, eine Empfangsbestätigung und ein Release-Nachweis aussehen. Es liefert Bibliotheken für Java und Python, die diese Formate lesen und prüfen. Jede Formatänderung beginnt hier und erst dann in den anderen Projekten.</p>
+        <h3>Welches Problem löst es?</h3>
+        <p>Wenn fünf Werkzeuge Daten austauschen, entstehen schnell fünf leicht verschiedene Vorstellungen davon, wie eine Spec aussieht. Dann geht eine Übergabe still kaputt. Ein gemeinsames, versioniertes Vertragspaket mit Beispieldateien und Tests verhindert das.</p>
+      </div>
+      <aside>
+        <h3>Für wen?</h3>
+        <ul class="audience"><li>Entwickler der beteiligten Projekte</li><li>Alle, die eigene Werkzeuge an die Kette anschließen wollen</li><li>Auditoren, die einen Nachweis prüfen</li></ul>
+      </aside>
+    </div>
+    <figure class="example">
+      <figcaption>Ein Beispiel</figcaption>
+      <p>SpecLab exportiert die Spec „Bestellung stornieren“ mit Prüfsumme. ACTOR liest sie mit der Java-Bibliothek, Prüfstand mit der Python-Bibliothek, beide nach denselben Regeln. Ein Auditor prüft später den Release-Nachweis mit <code>sdlc-evidence verify</code>: stimmt die Prüfsumme, ist die Kette zum vorigen Release intakt?</p>
+    </figure>
+  </section>
+
+  <section class="layer" aria-labelledby="kann">
+    <h2 id="kann">Was es kann</h2>
+    <ul class="caps"><li><strong><code>factory-spec/v1</code></strong> Das Format der freigegebenen Spec: Markdown mit Kopfdaten, Zielen, Nicht-Zielen, Akzeptanzkriterien, Ticket-Plan und Prüfsumme.</li><li><strong><code>sdlc-event/v1</code></strong> Der einheitliche Umschlag für Ereignisse, mit Kennung, Trace und Bezug zur Spec, plus Schemas für 16 Ereignistypen.</li><li><strong><code>sdlc-receipt/v1</code></strong> Die Empfangsbestätigung: angenommen, schon bekannt oder abgelehnt.</li><li><strong><code>sdlc-evidence/v1</code></strong> Der Release-Nachweis. Er enthält nur Prüfsummen und Metadaten, keine Prompts und keinen Quellcode.</li><li><strong>Bibliotheken für Java und Python</strong> Parser, die Struktur und Prüfsumme prüfen, mit gemeinsamen Beispieldateien, damit beide Sprachen gleich entscheiden.</li><li><strong>Zuverlässige Übergabe</strong> Ein Outbox-Baustein für PostgreSQL mit Wiederholung und Ablage für dauerhaft gescheiterte Meldungen.</li><li><strong>Prüf-CLI</strong> <code>sdlc-evidence verify</code> prüft Prüfsumme, Verkettung und Status eines Nachweises.</li></ul>
+  </section>
+
+  <section class="layer" aria-labelledby="zusammen">
+    <h2 id="zusammen">Wie es mit den anderen zusammenspielt</h2>
+    <div class="io">
+      <div><h3>Bekommt von</h3><p class="muted">Steht am Anfang, bekommt nichts von den anderen Projekten.</p></div>
+      <div><h3>Gibt weiter an</h3><ul class="links"><li><a class="chip chain-liefer" href="speclab.html">SpecLab</a> Format und Parser für die Spec.</li><li><a class="chip chain-liefer" href="actor.html">ACTOR</a> Parser für Import und Ereignisse.</li><li><a class="chip chain-liefer" href="pruefstand.html">Prüfstand</a> Python-Parser für den Spec-Abgleich.</li><li><a class="chip chain-regeln" href="company-mcp.html">company-mcp</a> Schemas für Ereignisse und Nachweise.</li><li><a class="chip chain-lernen" href="ai-learning.html">ai-learning</a> Parser für den Spec-Import.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="layer layer-tech" aria-labelledby="technik">
+    <h2 id="technik">Für Entwicklerinnen und Entwickler</h2>
+    <p>Normative Beschreibungen in <code>docs/</code>, JSON-Schemas in <code>schemas/</code>, Beispieldateien in <code>fixtures/</code> (gültige mit erwartetem Ergebnis, ungültige mit erwartetem Fehler) und je eine Implementierung in Java und Python, die gegen dieselben Beispieldateien getestet wird.</p>
+    <div class="tech-grid">
+      <div>
+        <h3>Technik</h3>
+        <ul class="stack"><li>JSON Schema</li><li>Java 21 mit Maven</li><li>Python mit pytest</li><li>Versionierte Releases als Git-Tags</li></ul>
+      </div>
+      <div>
+        <h3>Schnellstart</h3>
+        <pre><code>pip install jsonschema pytest
+pytest tests -v
+cd python &amp;&amp; python -m pytest -v
+cd java &amp;&amp; mvn -B verify</code></pre>
+        <p class="muted">Die anderen Projekte binden eine feste Version ein, aktuell die Reihe 2.x.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="layer" aria-labelledby="stand">
+    <h2 id="stand">Stand und Grenzen</h2>
+    <p><span class="status status-stabil">Stabil und versioniert</span> Versioniert mit Release-Tags; die Projekte der Kette binden die Reihe 2.x ein.</p>
+    <ul class="limits"><li>Der Outbox-Baustein ist vorbereitet, aber noch nicht als Paket veröffentlicht.</li><li>Die Maven-Pakete liegen in GitHub Packages; Lesezugriff braucht dort ein Token.</li></ul>
+  </section>
+
+  <section class="repo-box" aria-labelledby="mitmachen">
+    <h2 id="mitmachen">Quellcode</h2>
+    <p>Der vollständige Code, die Dokumentation und die Tests liegen offen auf GitHub unter <a href="https://github.com/Arnold1307/sdlc-contracts">Arnold1307/sdlc-contracts</a>.</p>
+  </section>
+
+  <nav class="pager" aria-label="Weitere Projekte">
+    <a href="ai-learning.html"><span>Vorheriges Projekt</span> ai-learning</a>
+    <a href="sdlc-plattform.html"><span>Nächstes Projekt</span> sdlc-plattform</a>
+  </nav>
+</article>
+
+</main>
+<footer class="foot">
+  <p>Arnold Krieger. Stand Dezember 2026. Alle Projekte sind Open Source auf GitHub.</p>
+</footer>
+</body>
+</html>

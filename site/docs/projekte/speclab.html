@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpecLab: SDLC-Werkzeugkette</title>
+<meta name="description" content="Die Werkstatt, in der aus einem Wunsch eine geprüfte Spezifikation wird.">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="masthead">
+  <a class="brand" href="../index.html">SDLC-Werkzeugkette</a>
+  <nav aria-label="Hauptnavigation">
+    <a href="../index.html#weg">Der Weg</a>
+    <a href="../index.html#projekte">Projekte</a>
+    <a href="../index.html#begriffe">Begriffe</a>
+  </nav>
+</header>
+<main id="inhalt">
+
+<article class="detail chain-liefer">
+  <header class="detail-head">
+    <p class="crumbs"><a href="../index.html#projekte">Alle Projekte</a> <span aria-hidden="true">/</span> <a href="../index.html#kette-liefer">Liefer-Kette</a></p>
+    <h1>SpecLab</h1>
+    <p class="lead">Die Werkstatt, in der aus einem Wunsch eine geprüfte Spezifikation wird.</p>
+    <p class="head-actions">
+      <a class="button" href="https://github.com/Arnold1307/SpecLab">Code auf GitHub ansehen</a>
+      <span class="status status-lokal">Funktionsfähig, lokal geprüft</span>
+    </p>
+  </header>
+
+  <nav class="mini-route" aria-label="Wo das Projekt im Ablauf steht">
+    <ol class="route" aria-label="Der Weg einer Anforderung">
+    <li class="station is-here">
+      <span class="station-no" aria-hidden="true">1</span>
+      <span class="station-step">Anforderung klären</span>
+      <a class="station-name" href="../projekte/speclab.html" aria-current="page">SpecLab</a>
+      
+      <p class="station-text">Aus einem Wunsch wird eine geprüfte, freigegebene Spezifikation.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">2</span>
+      <span class="station-step">Umsetzen</span>
+      <a class="station-name" href="../projekte/actor.html">ACTOR</a>
+      
+      <p class="station-text">KI-Agenten und Menschen setzen die Spec in Aufgaben und Code um.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">3</span>
+      <span class="station-step">Prüfen</span>
+      <a class="station-name" href="../projekte/pruefstand.html">Prüfstand</a>
+      
+      <p class="station-text">Jede Code-Änderung wird gegen Spec, Regeln und Geheimnisse geprüft.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">4</span>
+      <span class="station-step">Wissen festhalten</span>
+      <a class="station-name" href="../projekte/company-brain.html">company-brain</a>
+      
+      <p class="station-text">Was sich geändert hat, landet im Projektwissen, mit Verweis auf die Spec.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">5</span>
+      <span class="station-step">Belegen</span>
+      <a class="station-name" href="../projekte/company-mcp.html">company-mcp</a>
+      
+      <p class="station-text">Am Ende steht ein Nachweis: welche Spec, welches Modell, welche Kosten, wer freigegeben hat.</p>
+    </li>
+  </ol>
+    <p class="support">Daneben: <a class="chip chain-lernen" href="../projekte/ai-learning.html">ai-learning</a> macht aus Specs Lerneinheiten. <a class="chip chain-klammer" href="../projekte/sdlc-contracts.html">sdlc-contracts</a> und <a class="chip chain-klammer" href="../projekte/sdlc-plattform.html">sdlc-plattform</a> halten alles zusammen.</p>
+  </nav>
+
+  <section class="layer layer-plain" aria-labelledby="einfach">
+    <h2 id="einfach">In einfachen Worten</h2>
+    <div class="plain-grid">
+      <div>
+        <h3>Was ist das?</h3>
+        <p>In SpecLab beschreiben Produktverantwortliche, was gebaut werden soll. Die KI stellt Rückfragen, deckt Lücken und Widersprüche auf und bewertet die Qualität. Erst wenn ein Mensch freigibt, verlässt die Spec das Haus.</p>
+        <h3>Welches Problem löst es?</h3>
+        <p>Die meisten Fehler in Software entstehen nicht beim Programmieren, sondern weil vorher unklar war, was eigentlich gebaut werden soll. Mit KI-Agenten verschärft sich das: Ein Agent setzt eine vage Anforderung schnell und selbstbewusst falsch um. SpecLab sorgt dafür, dass die Anforderung geklärt ist, bevor jemand Code schreibt.</p>
+      </div>
+      <aside>
+        <h3>Für wen?</h3>
+        <ul class="audience"><li>Product Owner und Business-Analysten</li><li>Requirements Engineers</li><li>Fachbereiche, die in Workshops mitarbeiten</li><li>Qualitätssicherung und Audit</li></ul>
+      </aside>
+    </div>
+    <figure class="example">
+      <figcaption>Ein Beispiel</figcaption>
+      <p>Eine Product Ownerin legt das Feature „Bestellung stornieren“ an. SpecLab fragt nach: Was gilt nach dem Versand? Was passiert mit Gutscheinen? Die Antworten fließen in die Spec, die Qualitätsampel springt von Gelb auf Grün. Ein Reviewer gibt frei (Gate 1). Die Spec geht mit Prüfsumme an das Umsetzungsteam. Nach der Umsetzung nimmt die Product Ownerin ab (Gate 2), danach wird veröffentlicht (Gate 3).</p>
+    </figure>
+  </section>
+
+  <section class="layer" aria-labelledby="kann">
+    <h2 id="kann">Was es kann</h2>
+    <ul class="caps"><li><strong>KI-Rückfragen</strong> Die KI „grillt“ die Anforderung: Sie sucht Lücken, Widersprüche und unklare Begriffe und fragt gezielt nach.</li><li><strong>Qualitätsampel</strong> Jede Spec bekommt eine Bewertung mit erklärten Befunden. Wer trotz offener Befunde einreicht, muss das begründen.</li><li><strong>Workshops</strong> Fachbereiche arbeiten in KI-moderierten Workshops mit. Die Ergebnisse landen nachvollziehbar in der Spec.</li><li><strong>Drei Gates</strong> Freigabe, Abnahme und Release sind getrennte Kontrollpunkte mit Workflow-Vorlagen, etwa für Standardfälle, Sicherheitsprüfungen oder dringende Korrekturen.</li><li><strong>Ticket-Plan und Jira</strong> Aus der freigegebenen Spec entsteht ein Ticket-Plan. Er lässt sich mit Jira abgleichen, ohne Jira laufen lokale Ersatz-Adapter.</li><li><strong>Export mit Prüfsumme</strong> Die Spec verlässt SpecLab im Format <code>factory-spec/v1</code>: Markdown mit Ziel, Nicht-Zielen, nummerierten Akzeptanzkriterien und einer SHA-256-Prüfsumme.</li><li><strong>Manipulationssicheres Protokoll</strong> Jede Änderung steht in einem hash-verketteten Audit-Log, das sich prüfen und exportieren lässt.</li><li><strong>Retro und Wissensbasis</strong> Nach Abschluss schlägt eine Retro Wissenseinträge vor. Übernommen wird nur, was jemand annimmt.</li></ul>
+  </section>
+
+  <section class="layer" aria-labelledby="zusammen">
+    <h2 id="zusammen">Wie es mit den anderen zusammenspielt</h2>
+    <div class="io">
+      <div><h3>Bekommt von</h3><p class="muted">Steht am Anfang, bekommt nichts von den anderen Projekten.</p></div>
+      <div><h3>Gibt weiter an</h3><ul class="links"><li><a class="chip chain-liefer" href="actor.html">ACTOR</a> Freigegebene Spec als <code>factory-spec/v1</code>, mit Empfangsbestätigung.</li><li><a class="chip chain-lernen" href="ai-learning.html">ai-learning</a> Die Spec als Quelle für Lerneinheiten.</li><li><a class="chip chain-regeln" href="company-mcp.html">company-mcp</a> Ereignis <code>spec.approved</code> für den Release-Nachweis. KI-Aufrufe können über das Gateway von company-mcp laufen.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="layer layer-tech" aria-labelledby="technik">
+    <h2 id="technik">Für Entwicklerinnen und Entwickler</h2>
+    <p>Ein Spring-Boot-Backend, aufgeteilt in fachliche Module (Spring Modulith), und ein React-Frontend. Die Anmeldung läuft über Sessions, Rollen gelten pro Projekt (PO, BA, RE, DEV, QA, VIEWER). Übergaben an andere Systeme laufen über eine Outbox mit Wiederholung und Empfangsbestätigung, damit keine freigegebene Spec verloren geht.</p>
+    <div class="tech-grid">
+      <div>
+        <h3>Technik</h3>
+        <ul class="stack"><li>Java 21, Spring Boot 4.1, Spring Modulith</li><li>Spring AI mit Anthropic Claude</li><li>PostgreSQL mit Flyway</li><li>React 19, TypeScript, Vite, Tailwind</li><li>Vitest und Playwright</li><li>Docker Compose mit Nginx als einzigem Eingang</li></ul>
+      </div>
+      <div>
+        <h3>Schnellstart</h3>
+        <pre><code>cp .env.example .env
+docker compose up -d db
+cd backend &amp;&amp; ANTHROPIC_API_KEY=sk-... ./mvnw spring-boot:run   # http://localhost:8080
+cd frontend &amp;&amp; npm install &amp;&amp; npm run dev                       # http://localhost:5173</code></pre>
+        <p class="muted">Docker Desktop muss laufen. Für echte KI-Antworten braucht das Backend einen Anthropic-API-Schlüssel.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="layer" aria-labelledby="stand">
+    <h2 id="stand">Stand und Grenzen</h2>
+    <p><span class="status status-lokal">Funktionsfähig, lokal geprüft</span> Der vollständige Ablauf von der Anforderung bis zum Export ist umgesetzt und durch eine große Testsuite abgedeckt.</p>
+    <ul class="limits"><li>Die Live-Anbindung an ein echtes Jira ist noch nicht geprüft.</li><li>Eine eigene Stufe für Architektur und Design ist geplant.</li></ul>
+  </section>
+
+  <section class="repo-box" aria-labelledby="mitmachen">
+    <h2 id="mitmachen">Quellcode</h2>
+    <p>Der vollständige Code, die Dokumentation und die Tests liegen offen auf GitHub unter <a href="https://github.com/Arnold1307/SpecLab">Arnold1307/SpecLab</a>.</p>
+  </section>
+
+  <nav class="pager" aria-label="Weitere Projekte">
+    <a href="sdlc-plattform.html"><span>Vorheriges Projekt</span> sdlc-plattform</a>
+    <a href="actor.html"><span>Nächstes Projekt</span> ACTOR</a>
+  </nav>
+</article>
+
+</main>
+<footer class="foot">
+  <p>Arnold Krieger. Stand Dezember 2026. Alle Projekte sind Open Source auf GitHub.</p>
+</footer>
+</body>
+</html>

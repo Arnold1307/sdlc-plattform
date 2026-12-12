@@ -47,7 +47,7 @@ Regeln:
 - **A-2 Bibliotheken.** Java- und Python-Parser liefern die Positionen in Dateireihenfolge. Ungültige Pläne liefern den Fehlercode `TICKET_PLAN_INVALID` und kein Teilmodell.
 - **A-3 SpecLab.** Der Export schreibt `## Ticket-Plan` aus `TicketPlanService`. Der Hinweis, der Importer übernehme den Plan nicht, entfällt. Die Prüfsumme deckt den neuen Abschnitt.
 - **A-4 ACTOR.** `POST /api/v1/work/specs/import` erzeugt die Eltern-Aufgabe wie heute und je Position eine Kind-Aufgabe mit `parent_id`, Titel, Requirement-Key, Szenario-Verweis und Blockier-Kanten. Ein zweiter Import derselben Prüfsumme legt keine zweiten Kinder an (bestehende Receipt-Idempotenz).
-- **A-5 Andere Importer.** ai-learning und Pontix dürfen den Abschnitt ignorieren. Ihre Vertragstests für Ziel und Akzeptanzkriterien bleiben grün.
+- **A-5 Andere Importer.** ai-learning darf den Abschnitt ignorieren. Seine Vertragstests für Ziel und Akzeptanzkriterien bleiben grün.
 - **A-6 TODO-Stand.** Die ACTOR-TODO wird erst abgehakt, wenn AK-2 grün ist. Bis dahin ist der vorhandene Haken falsch und wird zurückgesetzt.
 
 ## Akzeptanzkriterien

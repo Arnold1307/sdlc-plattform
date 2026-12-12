@@ -53,7 +53,7 @@ Ein Repo `C:\Develop\SDLC\sdlc-contracts` ist die einzige Quelle für Formate zw
 
 ### AK-4
 - **Gegeben** alle Dateien unter `fixtures/factory-spec/`
-- **Wenn** die Testsuiten von SpecLab, ACTOR, ai-learning, Pontix und Pipeline laufen
+- **Wenn** die Testsuiten von SpecLab, ACTOR, ai-learning und Pipeline laufen
 - **Dann** bestehen alle Konformitätstests
 
 ### AK-5

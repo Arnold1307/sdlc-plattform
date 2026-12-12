@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDLC-Werkzeugkette</title>
+<meta name="description" content="Überblick über acht Open-Source-Projekte für nachvollziehbare, KI-gestützte Softwareentwicklung.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="masthead">
+  <a class="brand" href="index.html">SDLC-Werkzeugkette</a>
+  <nav aria-label="Hauptnavigation">
+    <a href="index.html#weg">Der Weg</a>
+    <a href="index.html#projekte">Projekte</a>
+    <a href="index.html#begriffe">Begriffe</a>
+  </nav>
+</header>
+<main id="inhalt">
+
+<section class="hero">
+  <h1>Vom Wunsch zum belegten Release</h1>
+  <p class="lead">Acht Open-Source-Projekte, die zusammen eine Frage beantworten: Wie lässt sich Software, an der KI mitschreibt, so bauen, dass man jede Änderung bis zur ursprünglichen Anforderung zurückverfolgen kann?</p>
+</section>
+
+<section class="weg" id="weg" aria-labelledby="weg-titel">
+  <h2 id="weg-titel" class="visually-hidden">Der Weg einer Anforderung</h2>
+  <ol class="route" aria-label="Der Weg einer Anforderung">
+    <li class="station">
+      <span class="station-no" aria-hidden="true">1</span>
+      <span class="station-step">Anforderung klären</span>
+      <a class="station-name" href="projekte/speclab.html">SpecLab</a>
+      
+      <p class="station-text">Aus einem Wunsch wird eine geprüfte, freigegebene Spezifikation.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">2</span>
+      <span class="station-step">Umsetzen</span>
+      <a class="station-name" href="projekte/actor.html">ACTOR</a>
+      
+      <p class="station-text">KI-Agenten und Menschen setzen die Spec in Aufgaben und Code um.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">3</span>
+      <span class="station-step">Prüfen</span>
+      <a class="station-name" href="projekte/pruefstand.html">Prüfstand</a>
+      
+      <p class="station-text">Jede Code-Änderung wird gegen Spec, Regeln und Geheimnisse geprüft.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">4</span>
+      <span class="station-step">Wissen festhalten</span>
+      <a class="station-name" href="projekte/company-brain.html">company-brain</a>
+      
+      <p class="station-text">Was sich geändert hat, landet im Projektwissen, mit Verweis auf die Spec.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">5</span>
+      <span class="station-step">Belegen</span>
+      <a class="station-name" href="projekte/company-mcp.html">company-mcp</a>
+      
+      <p class="station-text">Am Ende steht ein Nachweis: welche Spec, welches Modell, welche Kosten, wer freigegeben hat.</p>
+    </li>
+  </ol>
+  <p class="support">Daneben: <a class="chip chain-lernen" href="projekte/ai-learning.html">ai-learning</a> macht aus Specs Lerneinheiten. <a class="chip chain-klammer" href="projekte/sdlc-contracts.html">sdlc-contracts</a> und <a class="chip chain-klammer" href="projekte/sdlc-plattform.html">sdlc-plattform</a> halten alles zusammen.</p>
+</section>
+
+<section class="prose" aria-labelledby="worum">
+  <h2 id="worum">Worum geht es?</h2>
+  <p>KI-Assistenten schreiben inzwischen einen großen Teil des Codes mit. Das macht Teams schneller, wirft aber eine unbequeme Frage auf: <strong>Woher wissen wir hinterher, warum eine Zeile Code so aussieht, wie sie aussieht?</strong> Welche Anforderung lag zugrunde, welches KI-Modell war beteiligt, was hat es gekostet, und wer hat zugestimmt?</p>
+  <p>Diese Werkzeugkette beantwortet das mit einem Grundsatz: <strong>Jede KI-Änderung im Code lässt sich bis zur freigegebenen Anforderung zurückverfolgen, mit Beleg, Modell, Kosten und dem Menschen, der freigegeben hat.</strong> Nicht der Prompt an die KI ist die verbindliche Grundlage, sondern eine geprüfte Spezifikation. Agenten arbeiten unter Prüfstationen, jeder Schritt hinterlässt ein Ereignis, und ein Mensch gibt frei.</p>
+  <p>Jedes Projekt ist für sich nutzbar. Zusammen ergeben sie den Weg oben. Sie sprechen dieselbe Sprache, weil alle dieselben Formate aus <a href="projekte/sdlc-contracts.html">sdlc-contracts</a> verwenden.</p>
+</section>
+
+<section class="story" aria-labelledby="beispiel">
+  <h2 id="beispiel">Ein Beispiel von Anfang bis Ende</h2>
+  <p class="prose-intro">So läuft eine einzige kleine Anforderung durch die ganze Kette.</p>
+  <ol class="story-list"><li><span class="story-who">Der Wunsch</span><p>Ein Online-Shop möchte, dass Kundinnen ihre Bestellung bis zum Versand selbst stornieren können.</p></li><li><span class="story-who">SpecLab</span><p>Die Produktverantwortliche beschreibt den Wunsch. Die KI fragt nach: Was passiert mit bereits bezahlten Bestellungen? Gilt das auch für Gutscheine? Am Ende steht eine Spec mit nummerierten Akzeptanzkriterien, etwa „AK-3: Nach dem Versand ist keine Stornierung mehr möglich“. Ein Mensch gibt sie frei.</p></li><li><span class="story-who">ACTOR</span><p>Die freigegebene Spec kommt als Paket mit Prüfsumme bei ACTOR an und wird zu Aufgaben auf einem Kanban-Board. Ein Architektur-Agent schlägt das Vorgehen vor, ein Coder-Agent schreibt den Code und öffnet einen Pull Request.</p></li><li><span class="story-who">Prüfstand</span><p>Bevor jemand den Code übernimmt, prüft Prüfstand die Änderung: Steckt ein Passwort im Code? Ist AK-3 durch einen Test abgedeckt? Jeder Befund zeigt auf eine konkrete Zeile. Prüfstand ändert selbst nichts, er meldet nur.</p></li><li><span class="story-who">company-brain</span><p>Nach dem Merge entsteht eine Wiki-Seite zur Änderung, die auf die Spec verweist. Weicht die fachliche Doku später vom Code ab, meldet company-brain das mit wörtlichem Zitat.</p></li><li><span class="story-who">company-mcp</span><p>Jeder Schritt hat ein Ereignis hinterlassen. company-mcp sammelt sie und baut daraus den Nachweis für das Release: Spec, Prüfergebnisse, eingesetzte KI-Modelle, Kosten und die Namen derer, die freigegeben haben.</p></li><li><span class="story-who">ai-learning</span><p>Neue Teammitglieder bekommen aus der freigegebenen Spec eine kurze Lerneinheit mit Video, Text und Quiz.</p></li></ol>
+</section>
+
+<div id="projekte" class="projects">
+  <h2 class="projects-title">Die acht Projekte</h2>
+  <p class="prose-intro">Geordnet nach ihrer Aufgabe. Jede Detailseite beginnt in einfachen Worten und geht danach in die Technik.</p>
+  
+  <section class="chain chain-liefer" aria-labelledby="kette-liefer">
+    <div class="chain-head">
+      <h2 id="kette-liefer">Liefer-Kette</h2>
+      <p>Der eigentliche Weg einer Änderung: von der Anforderung über den Code und die Prüfung bis zum Release.</p>
+    </div>
+    
+    <article class="project chain-liefer">
+      <h3><a href="projekte/speclab.html">SpecLab</a></h3>
+      <p class="tagline">Die Werkstatt, in der aus einem Wunsch eine geprüfte Spezifikation wird.</p>
+      <p>In SpecLab beschreiben Produktverantwortliche, was gebaut werden soll. Die KI stellt Rückfragen, deckt Lücken und Widersprüche auf und bewertet die Qualität. Erst wenn ein Mensch freigibt, verlässt die Spec das Haus.</p>
+      <p class="for-whom"><span>Für</span> Product Owner und Business-Analysten, Requirements Engineers, Fachbereiche, die in Workshops mitarbeiten, Qualitätssicherung und Audit</p>
+      <p class="row-foot"><span class="status status-lokal">Funktionsfähig, lokal geprüft</span>
+        <a class="more" href="projekte/speclab.html">SpecLab im Detail</a>
+        <a class="gh" href="https://github.com/Arnold1307/SpecLab">Code auf GitHub</a>
+      </p>
+    </article>
+    <article class="project chain-liefer">
+      <h3><a href="projekte/actor.html">ACTOR</a></h3>
+      <p class="tagline">Ein Kanban-Board, auf dem jede Spalte ein KI-Agent ist.</p>
+      <p>ACTOR ist eine Desktop-App für Entwicklungsteams. Wer eine Aufgabe in die Spalte „Architect“ zieht, bekommt sofort einen Architekturvorschlag; in der Spalte „Coder“ entsteht Code samt Pull Request. Das Team bleibt in einem Werkzeug, statt zwischen Ticketsystem, Chat-KI und Git zu wechseln.</p>
+      <p class="for-whom"><span>Für</span> Entwicklungsteams ohne Jira-Pflicht, Tech Leads, die Agenten-Arbeit steuern wollen, Teams, die KI-Code nachvollziehbar einsetzen wollen</p>
+      <p class="row-foot"><span class="status status-lokal">Funktionsfähig, lokal geprüft</span>
+        <a class="more" href="projekte/actor.html">ACTOR im Detail</a>
+        <a class="gh" href="https://github.com/Arnold1307/ACTOR">Code auf GitHub</a>
+      </p>
+    </article>
+    <article class="project chain-liefer">
+      <h3><a href="projekte/pruefstand.html">Prüfstand</a></h3>
+      <p class="tagline">Prüft jede Code-Änderung, bevor sie übernommen wird, und fasst dabei selbst nichts an.</p>
+      <p>Prüfstand ist ein Prüfwerkzeug für die Kommandozeile und für CI-Pipelines. Er liest eine Änderung, sucht zuerst ohne KI nach Passwörtern und Schlüsseln und prüft dann gegen Spec und Teamregeln. Jeder Befund muss auf eine konkrete geänderte Zeile zeigen, sonst wird er verworfen.</p>
+      <p class="for-whom"><span>Für</span> Entwickler vor dem Merge Request, Tech Leads und Qualitätssicherung, CI-Betrieb in abgeschotteten Umgebungen</p>
+      <p class="row-foot"><span class="status status-prototyp">Technikprototyp</span>
+        <a class="more" href="projekte/pruefstand.html">Prüfstand im Detail</a>
+        <a class="gh" href="https://github.com/Arnold1307/Pruefstand">Code auf GitHub</a>
+      </p>
+    </article>
+  </section>
+  <section class="chain chain-wissen" aria-labelledby="kette-wissen">
+    <div class="chain-head">
+      <h2 id="kette-wissen">Wissens-Kette</h2>
+      <p>Hält fest, was ein Projekt weiß, und merkt, wenn Doku und Code auseinanderlaufen.</p>
+    </div>
+    
+    <article class="project chain-wissen">
+      <h3><a href="projekte/company-brain.html">company-brain</a></h3>
+      <p class="tagline">Merkt, wenn Doku und Code auseinanderlaufen, und macht Projektwissen für Menschen und Agenten nutzbar.</p>
+      <p>company-brain, auch Open Brain genannt, liest die fachlichen Notizen eines Projekts und den zugehörigen Code. Es meldet, wo beides nicht mehr zusammenpasst, und belegt jeden Befund mit einem wörtlichen Zitat. Dazu kommen ein Code-Wiki, ein Wissens-Chat und Agenten, die Fragen an die Wissensbasis stellen.</p>
+      <p class="for-whom"><span>Für</span> Entwickler, die Projektwissen suchen, Fachbereiche, die ihre Doku pflegen, Verantwortliche für Go-live, KI-Agenten, die Kontext brauchen</p>
+      <p class="row-foot"><span class="status status-lokal">Funktionsfähig, lokal geprüft</span>
+        <a class="more" href="projekte/company-brain.html">company-brain im Detail</a>
+        <a class="gh" href="https://github.com/Arnold1307/company-brain">Code auf GitHub</a>
+      </p>
+    </article>
+  </section>
+  <section class="chain chain-regeln" aria-labelledby="kette-regeln">
+    <div class="chain-head">
+      <h2 id="kette-regeln">Regel- und Modell-Kette</h2>
+      <p>Verwaltet, welche Regeln und KI-Modelle die Agenten nutzen dürfen, und was das kostet.</p>
+    </div>
+    
+    <article class="project chain-regeln">
+      <h3><a href="projekte/company-mcp.html">company-mcp</a></h3>
+      <p class="tagline">Die Zentrale für Regeln, KI-Modelle und Kosten, und der Ort, an dem der Release-Nachweis entsteht.</p>
+      <p>company-mcp liefert KI-Agenten genau die Regeln, Prompts und Werkzeuge, die für ihr Team freigegeben sind. Alle KI-Aufrufe können über ein gemeinsames Gateway laufen, das Kosten bucht und Budgets einhält. Und es sammelt die Ereignisse aller Projekte, um daraus pro Release einen prüfbaren Nachweis zu bauen.</p>
+      <p class="for-whom"><span>Für</span> Plattform- und KI-Verantwortliche, Kuratoren für Teamregeln, Sicherheitsverantwortliche, Auditoren und Release-Manager, KI-Agenten über MCP</p>
+      <p class="row-foot"><span class="status status-lokal">Funktionsfähig, lokal geprüft</span>
+        <a class="more" href="projekte/company-mcp.html">company-mcp im Detail</a>
+        <a class="gh" href="https://github.com/Arnold1307/company-mcp">Code auf GitHub</a>
+      </p>
+    </article>
+  </section>
+  <section class="chain chain-lernen" aria-labelledby="kette-lernen">
+    <div class="chain-head">
+      <h2 id="kette-lernen">Lernen</h2>
+      <p>Macht aus freigegebenem Wissen Lerneinheiten für das Team.</p>
+    </div>
+    
+    <article class="project chain-lernen">
+      <h3><a href="projekte/ai-learning.html">ai-learning</a></h3>
+      <p class="tagline">Macht aus einem Text in wenigen Minuten eine Lerneinheit mit Video, Lesetext und Quiz.</p>
+      <p>Ein Artikel-Link, ein PDF oder eigene Notizen genügen: ai-learning erstellt daraus ein bis drei kurze Kapitel, jedes mit Erklärvideo samt Untertiteln, Lesetext und Fragen. Am Ende wartet ein Quiz, das nie zweimal dieselben Fragen stellt. Im Verbund werden freigegebene Specs zu Onboarding-Material.</p>
+      <p class="for-whom"><span>Für</span> Neue Teammitglieder, Teams aus Entwicklern und Nicht-Entwicklern, Verantwortliche für Weiterbildung</p>
+      <p class="row-foot"><span class="status status-lokal">Funktionsfähig, lokal geprüft</span>
+        <a class="more" href="projekte/ai-learning.html">ai-learning im Detail</a>
+        <a class="gh" href="https://github.com/Arnold1307/ai-learning">Code auf GitHub</a>
+      </p>
+    </article>
+  </section>
+  <section class="chain chain-klammer" aria-labelledby="kette-klammer">
+    <div class="chain-head">
+      <h2 id="kette-klammer">Klammer</h2>
+      <p>Gemeinsame Formate und der Gesamtplan. Ohne sie sprächen die Projekte keine gemeinsame Sprache.</p>
+    </div>
+    
+    <article class="project chain-klammer">
+      <h3><a href="projekte/sdlc-contracts.html">sdlc-contracts</a></h3>
+      <p class="tagline">Die gemeinsame Sprache aller Projekte: Formate, Ereignisse und Prüfwerkzeuge.</p>
+      <p>sdlc-contracts legt fest, wie eine Spec, ein Ereignis, eine Empfangsbestätigung und ein Release-Nachweis aussehen. Es liefert Bibliotheken für Java und Python, die diese Formate lesen und prüfen. Jede Formatänderung beginnt hier und erst dann in den anderen Projekten.</p>
+      <p class="for-whom"><span>Für</span> Entwickler der beteiligten Projekte, Alle, die eigene Werkzeuge an die Kette anschließen wollen, Auditoren, die einen Nachweis prüfen</p>
+      <p class="row-foot"><span class="status status-stabil">Stabil und versioniert</span>
+        <a class="more" href="projekte/sdlc-contracts.html">sdlc-contracts im Detail</a>
+        <a class="gh" href="https://github.com/Arnold1307/sdlc-contracts">Code auf GitHub</a>
+      </p>
+    </article>
+    <article class="project chain-klammer">
+      <h3><a href="projekte/sdlc-plattform.html">sdlc-plattform</a></h3>
+      <p class="tagline">Der Plan über allem und der Beweis, dass die Kette von Anfang bis Ende funktioniert.</p>
+      <p>sdlc-plattform enthält keine eigene Anwendung, sondern das, was zwischen den Projekten liegt: Specs für 23 Arbeitsbereiche, Architekturentscheidungen, einen Ende-zu-Ende-Lauf durch alle Werkzeuge (den Golden Path) und einen lokalen Stack, mit dem man Spuren, Metriken und Logs aller Dienste sieht.</p>
+      <p class="for-whom"><span>Für</span> Alle, die das Gesamtbild verstehen wollen, Architektur und Plattform-Team, Betrieb und Bereitschaft</p>
+      <p class="row-foot"><span class="status status-plan">Planung und Referenz</span>
+        <a class="more" href="projekte/sdlc-plattform.html">sdlc-plattform im Detail</a>
+        <a class="gh" href="https://github.com/Arnold1307/sdlc-plattform">Code auf GitHub</a>
+      </p>
+    </article>
+  </section>
+</div>
+
+<section class="glossary" id="begriffe" aria-labelledby="begriffe-titel">
+  <h2 id="begriffe-titel">Begriffe, kurz erklärt</h2>
+  <dl><dt>Spec (Spezifikation)</dt><dd>Die schriftliche, geprüfte Beschreibung dessen, was gebaut werden soll und woran man erkennt, dass es fertig ist. In dieser Werkzeugkette ist die Spec die verbindliche Grundlage, nicht der Prompt an eine KI.</dd><dt>Akzeptanzkriterium</dt><dd>Ein prüfbarer Satz in der Spec, nummeriert als <code>AK-1</code>, <code>AK-2</code> und so weiter. Er sagt, wann eine Anforderung erfüllt ist.</dd><dt>Spec-Driven Development</dt><dd>Arbeitsweise, bei der erst die Spec geklärt und freigegeben wird und Menschen wie KI-Agenten danach gegen diese Spec arbeiten.</dd><dt>KI-Agent</dt><dd>Ein Programm, das mit einem Sprachmodell selbstständig Teilaufgaben erledigt, etwa Code schreiben oder Tests vorschlagen. Hier arbeitet ein Agent immer unter Aufsicht: Ein Mensch gibt frei.</dd><dt>Diff</dt><dd>Die Liste der Zeilen, die eine Änderung im Code hinzufügt oder entfernt.</dd><dt>Pull Request / Merge Request</dt><dd>Der Vorschlag, eine Änderung in den Hauptstand des Codes zu übernehmen. GitHub nennt das Pull Request, GitLab Merge Request (MR).</dd><dt>Review</dt><dd>Die Prüfung einer Änderung, bevor sie übernommen wird.</dd><dt>Gate</dt><dd>Ein Kontrollpunkt, an dem ein Mensch ausdrücklich zustimmen muss. SpecLab kennt drei: Freigabe, Abnahme, Release.</dd><dt>Prüfsumme (Hash)</dt><dd>Ein kurzer Fingerabdruck eines Dokuments, zum Beispiel <code>sha256:…</code>. Ändert sich auch nur ein Zeichen, ändert sich die Prüfsumme. So merkt jeder Empfänger, ob eine Spec unterwegs verändert wurde.</dd><dt>Hash-Kette</dt><dd>Jeder Eintrag enthält die Prüfsumme des vorigen. Wird ein alter Eintrag nachträglich geändert, passt die Kette nicht mehr. So wird ein Protokoll manipulationssicher.</dd><dt>Ereignis (Event)</dt><dd>Eine kurze, standardisierte Meldung wie „Spec freigegeben“ oder „Review abgeschlossen“. Aus den Ereignissen entsteht später der Nachweis.</dd><dt>Empfangsbestätigung (Receipt)</dt><dd>Die Antwort eines Empfängers auf eine Übergabe: angenommen, schon bekannt oder abgelehnt. So geht keine Übergabe still verloren.</dd><dt>MCP (Model Context Protocol)</dt><dd>Ein offenes Protokoll, über das KI-Werkzeuge wie Claude Code oder Cursor Daten und Werkzeuge abrufen. Hier liefern company-mcp und company-brain darüber Regeln und Wissen an die Agenten.</dd><dt>Skill</dt><dd>Eine geprüfte, versionierte Anleitung für einen KI-Agenten, etwa „So schreiben wir bei uns Datenbank-Migrationen“.</dd><dt>RAG</dt><dd>Retrieval-Augmented Generation: Die KI sucht vor der Antwort passende Dokumente heraus und stützt sich auf sie, statt nur aus dem Gedächtnis zu antworten.</dd><dt>Drift</dt><dd>Das Auseinanderlaufen von fachlicher Doku und tatsächlichem Code.</dd><dt>Golden Path</dt><dd>Ein vorgezeichneter, getesteter Weg durch alle Werkzeuge, hier der Ende-zu-Ende-Lauf von der Spec bis zum Release.</dd><dt>Trace</dt><dd>Eine Spur, die eine Anfrage über mehrere Dienste hinweg verfolgt. So sieht man, welcher Schritt wie lange gedauert hat und wo etwas schiefging.</dd><dt>Ledger</dt><dd>Ein fortlaufendes Buch, hier für KI-Aufrufe: welches Modell, wie viele Tokens, welche Kosten, für welche Aufgabe.</dd><dt>Mandant</dt><dd>Eine abgegrenzte Organisation in einem gemeinsam genutzten System. Daten eines Mandanten sind für andere unsichtbar.</dd></dl>
+</section>
+
+</main>
+<footer class="foot">
+  <p>Arnold Krieger. Stand Dezember 2026. Alle Projekte sind Open Source auf GitHub.</p>
+</footer>
+</body>
+</html>

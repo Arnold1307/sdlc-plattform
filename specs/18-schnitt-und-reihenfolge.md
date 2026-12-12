@@ -64,4 +64,4 @@ Ein Schnitt: nur Arbeit, die den einen Satz belegt. Alles andere bleibt im Backl
 ## Risiken
 
 - **Der Schnitt fühlt sich nach Stillstand an**, weil viele TODOs liegen bleiben. Gegenmaßnahme: AK-3 ist das sichtbare Ergebnis, nicht die Zahl geschlossener TODO-Zeilen.
-- **ADR-002 trifft die falsche Zielgruppe.** WS-08 T1 stellt die Jira-Frage, bevor der Pfad fest verdrahtet wird. Pontix bleibt Sidecar, bis diese Antwort steht.
+- **ADR-002 trifft die falsche Zielgruppe.** WS-08 T1 stellt die Jira-Frage, bevor der Pfad fest verdrahtet wird. Erledigt 12.12.2026: Pontix ist entfernt, ACTOR bleibt einziger Pfad (ADR-002, revidiert).

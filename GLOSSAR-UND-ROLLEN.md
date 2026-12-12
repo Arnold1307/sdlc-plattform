@@ -1,6 +1,8 @@
 # Glossar und Rollen der SDLC-Kette
 
-Stand: 13.11.2026 · Status: Entwurf zur Abstimmung · Geltung: Projekte der Liefer-Kette (SpecLab, ACTOR, Pontix, Prüfstand, company-mcp, sdlc-contracts) sowie die Stellen, an denen Wissens-, Regel- und Befähigungs-Kette übergeben.
+Stand: 13.11.2026, Portfolio-Stand nachgezogen 12.12.2026 · Status: Entwurf zur Abstimmung · Geltung: Projekte der Liefer-Kette (SpecLab, ACTOR, Prüfstand, company-mcp, sdlc-contracts) sowie die Stellen, an denen Wissens-, Regel- und Befähigungs-Kette übergeben.
+
+> **Hinweis 12.12.2026:** Pontix ist aus dem Portfolio entfernt (ADR-002, revidiert), KANON und company-skill-path sind in company-mcp aufgegangen (ADR-001, revidiert). Verweise auf deren Code (`Pontix/…`, `KANON/…`) sind Teil der Bestandsaufnahme vom 13.11. und zeigen auf archivierte Stände; die Prozess- und Rollenzuordnungen unten nennen nur noch aktive Werkzeuge.
 
 Dieses Dokument trifft keine Entscheidungen. Offene Punkte stehen in Abschnitt 7. Verantwortliche sind Rollen oder „zu benennen“. Personennamen aus den Quellen sind bewusst nicht übernommen.
 
@@ -43,7 +45,7 @@ Dieses Dokument trifft keine Entscheidungen. Offene Punkte stehen in Abschnitt 7
 | **Gate 2 (Abnahme)** | Bestätigung, dass die Umsetzung den Akzeptanzkriterien der freigegebenen Spec entspricht. | `SpecLab/acceptance/application/AcceptanceService.java`, Stufen `IN_ACCEPTANCE` → `ACCEPTED` in `SpecLab/shared/Stage.java` | **K-4**: `WORKFLOW.md`: PO. Code: QA und RE (`AcceptanceService`, Zeilen 86–87). |
 | **Gate 3 (Release)** | Freigabe, dass ein Release bereitgestellt werden darf. Bindet den Deploy (WS-22 A-3). | `SpecLab/release/…` (`Release.Status`). Die Gate-3-Abfrage durch den Deploy-Job ist in WS-22 beschrieben, nicht implementiert. | **K-5**: `WORKFLOW.md` nennt „Release-Verantwortlicher“. Diese Rolle fehlt im Code. |
 | **Stufe** | Benannter Abschnitt eines Ablaufs mit Eintritts- und Austrittsbedingung. Drei Begriffe sind in Gebrauch: Workflow-Stufe (Vorlage `stages[]`), Arbeitsstufe (Work Item) und Board-Spalte (ACTOR). | `SpecLab/workflow/domain/WorkflowStage.java`, `workflows/*.json`, `SpecLab/shared/Stage.java`, `ACTOR/work/task/TaskColumn.java`, `ACTOR` Migration V7 (`tasks.stage`) | **K-6**: `Stage` enthält zwei Wertelisten (DRAFT, APPROVAL, IMPLEMENTATION, DEV_TEST, STAGING, PRODUCTION und APPROVED, IN_DEMO, DEMO_DONE, IN_ACCEPTANCE, ACCEPTED, RELEASED, ARCHIVED). **K-7**: ACTOR hat `TaskColumn` und `tasks.stage` als getrennte Modelle. `tasks.stage` ist im Java-Code nicht verwendet. |
-| **Aufgabe** | Umsetzbare Arbeitseinheit, die aus einer Spec-Version im Ticket-Plan entsteht und zu einem Merge Request führen kann. | `ACTOR/work/task/` (Tabelle `tasks`), `SpecLab/spec/application/FactorySpecExportService.java` (`PlanItem`), `Pontix/` (Jira-Ticket) | **K-8**: Task (ACTOR), Ticket (Jira, Pontix) und PlanItem (SpecLab) meinen dasselbe Objekt aus drei Sichten. Ticket-Plan-Persistenz in SpecLab ist offen (PROJEKTUEBERSICHT 5). |
+| **Aufgabe** | Umsetzbare Arbeitseinheit, die aus einer Spec-Version im Ticket-Plan entsteht und zu einem Merge Request führen kann. | `ACTOR/work/task/` (Tabelle `tasks`), `SpecLab/spec/application/FactorySpecExportService.java` (`PlanItem`), Jira-Ticket über den SpecLab-Jira-Sync | **K-8**: Task (ACTOR), Ticket (Jira) und PlanItem (SpecLab) meinen dasselbe Objekt aus drei Sichten. Ticket-Plan-Persistenz in SpecLab ist offen (PROJEKTUEBERSICHT 5). |
 | **Merge-Freigabe** | Dokumentierte menschliche Entscheidung, eine Änderung in den Hauptzweig zu übernehmen. Sie ist nicht dasselbe wie der VCS-Zustand „merged“. | `contracts/sdlc-evidence-v1.schema.json` (`changes[].merge.human_approval`), Ereignis `merge.approved` (WS-06 A-2), `ACTOR/integration/vcs/VcsClient.java` (`MERGED` als VCS-Status) | **K-9**: „merged“ ist in ACTOR ein VCS-Status, im Nachweis eine Freigabe. Das Ereignis `merge.approved` wird im Code nicht gesendet (WS-06 T4 offen). Die freigebende Rolle ist nicht festgelegt (Q-14). |
 | **Befund** | Einzelnes Prüfergebnis mit Schwere (critical, high, medium, low) zu einer Änderung oder Spec. | `contracts/report.schema.json` (`findings`, Schema v2), Nachweis `review_report.findings`; `SpecLab/spec/application/SpecService.java` (Einreichen nur mit Begründung bei offenen Befunden, Zeile 283); `SpecLab/retro/application/RetroAnswer.java` | **K-10**: Befund (Prüfstand, Code-Finding), Befund (SpecLab, Qualitätsbefund zur Spec), Feedback (ACTOR, `review.feedback`, `contracts/review-feedback.schema.json`) und Befund in der Retro sind vier verschiedene Objekte. |
 | **Nachweis** | Hashverkettetes Dokument `sdlc-evidence/v1` je Release mit allen Stationen von Spec bis Freigabe, einschließlich Lücken. Er bewertet keine Rechtskonformität (WS-06 Nicht-Ziele). | `company-mcp/evidence/EvidenceBuilder.java`, `company-mcp/evidence/EvidenceDocument.java`, `contracts/sdlc-evidence-v1.schema.json` | **K-11**: SpecLab-Modul `audit` (`ComplianceTraceService`) erzeugt eine zweite Nachweislogik mit eigenen Lückencodes (K-12). WS-06 nennt das Audit-Log ausdrücklich als Nicht-Ersatz. |
@@ -62,12 +64,12 @@ Dieses Dokument trifft keine Entscheidungen. Offene Punkte stehen in Abschnitt 7
 
 Jede Zeile ist eine fachliche Rolle aus dem Auftrag. Die Spalten zeigen die Entsprechung im jeweiligen Werkzeug. Eine Zelle „—“ bedeutet: kein Gegenstück im Code. Rollen, die nur im Code vorkommen und nicht im Auftrag stehen, sind unter der Tabelle gelistet.
 
-| Rolle | Bedeutung | SpecLab-Persona (`shared/Role`) | SpecLab-Projektrolle (`ProjectRole`) | company-mcp (`iam/Role`) | KANON (`shared/Role`) | Pontix (`MemberRole`) | ACTOR (`TeamRole` / `AgentRole`) | Status |
+| Rolle | Bedeutung | SpecLab-Persona (`shared/Role`) | SpecLab-Projektrolle (`ProjectRole`) | company-mcp (`iam/Role`) | KANON (`shared/Role`) | Pontix (`MemberRole`, archiviert) | ACTOR (`TeamRole` / `AgentRole`) | Status |
 |---|---|---|---|---|---|---|---|---|
-| **PO** | Verantwortet die Fachsicht und die Abnahme (Gate 2 laut `WORKFLOW.md`). | `PO` | `PO` | — | — | `PRODUCT_OWNER` | `TeamRole.PRODUCT_OWNER` | vorhanden (SpecLab, Pontix, ACTOR), nicht verbunden |
+| **PO** | Verantwortet die Fachsicht und die Abnahme (Gate 2 laut `WORKFLOW.md`). | `PO` | `PO` | — | — | `PRODUCT_OWNER` | `TeamRole.PRODUCT_OWNER` | vorhanden (SpecLab, ACTOR; archiviert: Pontix), nicht verbunden |
 | **BA** | Erarbeitet Spec-Entwürfe mit KI-Rückfragen. | `BA` | `BA` | — | — | `BUSINESS_ANALYST` | `TeamRole.BUSINESS_ANALYST` | vorhanden |
 | **RE** | Requirements Engineer. Im Code Gate-1- und Gate-2-Freigebender (K-2, K-4). | `RE` | `RE` | — | — | — | `AgentRole.REQUIREMENT_ENGINEER` (Agent, kein Mensch) | vorhanden (SpecLab) |
-| **DEV** | Umsetzung. Im Code Gate-1-Freigebender (K-2). Die Vorlagen nennen ihn „lead-engineer“. | `DEV` | `DEV` | — | — | `SOFTWARE_ENGINEER` | `TeamRole.DEVELOPER` | vorhanden (SpecLab, Pontix, ACTOR) |
+| **DEV** | Umsetzung. Im Code Gate-1-Freigebender (K-2). Die Vorlagen nennen ihn „lead-engineer“. | `DEV` | `DEV` | — | — | `SOFTWARE_ENGINEER` | `TeamRole.DEVELOPER` | vorhanden (SpecLab, ACTOR; archiviert: Pontix) |
 | **QA** | Testbelege, Gate-2-Freigebender (K-4). | `QA` | `QA` | — | — | — | `AgentRole.TESTER` (Agent) | vorhanden (SpecLab) |
 | **Reviewer** | Menschliche Prüfung eines Merge Requests und Gate-1-Freigabe laut `WORKFLOW.md` („Reviewer“). | — | — | — | — | — | `AgentRole.CODE_REVIEWER` (Agent) | fehlt als Mensch. Der Agent ist vorhanden. |
 | **Architekt/Security** | Design-Review (WS-20 A-3: „DEV-Lead oder Architekt“). Sicherheitsfreigabe in Vorlage `security-review` (`role:security-lead`). | — | — | — | Security: `SECURITY_CHAMPION`, `SECURITY_TEAM` | `ARCHITECT` | `AgentRole.ARCHITECT` (Agent) | fehlt in SpecLab. Vorhanden in KANON (Security) und Pontix (Architekt). |
@@ -94,12 +96,12 @@ Ein Objekt durchläuft die Stationen von der Idee bis zur Wirkungsmessung. Die Z
 
 | Nr | Status | Verantwortlich | Werkzeug | Ereignis | Eingang | Ausgang | Nachweis |
 |---|---|---|---|---|---|---|---|
-| S0 | Idee und Bedarf | PO | Pontix (Feedback und Backlog) | — | Bedarf liegt vor | Work Item in SpecLab | Backlog-Eintrag (`ProductFeedbackStatus`) |
+| S0 | Idee und Bedarf | PO | ACTOR (Backlog), SpecLab (Feature) | — | Bedarf liegt vor | Work Item in SpecLab | Backlog-Eintrag bzw. Feature |
 | S1 | Entwurf | BA, RE | SpecLab (Entwurf, KI-Rückfragen, Qualitätsampel) | — (intern `SpecSubmitted`) | Work Item angelegt | Spec-Version `DRAFT`; Einreichen | Qualitätsampel, Rückfragen |
 | S2 | Review, Gate 1 offen | Reviewer (K-2) | SpecLab (Review) | — | Einreichung | Freigabe oder Änderungswunsch (`ChangesRequested` → zurück nach `DRAFT`) | Approval-Eintrag mit Freigebendem und Zeit |
 | S3 | Freigegeben (Gate 1 erfüllt) | RE, DEV (Code) bzw. PO (Vorlage) (K-2) | SpecLab | `spec.approved` (WS-06 A-2, im Code nicht gesendet) | Anzahl Freigaben erreicht | Spec-Version `APPROVED`; Zielstufe `APPROVED` oder `IMPLEMENTATION` (K-3) | `approvals[gate=1]` (`by`, `at`), Prüfsumme `sha256` |
-| S4 | Übergabe | zu benennen (Q-22) | SpecLab (Export `factory-spec/v1`), Pontix-Validator optional | Empfangsbestätigung `sdlc-receipt/v1` (`accepted`, `duplicate`, `rejected`) | `APPROVED` | Aufgaben bei ACTOR oder Pontix | Receipt, Prüfsumme |
-| S5 | Umsetzung | DEV | ACTOR (bei Jira: Pontix) | `task.created`, `task.done` (WS-06 A-2, im Code nicht gesendet) | Aufgabe importiert | Merge Request | Aufgaben-ID, Commits, `spec_ref` |
+| S4 | Übergabe | zu benennen (Q-22) | SpecLab (Export `factory-spec/v1`, lokale Strukturprüfung) | Empfangsbestätigung `sdlc-receipt/v1` (`accepted`, `duplicate`, `rejected`) | `APPROVED` | Aufgaben bei ACTOR | Receipt, Prüfsumme |
+| S5 | Umsetzung | DEV | ACTOR | `task.created`, `task.done` (WS-06 A-2, im Code nicht gesendet) | Aufgabe importiert | Merge Request | Aufgaben-ID, Commits, `spec_ref` |
 | S6 | Code-Review | Reviewer; Prüfstand als Agent | Prüfstand, ACTOR (Feedback) | `review.completed` (WS-06 A-2, nicht gesendet), `review.feedback` (ACTOR) | Merge Request | Befunde, akzeptiertes oder verworfenes Feedback | `review_report` mit Hash und `findings`. Lücke `MERGE_WITHOUT_REVIEW_REPORT` |
 | S7 | Merge-Freigabe | zu benennen (K-9, Q-14) | ACTOR (VCS-Merge) | `merge.approved` (WS-06 A-2, nicht gesendet) | Review-Bericht vorhanden | Merge mit Commit | `merge.human_approval` (`by`, `at`). Lücke `MERGE_WITHOUT_HUMAN_APPROVAL` |
 | S8 | Testausführung (geplant, WS-21) | QA | CI der Repos, Golden Path | `test.completed` (Fixture, nicht ausgeführt) | Build | Testergebnis je Stufe | Testbeleg je AK (`criteria[].evidence`). Lücke `CRITERION_WITHOUT_EVIDENCE` |
@@ -108,7 +110,7 @@ Ein Objekt durchläuft die Stationen von der Idee bis zur Wirkungsmessung. Die Z
 | S11 | Deploy (geplant, WS-22) | Release-Manager | CI-Deploy-Workflow (`sdlc-plattform`), company-mcp | `release.deployed` oder `release.rolled_back` (Fixtures, simuliert) | Gate 3 freigegeben; Image-Digest | Umgebung `staging` oder `production` | Ereignis mit Commit-Bereich und Digest, `environment` ≠ `simulated` |
 | S12 | Nachweis bauen | ADMIN (bauen), AUDITOR (lesen) | company-mcp (`POST /api/v1/evidence/releases/{id}:build`) | Auslöser `release.deployed` (A-3 nicht umgesetzt, heute manuell) | Release-Ereignis oder manueller Bau | `status`: `complete` oder `with_gaps`, neue Revision | Nachweis JSON und HTML, `integrity.hash` |
 | S13 | Betrieb, Alarm (WS-23 in Arbeit) | Betrieb/Bereitschaft | Observability-Stack (lokal), Alertmanager → company-mcp-Webhook | `alert.firing`, `alert.resolved` (im Code) | Alarmregel (Service-Ziel verletzt) | Incident offen | Alarmereignis mit Zeitstempel, `RUNBOOK.md` (WS-23 A-6) |
-| S14 | Incident-Abschluss und Nachbetrachtung | Betrieb/Bereitschaft (Incident); Nachbetrachtung: zu benennen (Q-16) | Incident-Werkzeug (WS-10 T1 offen); Pontix `IncidentState` | `incident.closed` (WS-10 A-1, nicht im Code) | Incident `RESOLVED` oder `VERIFYING` | Nachbetrachtung innerhalb 5 Arbeitstagen | Pflichtfelder aus WS-10 A-1: Schwere, Dienst, Zeitraum, Ursache, Lehren, Commits und Releases |
+| S14 | Incident-Abschluss und Nachbetrachtung | Betrieb/Bereitschaft (Incident); Nachbetrachtung: zu benennen (Q-16) | Incident-Werkzeug (WS-10 T1 offen); company-mcp `alert.firing`/`alert.resolved` | `incident.closed` (WS-10 A-1, nicht im Code) | Incident `RESOLVED` oder `VERIFYING` | Nachbetrachtung innerhalb 5 Arbeitstagen | Pflichtfelder aus WS-10 A-1: Schwere, Dienst, Zeitraum, Ursache, Lehren, Commits und Releases |
 | S15 | Lehren und Vorschläge | Kurator (Regel), Kurator oder eigene Rolle für Lerneinheit (Q-21), RE (Hinweis an Spec) | company-skill-path → KANON, ai-learning, SpecLab | `incident.closed` (Quelle) | Lehren vorhanden | `ProposalState` `OPEN` → `ACCEPTED` oder `DISMISSED`; Lerneinheit `ENTWURF` → `FREIGEGEBEN`; Hinweis an Spec-Version | Vorschlag-Zustand, Freigabeeintrag in KANON |
 | S16 | Wirkung messen (geplant, WS-07) | PO | Kennzahlen aus Ereignissen | Ereignisse aus S3 bis S12 | Release ausgeliefert | Kennzahlen | Kennzahlen, K-6 (WS-07) |
 
@@ -141,7 +143,7 @@ Nur Rollen aus Abschnitt 2. R = verantwortlich (führt aus), A = rechenschaftspf
 | S1 Entwurf | BA, RE | PO | DEV, Architekt/Security | QA |
 | S2 Review, Gate 1 offen | Reviewer | PO (K-2) | RE, DEV | BA |
 | S3 Freigegeben | RE, DEV (K-2) | PO (K-2) | Architekt/Security | BA, Dienst/Agent |
-| S4 Übergabe | RE | PO | DEV | Dienst/Agent (ACTOR, Pontix) |
+| S4 Übergabe | RE | PO | DEV | Dienst/Agent (ACTOR) |
 | S5 Umsetzung | DEV, Dienst/Agent | DEV | RE, Architekt/Security | QA, PO |
 | S6 Code-Review | Reviewer, Dienst/Agent (Prüfstand) | Reviewer | DEV, Architekt/Security | PO |
 | S7 Merge-Freigabe | Reviewer (K-9) | DEV (K-9) | Architekt/Security | PO, Release-Manager |
@@ -269,13 +271,13 @@ Die Zielgruppe-Spalte ist ein Vorschlag auf Basis von `ai-learning/model/Zielgru
 
 | Rolle | Lerneinheit (ai-learning) | Zielgruppe (Vorschlag) | Werkzeug | Berechtigung heute | Hinweis |
 |---|---|---|---|---|---|
-| PO | zu erstellen | FACHBEREICH | SpecLab, Pontix (Feedback und Backlog) | Projektrolle `PO` (Board nur lesbar, `StageRules`) | Gate-2-Zuständigkeit offen (Q-2) |
+| PO | zu erstellen | FACHBEREICH | SpecLab, ACTOR (Backlog) | Projektrolle `PO` (Board nur lesbar, `StageRules`) | Gate-2-Zuständigkeit offen (Q-2) |
 | BA | zu erstellen | FACHBEREICH | SpecLab (Entwurf) | Projektrolle `BA` | — |
 | RE | zu erstellen | FACHBEREICH | SpecLab | Projektrolle `RE` | Gate 1 und Gate 2 (Q-1, Q-2) |
-| DEV | zu erstellen | ENTWICKLUNG | ACTOR (Aufgaben), SpecLab (Export), Pontix (Jira) | Projektrolle `DEV`, ACTOR `TeamRole.DEVELOPER` | Gate-1-Freigabe im Code (Q-1) |
+| DEV | zu erstellen | ENTWICKLUNG | ACTOR (Aufgaben), SpecLab (Export) | Projektrolle `DEV`, ACTOR `TeamRole.DEVELOPER` | Gate-1-Freigabe im Code (Q-1) |
 | QA | zu erstellen | ENTWICKLUNG | SpecLab (Abnahme), CI | Projektrolle `QA` | Gate 2 (Q-2) |
 | Reviewer | zu erstellen | ENTWICKLUNG | Prüfstand (Review-CLI), ACTOR (Feedback) | keine Rolle im Code (fehlt) | Rolle erst festlegen |
-| Architekt/Security | zu erstellen | ENTWICKLUNG | SpecLab (Vorlage `security-review`), KANON | KANON `SECURITY_CHAMPION`, `SECURITY_TEAM`; Pontix `ARCHITECT` | In SpecLab fehlt die Rolle (Q-13) |
+| Architekt/Security | zu erstellen | ENTWICKLUNG | SpecLab (Vorlage `security-review`), company-mcp (Governance) | company-mcp Governance (aus KANON: `SECURITY_CHAMPION`, `SECURITY_TEAM`) | In SpecLab fehlt die Rolle (Q-13) |
 | Release-Manager | zu erstellen | PROJEKTLEITUNG | SpecLab (`Release`), Deploy-Workflow (WS-22) | fehlt (K-5) | Q-4 |
 | Betrieb/Bereitschaft | zu erstellen | PROJEKTLEITUNG | Observability-Stack (Grafana, Alertmanager), `RUNBOOK.md` (WS-23 A-6) | fehlt | Q-20 |
 | Kurator | zu erstellen | zu entscheiden | KANON (Skill-Freigabe), company-skill-path (Vorschläge) | KANON `CURATOR` | Q-21 |
@@ -296,7 +298,7 @@ Die Zielgruppe-Spalte ist ein Vorschlag auf Basis von `ai-learning/model/Zielgru
 | K-5 | Gate-3-Rolle | `WORKFLOW.md`: Release-Verantwortlicher | Im Code nicht vorhanden | Q-4 |
 | K-6 | Zwei Wertelisten in `SpecLab/shared/Stage` | Alte Werte: DRAFT, APPROVAL, IMPLEMENTATION, DEV_TEST, STAGING, PRODUCTION | Neue Werte: APPROVED, IN_DEMO, DEMO_DONE, IN_ACCEPTANCE, ACCEPTED, RELEASED, ARCHIVED | Q-3 |
 | K-7 | ACTOR-Stufenmodelle | `TaskColumn` (REQUIREMENT_ENGINEER … FINISH) | `tasks.stage` (IDEA … ARCHIVED, Migration V7) | Q-12 |
-| K-8 | Aufgabe in drei Sichten | ACTOR `tasks` | Jira-Ticket (Pontix), SpecLab `PlanItem` | Q-8 (Begriff) |
+| K-8 | Aufgabe in drei Sichten | ACTOR `tasks` | Jira-Ticket (SpecLab-Jira-Sync), SpecLab `PlanItem` | Q-8 (Begriff) |
 | K-9 | „Merge“ als VCS-Zustand oder Freigabe | ACTOR `VcsClient` (`MERGED`) | Nachweis `merge.human_approval`, WS-06 `merge.approved` | Q-14 |
 | K-10 | Befund, Feedback, Retro-Befund | `report.schema.json` (Prüfstand) | SpecLab `SpecService` (offene Befunde), ACTOR `review.feedback`, `RetroAnswer` | Q-11 |
 | K-11 | Zweite Nachweislogik | `company-mcp/evidence` (sdlc-evidence/v1) | `SpecLab/audit/ComplianceTraceService` (Hash-Kette, GAP_*) | Q-7 |
@@ -305,7 +307,7 @@ Die Zielgruppe-Spalte ist ein Vorschlag auf Basis von `ai-learning/model/Zielgru
 | K-14 | Drei Ereignis-Schreibweisen | Vertrag: `spec.approved` | SpecLab-Workflow: `SpecSubmitted`, `ApprovedByAll`; Java-Events `SpecApproved` | Q-8 |
 | K-15 | Release im Work Item und im Nachweis | `SpecLab/release/Release` (IN_DEMO, DEMO_DONE) | Nachweis `release.id` (Commit-Menge) | Q-23 |
 | K-16 | DEPLOYED, RELEASED, PRODUCTION | `Release.Status.DEPLOYED` | `Stage.PRODUCTION`, `Stage.RELEASED`; `release.deployed` ist simuliert | Glossar „Deploy“ |
-| K-17 | Incident in drei Lebenszyklen | Pontix `IncidentState` (sieben Zustände) | company-mcp `alert.firing` / `alert.resolved`; `incident.closed` (WS-10, nicht im Code) | Q-20 |
+| K-17 | Incident in mehreren Lebenszyklen | SpecLab-Vorlage `urgent-hotfix` (archiviert: Pontix `IncidentState`) | company-mcp `alert.firing` / `alert.resolved`; `incident.closed` (WS-10, nicht im Code) | Q-20 |
 | K-18 | „Lernpunkt“ ohne Code | Auftrag | Code: `Lerneinheit` | Q-10 |
 | K-19 | Drei Vorschlag-Modelle | company-skill-path `ProposalState` (OPEN, ACCEPTED, DISMISSED) | KANON `SubmissionState`; SpecLab `KnowledgeStatus` (PROPOSED, ACCEPTED) | Glossar (Begriff je Modell) |
 | K-20 | Admin-Rolle in fünf Namen | company-mcp `ADMIN` | KANON `PLATFORM_ADMIN`; SpecLab `PROJECT_ADMIN`; ACTOR `ADMIN` und `TEAM_ADMIN`; ai-learning `ROLE_ADMIN` | Q-6 |

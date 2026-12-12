@@ -20,7 +20,7 @@ Stand: 09.11.2026. Grundlage: Auswertung aller Projekte (Git-Stand, TODO-Dateien
 
 ## Befunde aus der Prüfung & Umsetzungsstand
 
-- **WS-01 Vertragspaket (`sdlc-contracts`):** Vollständig abgeschlossen. Formatbeschreibung, Schemas, Konformitätsfixtures sowie Java- und Python-Bibliotheken sind erstellt, getestet und in `SpecLab`, `ACTOR`, `ai-learning`, `Pontix` und `Pipeline` integriert. Tag `v1.0.0` auf GitHub verankert.
+- **WS-01 Vertragspaket (`sdlc-contracts`):** Vollständig abgeschlossen. Formatbeschreibung, Schemas, Konformitätsfixtures sowie Java- und Python-Bibliotheken sind erstellt, getestet und in `SpecLab`, `ACTOR`, `ai-learning` und `Pipeline` integriert (Pontix ist seit 12.12.2026 entfernt). Tag `v1.0.0` auf GitHub verankert.
 - **WS-02 Trace und Observability (T1–T3):** Lokaler Stack unter `observability/` (Collector/Tempo/Prometheus/Loki/Grafana); Java-Vorlage `sdlc-contracts/docs/observability-java.md` (Boot 4.1 `starter-opentelemetry`); SpecLab und ACTOR mit TracingConfig und Integrationstests.
 - **company-skill-path:** `TODO.md` bereinigt. Der Admin-Bootstrap (`AdminBootstrapRunner`), die Login-Begrenzung (`LoginRateLimiter`) und die KI-Aufrufbegrenzung (`AiRateLimitInterceptor`) sind implementiert und auf `main` gemergt. Offen bleibt nur die euro-basierte Budgetierung.
 - **Pipeline:** Schemas aus `sdlc-contracts` migriert, SpecLab-Markdown über Shared Library angebunden, 305 Tests grün.

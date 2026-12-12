@@ -29,7 +29,7 @@ Jede Spec, die Architektur, Schnittstellen oder Sicherheit berührt, trägt eine
 
 ### AK-2
 - **Gegeben** eine exportierte Spec mit `## Design` und zwei ADR-IDs
-- **Wenn** ACTOR, Pontix, Pipeline und ai-learning sie parsen
+- **Wenn** ACTOR, Pipeline und ai-learning sie parsen
 - **Dann** lesen alle Konsumenten den Abschnitt ohne Fehler, und Specs ohne den Abschnitt bleiben gültig
 
 ### AK-3

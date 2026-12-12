@@ -8,7 +8,7 @@ Spec: `specs/15-ticketplan.md`. Zuerst der Vertrag und die Fixtures, dann SpecLa
 | T2 | Java- und Python-Parser liefern Positionen oder `TICKET_PLAN_INVALID` | `sdlc-contracts` | dieselben Fixtures | A-2 | ✅ |
 | T3 | SpecLab-Export schreibt `## Ticket-Plan` und entfernt den Snapshot-Hinweis | `SpecLab` `FactorySpecMarkdownRenderer` | AK-1 | A-3, AK-1 | ✅ |
 | T4 | ACTOR legt Kind-Aufgaben an und bleibt bei gleicher Prüfsumme idempotent | `ACTOR` `FactorySpecImportService` | AK-2, AK-3 | A-4 | ✅ |
-| T5 | ai-learning- und Pontix-Vertragstests gegen die neuen Fixtures | beide Repos | AK-5 | A-5 |
+| T5 | ai-learning-Vertragstests gegen die neuen Fixtures (Pontix-Teil entfällt, Pontix entfernt 12.12.2026) | ai-learning | AK-5 | A-5 |
 | T6 | ACTOR-TODO-Haken zurücksetzen, bis T4 grün ist; danach setzen. SpecLab-TODO schließen | `ACTOR/TODO.md`, `SpecLab/TODO.md` | Review | A-6 | ✅ |
 ## Arbeitsstand 13.11.2026
 
