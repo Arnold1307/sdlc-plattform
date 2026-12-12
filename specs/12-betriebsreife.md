@@ -41,7 +41,7 @@ Jedes Repo hat gesicherten Code, CI mit Tests und Sicherheitsscans, einen einhei
 - **A-8** Versionierung SemVer, Tag `vX.Y.Z`, CHANGELOG nach „Keep a Changelog“ (die meisten Repos haben es schon).
 - **A-9** Release-Workflow je Dienst: Container-Image mit Tag = Version und Digest, SBOM angehängt, Image signiert (cosign), Ereignis `release.deployed` (für WS-06) beim Deploy.
 - **A-10** Datenbankänderungen nach Expand/Contract: Eine Version darf nur Spalten/Tabellen hinzufügen oder entfernen, die die **vorige** Version nicht mehr braucht. Damit ist Rollback = vorheriges Image ohne Datenbank-Rückbau. Prüfung als Checkliste im PR-Template.
-- **A-11** Rollback-Anleitung je Dienst (ein Befehl bzw. Helm-Rollback für Pontix) und einmal im Golden-Path-Compose geprobt.
+- **A-11** Rollback-Anleitung je Dienst (ein Befehl je Dienst) und einmal im Golden-Path-Compose geprobt.
 
 ### Betrieb
 - **A-12** Health- und Readiness-Endpunkte in allen Diensten (SpecLab hat sie; Rest prüfen).
@@ -73,4 +73,4 @@ Jedes Repo hat gesicherten Code, CI mit Tests und Sicherheitsscans, einen einhei
 
 ## Nicht-Ziele
 
-- Keine Auswahl der Zielplattform (Kubernetes vs. VM) – nur Pontix hat ein Helm-Chart; Entscheidung bei Bedarf als eigenes ADR.
+- Keine Auswahl der Zielplattform (Kubernetes vs. VM) – kein Dienst hat ein Helm-Chart (das einzige gehörte zum entfernten Pontix); Entscheidung bei Bedarf als eigenes ADR.

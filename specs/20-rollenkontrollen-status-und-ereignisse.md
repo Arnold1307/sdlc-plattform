@@ -21,7 +21,7 @@ Die SDLC-Systeme sollen Arbeitsfortschritt, fachliche Entscheidungen und technis
 | Betrieb / SRE | Deployment, Gesundheit und Wiederherstellung | Deployment- und Rollback-Ereignisse aus realer Laufzeit liefern |
 | Auditor | Nachweisprüfung | Leserechte und unveränderliche Quellen; keine Freigaberechte implizieren |
 
-Technische Rollen in ACTOR, Pontix, SpecLab und company-mcp sind auf diese Verantwortungen abzubilden, aber nicht gleichzusetzen. Agenten und Dienstkonten sind eigene Identitäten; sie erhalten keine menschlichen Freigaberechte. Fast-Track und Hotfix müssen Anlass, Umfang, Entscheider, nachzuholende Kontrollen, Frist und Eskalation protokollieren.
+Technische Rollen in ACTOR, SpecLab und company-mcp sind auf diese Verantwortungen abzubilden, aber nicht gleichzusetzen. Agenten und Dienstkonten sind eigene Identitäten; sie erhalten keine menschlichen Freigaberechte. Fast-Track und Hotfix müssen Anlass, Umfang, Entscheider, nachzuholende Kontrollen, Frist und Eskalation protokollieren.
 
 ## Gemeinsame Statusbereiche
 

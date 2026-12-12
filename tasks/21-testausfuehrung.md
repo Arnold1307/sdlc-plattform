@@ -14,14 +14,14 @@ Spec: `specs/21-testausfuehrung.md` · Status: T1, T2, T3, T5, T7, T8 erledigt (
 
 **T1 erledigt (lokal):** `.github/workflows/test-stages.yml` mit den Jobs `unit`, `service`, `contract`, `e2e`; Befehle kommen als Eingaben, die Repos verdrahten sie selbst. Nicht gelaufen (nur Datei und YAML-Prüfung).
 **T8 erledigt (lokal):** `scripts/flaky-detect.py`, 8 Tests grün (zuerst rot). Offen: der zweite Lauf bei Rot ist nicht in `test-stages.yml` verdrahtet; das Skript prüft nicht selbst, dass alle Berichte vom selben Commit stammen.
-**T2 teilweise:** SpecLab-Log-Assertions korrigiert (`WorkflowEventListenerTest`, volle Suite 743/0). Pipeline (`SDLC_CONTRACTS_FIXTURES`) und Pontix (JDK 25) noch nicht bereinigt. Erste Befunde aus der Prüfung vom 13.11.2026 sind die Ausgangslage für T2.
+**T2 teilweise:** SpecLab-Log-Assertions korrigiert (`WorkflowEventListenerTest`, volle Suite 743/0). Pipeline (`SDLC_CONTRACTS_FIXTURES`) noch nicht bereinigt; Pontix entfällt (entfernt 12.12.2026). Erste Befunde aus der Prüfung vom 13.11.2026 sind die Ausgangslage für T2.
 
 **T5 erledigt 13.11.2026:** `scripts/check-fixtures.py` mit Tests `scripts/tests/test_check_fixtures.py` (4, zuerst rot, dann grün; `python -m unittest discover -s tests` in `scripts/`). Erlaubt nur reservierte Beispiel-Domains. Der Scan über `sdlc-contracts/fixtures` und `golden-path/demo` fand eine echte Adresse in `fixtures/events/valid/spec-approved.json`; ersetzt durch `freigabe@example.org`, Java- und Python-Vertragstests danach grün. Offen: Einbindung in die CI (T1).
 
 | # | Aufgabe | Repo / Dateien | Nachweis | Deckt |
 |---|---|---|---|---|
 | T1 | Teststufen `unit`, `service`, `contract`, `e2e` als getrennte CI-Jobs definieren (wiederverwendbarer Workflow) | `sdlc-plattform/.github/workflows/test-stages.yml`, je Repo `ci.yml` | CI zeigt vier Status | A-1, AK-1 |
-| T2 | Umgebungsabhängige Tests beseitigen: OTLP-Log-Assertions (SpecLab `WorkflowEventListenerTest`, erledigt lokal), Fixture-Pfade (Pipeline `SDLC_CONTRACTS_FIXTURES`), JDK-Version (Pontix braucht 25, `JAVA_HOME` zeigt auf 21) | SpecLab, Pipeline, Pontix | Suite lokal und in CI gleich | A-4, AK-4 |
+| T2 | Umgebungsabhängige Tests beseitigen: OTLP-Log-Assertions (SpecLab `WorkflowEventListenerTest`, erledigt lokal), Fixture-Pfade (Pipeline `SDLC_CONTRACTS_FIXTURES`) | SpecLab, Pipeline | Suite lokal und in CI gleich | A-4, AK-4 |
 | T3 | Toolchain-Deklaration je Repo (Maven Toolchains bzw. `.nvmrc`/`engines`), CI liest sie | alle Repos | CI-Lauf nutzt deklarierte Version | A-4 |
 | T4 | Golden-Path-Compose als ephemere E2E-Umgebung in der CI (`up --wait`, frische Volumes) | `sdlc-plattform/golden-path/compose.yml`, `.github/workflows/golden-path.yml` | CI-Lauf grün | A-2 |
 | T5 | Prüfskript für personenbezogene Daten in Fixtures mit Erlaubnisliste | `sdlc-plattform/scripts/check-fixtures.py` | pytest; AK-3 | A-3, AK-3 |

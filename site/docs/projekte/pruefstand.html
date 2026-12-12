@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prüfstand: SDLC-Werkzeugkette</title>
+<meta name="description" content="Prüft jede Code-Änderung, bevor sie übernommen wird, und fasst dabei selbst nichts an.">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="masthead">
+  <a class="brand" href="../index.html">SDLC-Werkzeugkette</a>
+  <nav aria-label="Hauptnavigation">
+    <a href="../index.html#weg">Der Weg</a>
+    <a href="../index.html#projekte">Projekte</a>
+    <a href="../index.html#begriffe">Begriffe</a>
+  </nav>
+</header>
+<main id="inhalt">
+
+<article class="detail chain-liefer">
+  <header class="detail-head">
+    <p class="crumbs"><a href="../index.html#projekte">Alle Projekte</a> <span aria-hidden="true">/</span> <a href="../index.html#kette-liefer">Liefer-Kette</a></p>
+    <h1>Prüfstand</h1>
+    <p class="lead">Prüft jede Code-Änderung, bevor sie übernommen wird, und fasst dabei selbst nichts an.</p>
+    <p class="head-actions">
+      <a class="button" href="https://github.com/Arnold1307/Pruefstand">Code auf GitHub ansehen</a>
+      <span class="status status-prototyp">Technikprototyp</span>
+    </p>
+  </header>
+
+  <nav class="mini-route" aria-label="Wo das Projekt im Ablauf steht">
+    <ol class="route" aria-label="Der Weg einer Anforderung">
+    <li class="station">
+      <span class="station-no" aria-hidden="true">1</span>
+      <span class="station-step">Anforderung klären</span>
+      <a class="station-name" href="../projekte/speclab.html">SpecLab</a>
+      
+      <p class="station-text">Aus einem Wunsch wird eine geprüfte, freigegebene Spezifikation.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">2</span>
+      <span class="station-step">Umsetzen</span>
+      <a class="station-name" href="../projekte/actor.html">ACTOR</a>
+      
+      <p class="station-text">KI-Agenten und Menschen setzen die Spec in Aufgaben und Code um.</p>
+    </li>
+    <li class="station is-here">
+      <span class="station-no" aria-hidden="true">3</span>
+      <span class="station-step">Prüfen</span>
+      <a class="station-name" href="../projekte/pruefstand.html" aria-current="page">Prüfstand</a>
+      
+      <p class="station-text">Jede Code-Änderung wird gegen Spec, Regeln und Geheimnisse geprüft.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">4</span>
+      <span class="station-step">Wissen festhalten</span>
+      <a class="station-name" href="../projekte/company-brain.html">company-brain</a>
+      
+      <p class="station-text">Was sich geändert hat, landet im Projektwissen, mit Verweis auf die Spec.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">5</span>
+      <span class="station-step">Belegen</span>
+      <a class="station-name" href="../projekte/company-mcp.html">company-mcp</a>
+      
+      <p class="station-text">Am Ende steht ein Nachweis: welche Spec, welches Modell, welche Kosten, wer freigegeben hat.</p>
+    </li>
+  </ol>
+    <p class="support">Daneben: <a class="chip chain-lernen" href="../projekte/ai-learning.html">ai-learning</a> macht aus Specs Lerneinheiten. <a class="chip chain-klammer" href="../projekte/sdlc-contracts.html">sdlc-contracts</a> und <a class="chip chain-klammer" href="../projekte/sdlc-plattform.html">sdlc-plattform</a> halten alles zusammen.</p>
+  </nav>
+
+  <section class="layer layer-plain" aria-labelledby="einfach">
+    <h2 id="einfach">In einfachen Worten</h2>
+    <div class="plain-grid">
+      <div>
+        <h3>Was ist das?</h3>
+        <p>Prüfstand ist ein Prüfwerkzeug für die Kommandozeile und für CI-Pipelines. Er liest eine Änderung, sucht zuerst ohne KI nach Passwörtern und Schlüsseln und prüft dann gegen Spec und Teamregeln. Jeder Befund muss auf eine konkrete geänderte Zeile zeigen, sonst wird er verworfen.</p>
+        <h3>Welches Problem löst es?</h3>
+        <p>KI-Reviews klingen oft überzeugend, auch wenn sie danebenliegen, und manche Werkzeuge schicken ungefragt Code mit Geheimnissen an fremde Modelle. Prüfstand dreht das um: erst feste Regeln, dann, nur mit doppelter Zustimmung, ein Modell, und nur Befunde mit Beleg zählen.</p>
+      </div>
+      <aside>
+        <h3>Für wen?</h3>
+        <ul class="audience"><li>Entwickler vor dem Merge Request</li><li>Tech Leads und Qualitätssicherung</li><li>CI-Betrieb in abgeschotteten Umgebungen</li></ul>
+      </aside>
+    </div>
+    <figure class="example">
+      <figcaption>Ein Beispiel</figcaption>
+      <p>Der Coder-Agent hat die Stornierung umgesetzt. Prüfstand findet in der Änderung einen API-Schlüssel und bricht ab, bevor überhaupt ein Modell den Code sieht. Nach der Korrektur prüft er gegen die Spec: AK-3 („nach dem Versand keine Stornierung“) hat keinen Test. Der Befund zeigt auf die Zeile und landet an der Aufgabe in ACTOR.</p>
+    </figure>
+  </section>
+
+  <section class="layer" aria-labelledby="kann">
+    <h2 id="kann">Was es kann</h2>
+    <ul class="caps"><li><strong>Nur lesen</strong> Prüfstand schreibt nie in GitLab oder GitHub: keine Kommentare, keine Labels, keine Commits. Ergebnisse sind Markdown- oder JSON-Dateien.</li><li><strong>Erst fest, dann Modell</strong> Ein lokaler Secret-Scan läuft immer zuerst. Ein Modell kommt nur nach doppelter ausdrücklicher Freigabe zum Einsatz und nie, wenn Geheimnisse im Spiel sein könnten.</li><li><strong>Befunde mit Beleg</strong> Jeder Modellbefund muss auf eine hinzugefügte Diff-Zeile zeigen, alles andere fliegt raus.</li><li><strong>Prüfung gegen die Spec</strong> Die Akzeptanzkriterien der Spec werden mit der Änderung abgeglichen.</li><li><strong>Team-Checklisten</strong> Eigene Regeln eines Teams lassen sich als Checkliste prüfen.</li><li><strong>Regelvorschläge</strong> Wiederkehrende Befunde aus vielen Prüfungen werden zu Vorschlägen für neue Teamregeln.</li><li><strong>Offline-Replay</strong> Bekannte Fehler werden ohne Netz erneut durchgespielt, um die Prüfqualität zu messen.</li><li><strong>Keine Abhängigkeiten</strong> Nur die Python-Standardbibliothek. Das macht das Werkzeug leicht prüfbar und gut in abgeschotteten CI-Umgebungen einsetzbar.</li></ul>
+  </section>
+
+  <section class="layer" aria-labelledby="zusammen">
+    <h2 id="zusammen">Wie es mit den anderen zusammenspielt</h2>
+    <div class="io">
+      <div><h3>Bekommt von</h3><ul class="links"><li><a class="chip chain-liefer" href="actor.html">ACTOR</a> Diffs und Pull Requests, die geprüft werden sollen.</li><li><a class="chip chain-klammer" href="sdlc-contracts.html">sdlc-contracts</a> Die Spec im Format <code>factory-spec/v1</code> zum Abgleich.</li><li><a class="chip chain-wissen" href="company-brain.html">company-brain</a> Optional: Prüfung der Änderung gegen Specs und Fachnotizen.</li></ul></div>
+      <div><h3>Gibt weiter an</h3><ul class="links"><li><a class="chip chain-liefer" href="actor.html">ACTOR</a> Befunde als <code>review.feedback</code>.</li><li><a class="chip chain-regeln" href="company-mcp.html">company-mcp</a> Ereignisse zum Review und, auf Wunsch, Regelvorschläge.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="layer layer-tech" aria-labelledby="technik">
+    <h2 id="technik">Für Entwicklerinnen und Entwickler</h2>
+    <p>Eine Reihe kleiner Kommandozeilenprogramme (<code>agent_cli</code>, <code>spec_cli</code>, <code>proposal_cli</code> und weitere) mit klar getrennten Adaptern für GitLab, Modelle und Teamkontext. Der Kern ist deterministisch; das Modell ist ein austauschbarer, standardmäßig ausgeschalteter Baustein.</p>
+    <div class="tech-grid">
+      <div>
+        <h3>Technik</h3>
+        <ul class="stack"><li>Python 3.12 oder neuer</li><li>Ausschließlich Standardbibliothek</li><li>Läuft im gepinnten Container ohne Netzwerk</li><li>GitHub Action und GitLab-CI-Vorlage</li></ul>
+      </div>
+      <div>
+        <h3>Schnellstart</h3>
+        <pre><code>$env:PYTHONPATH = &quot;src&quot;
+python -m pruefstand.agent_cli --diff examples/smoke/payment-change.diff --project demo/app --commit abcdef0 review</code></pre>
+        <p class="muted">Läuft ohne Modell und ohne Netz. Das README zeigt denselben Aufruf im abgeschotteten Container.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="layer" aria-labelledby="stand">
+    <h2 id="stand">Stand und Grenzen</h2>
+    <p><span class="status status-prototyp">Technikprototyp</span> Version 1.0 als Technikprototyp. Alle Adapter sind implementiert und getestet.</p>
+    <ul class="limits"><li>Noch nicht gegen echtes GitLab und einen echten Modellanbieter validiert.</li><li>Die Treffsicherheit ist nur an synthetischen Fällen gemessen.</li><li>Prüfstand ist ein Hinweisgeber, kein Merge-Gate. Freigeben muss ein Mensch.</li></ul>
+  </section>
+
+  <section class="repo-box" aria-labelledby="mitmachen">
+    <h2 id="mitmachen">Quellcode</h2>
+    <p>Der vollständige Code, die Dokumentation und die Tests liegen offen auf GitHub unter <a href="https://github.com/Arnold1307/Pruefstand">Arnold1307/Pruefstand</a>. Im Ordner <code>Pipeline</code>.</p>
+  </section>
+
+  <nav class="pager" aria-label="Weitere Projekte">
+    <a href="actor.html"><span>Vorheriges Projekt</span> ACTOR</a>
+    <a href="company-brain.html"><span>Nächstes Projekt</span> company-brain</a>
+  </nav>
+</article>
+
+</main>
+<footer class="foot">
+  <p>Arnold Krieger. Stand Dezember 2026. Alle Projekte sind Open Source auf GitHub.</p>
+</footer>
+</body>
+</html>

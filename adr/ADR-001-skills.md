@@ -1,25 +1,26 @@
 # ADR-001: Quelle der Wahrheit für Skills
 
-Status: Angenommen · 10.11.2026 · Entscheidung E1 · Spec WS-08
+Status: Angenommen · 16.11.2026 · Entscheidung E1 · Spec WS-08 (revidiert die Fassung vom 10.11.2026; Dokumentation nachgezogen am 12.12.2026)
 
 ## Kontext
 
-Drei Projekte speichern oder liefern Skills: KANON (Paketmanager mit Kurator-Freigabe und Lizenzprüfung), company-mcp (Katalog und MCP-Auslieferung) und company-skill-path (Skill-Plattform mit Regelvorschlägen). Doppelte Pflege und unklare Schreibrechte wachsen mit jeder Integration.
+Drei Projekte speicherten oder lieferten Skills: KANON (Paketmanager mit Kurator-Freigabe und Lizenzprüfung), company-mcp (Katalog und MCP-Auslieferung) und company-skill-path (Skill-Plattform mit Regelvorschlägen). Die Erstfassung vom 10.11.2026 machte KANON zur einzigen Schreibstelle und ließ alle drei Repos bestehen. Drei Backends mit getrennten Datenbanken und Berechtigungsmodellen verdoppelten dennoch Pflege und Integration.
 
 ## Entscheidung
 
-KANON ist die einzige Schreibstelle und die Quelle der Wahrheit für Skills. company-mcp liefert freigegebene Skills per Sync und MCP aus und speichert sie nicht als eigene Wahrheit. company-skill-path wird zum Regel-Workflow: Regelvorschläge aus Prüfstand und Incidents werden Vorschläge in KANON; die eigene Skill-Speicherung entfällt nach der Migration.
+`company-mcp` ist die **einzige** Skill-Plattform und die Quelle der Wahrheit für Skills. Die Funktionen von KANON (Kurator-Freigabe, Lizenz- und Herkunftsprüfung, Versionen) und company-skill-path (Regelvorschläge, persönliche Skills, Eval Lab) sind in company-mcp aufgegangen (Konsolidierung 16.11.2026, Flyway `V24`/`V25`). KANON und company-skill-path sind auf GitHub schreibgeschützt archiviert; die lokalen Klone sind entfernt.
 
-Die Herkunft importierter Skills muss vor dem Abschalten fremder Schreibwege geprüft sein (WS-16).
+Die Herkunft importierter Skills bleibt Pflicht (WS-16).
 
 ## Folgen
 
-- Skill-Migration mit Abgleichbericht (WS-08 T6).
-- Schreib-APIs in company-mcp und company-skill-path antworten danach mit 405 und Verweis auf KANON.
-- Prüfstand liest Regeln nach der Umschaltung nur aus dem company-mcp-Katalog (KANON-Sync).
-- Euro-Budget für KI-Aufrufe entsteht im Gateway (WS-03), nicht ein zweites Mal in company-skill-path.
+- Ein Katalog, eine Datenbank, ein Berechtigungsmodell (Row-Level Security je Mandant).
+- Regelvorschläge aus Prüfstand und Incidents landen als Vorschläge in company-mcp (`/admin/proposals`) und durchlaufen dort die Freigabe.
+- Prüfstand liest Regeln aus dem company-mcp-Katalog.
+- Euro-Budget für KI-Aufrufe entsteht im Gateway von company-mcp (WS-03).
+- Die Skill-Migration nach KANON (frühere Fassung von WS-08 T6) entfällt.
 
 ## Alternativen
 
-- company-mcp als Quelle: hat Auslieferung und Kosten, aber keine Kurator-Freigabe und Lizenzprüfung wie KANON.
-- company-skill-path als Quelle: hat Vorschläge und Vektoren, aber die Freigabegrenze gehört laut Produktvertrag zu KANON.
+- KANON als Quelle, company-mcp nur Auslieferung (Fassung vom 10.11.2026): verworfen, weil drei Dienste mit Sync mehr Pflege als Nutzen erzeugen.
+- company-skill-path als Quelle: hat Vorschläge und Vektoren, aber weder Auslieferung noch Gateway.

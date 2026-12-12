@@ -6,13 +6,11 @@ Pro Nutzeraufgabe ein führendes Produkt. Andere Systeme sind Zulieferer oder Si
 
 | Nutzeraufgabe | Führendes Produkt | Zielgruppe | Nutzen in einem Satz | Schnittstellen |
 |---|---|---|---|---|
-| Anforderung freigeben und übergeben | SpecLab | PO, BA, Spec-Autoren | Freigegebene Specs verlassen SpecLab als `factory-spec/v1` mit Prüfsumme. | Export an ACTOR, Pontix-Validator, ai-learning-Ingest |
-| Arbeitspakete umsetzen (ohne Jira-Zwang) | ACTOR | Teams ohne Jira-Zwang | Spec wird zu Aufgaben, Agenten und Review-Feedback mit Empfangsbestätigung. | Import `factory-spec/v1`, Handoff vom Prüfstand, `company-brain`/MCP-Kontext |
-| Arbeit in Jira begleiten | Pontix | Teams in Jira | Jira-Sidecar mit denselben Verträgen und demselben Prüfstand-Review. | factory-spec-Validator, Jira, Prüfstand |
+| Anforderung freigeben und übergeben | SpecLab | PO, BA, Spec-Autoren | Freigegebene Specs verlassen SpecLab als `factory-spec/v1` mit Prüfsumme. | Export an ACTOR und Prüfstand, ai-learning-Ingest |
+| Arbeit planen und umsetzen | ACTOR | Entwicklungs- und Plattformteams | Spec wird zu Aufgaben, Agenten und Review-Feedback mit Empfangsbestätigung. | Import `factory-spec/v1`, Handoff vom Prüfstand, `company-brain`/MCP-Kontext |
 | Änderung gegen Spec prüfen | Prüfstand (Pipeline) | Reviewer, CI | Diffs und MRs werden gegen Spec und Regeln geprüft, ohne Geheimnisse zu loggen. | CLI, Handoff an ACTOR, `company-brain` Kontext-Bundle |
-| Skills freigeben und versionieren | KANON | Kuratoren, Plattform | Nur freigegebene Skills mit Lizenz und Herkunft werden Wahrheit. | Sync an company-mcp, Eval-Attestierung |
-| Skills und Modelle ausliefern, Kosten führen | company-mcp | Plattform, Dienste | Ein Katalog und später ein Gateway; Ledger für Läufe und Kosten. | MCP, Katalog-Sync, künftig `/llm/v1` |
-| Regelvorschläge einreichen | company-skill-path | Reviewer, Security | Wiederkehrende Befunde werden Vorschläge für KANON, keine zweite Skill-Wahrheit. | Regelvorschläge, KANON-Übergabe |
+| Skills freigeben, versionieren und ausliefern; Regelvorschläge | company-mcp | Kuratoren, Plattform, Reviewer | Ein Katalog mit Freigabe, Lizenz und Herkunft; Regelvorschläge aus Prüfstand und Incidents werden dort freigegeben. | MCP (`skill_search`, `load_skill`), Vorschläge, Eval Lab |
+| KI-Aufrufe leiten, Kosten führen | company-mcp | Plattform, Dienste | Ein Gateway mit Ledger, Euro-Budget und Fallback für alle Dienste. | `/llm/v1`, Ereignisse `sdlc-event/v1` |
 | Wissen aus Code & Fachdoku lesen, Drift prüfen & chatten | company-brain (Open Brain) | Entwickler, Fachbereich, Go-live, Agenten | Einheitliche Wissens-Plattform: Code-Wiki (`/api/ref`, `context`, `/api/local/pages`, `wiki.updated`), Drift-/Go-live-Prüfung, Chat mit Context-Ring, Zirkeln, Uploads & Agenten. | Wiki-API (lesend & dienst-authentifiziert schreibend), `wiki.updated`, MCP-Client; offen: `docgen`, `/mcp`-Server, Eval-Export nach WS-17-Freigabe |
 | Entwickler onboarding aus Specs | ai-learning | Entwickler, L&D | Freigegebene Specs werden Lerninhalt; kein Ersatz für SpecLab. | factory-spec-Ingest |
 | Nachweis pro Release | company-mcp (WS-06) | Auditor, Release-Manager | Ein Dokument von Spec bis Freigabe, Modell und Kosten. | Ereignisse `sdlc-event/v1`, Evidence-API |
@@ -25,5 +23,6 @@ Pro Nutzeraufgabe ein führendes Produkt. Andere Systeme sind Zulieferer oder Si
 
 - Flightdeck ist nicht im Workspace und steuert keinen Golden Path.
 - Alt-Wiki (Hub & CLI) und `contextchat` sind durch die Vollintegration in `company-brain` abgelöst und zur schreibgeschützten GitHub-Archivierung vorgesehen (ADR-003, 16.11.2026).
-- ACTOR `review-pr` und Pontix-eigene Review-Prompts weichen dem Prüfstand (ADR-002).
-- Drei Skill-Schreibstellen bleiben nur bis zur Migration nach ADR-001.
+- Pontix (Jira-Sidecar) und sein Duplikat `pons` sind aus dem Portfolio entfernt (ADR-002, revidiert 12.12.2026). ACTOR `review-pr` weicht dem Prüfstand.
+- KANON und company-skill-path sind in company-mcp aufgegangen und auf GitHub archiviert (ADR-001, revidiert).
+- Die Übersichtsseite (früher eigenes Repo `sdlc-overview`) liegt jetzt unter `sdlc-plattform/site/`.

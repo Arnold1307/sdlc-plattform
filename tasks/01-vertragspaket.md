@@ -224,7 +224,7 @@ def test_require_approved_rejects_draft():
 - [ ] **Step 4:** Test und `./mvnw verify` → PASS.
 - [ ] **Step 5:** Commit `feat!: factory-spec-Ingest nutzt sdlc-contracts`.
 
-### Task 9: Pontix – Prüfer auf das Paket stützen
+### Task 9: Pontix – Prüfer auf das Paket stützen *(entfällt: Pontix entfernt 12.12.2026, SpecLab-Validator ausgebaut)*
 
 **Files:**
 - Modify: `Pontix/jira-agent-sidecar/pom.xml`

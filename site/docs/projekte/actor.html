@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACTOR: SDLC-Werkzeugkette</title>
+<meta name="description" content="Ein Kanban-Board, auf dem jede Spalte ein KI-Agent ist.">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="masthead">
+  <a class="brand" href="../index.html">SDLC-Werkzeugkette</a>
+  <nav aria-label="Hauptnavigation">
+    <a href="../index.html#weg">Der Weg</a>
+    <a href="../index.html#projekte">Projekte</a>
+    <a href="../index.html#begriffe">Begriffe</a>
+  </nav>
+</header>
+<main id="inhalt">
+
+<article class="detail chain-liefer">
+  <header class="detail-head">
+    <p class="crumbs"><a href="../index.html#projekte">Alle Projekte</a> <span aria-hidden="true">/</span> <a href="../index.html#kette-liefer">Liefer-Kette</a></p>
+    <h1>ACTOR</h1>
+    <p class="lead">Ein Kanban-Board, auf dem jede Spalte ein KI-Agent ist.</p>
+    <p class="head-actions">
+      <a class="button" href="https://github.com/Arnold1307/ACTOR">Code auf GitHub ansehen</a>
+      <span class="status status-lokal">Funktionsfähig, lokal geprüft</span>
+    </p>
+  </header>
+
+  <nav class="mini-route" aria-label="Wo das Projekt im Ablauf steht">
+    <ol class="route" aria-label="Der Weg einer Anforderung">
+    <li class="station">
+      <span class="station-no" aria-hidden="true">1</span>
+      <span class="station-step">Anforderung klären</span>
+      <a class="station-name" href="../projekte/speclab.html">SpecLab</a>
+      
+      <p class="station-text">Aus einem Wunsch wird eine geprüfte, freigegebene Spezifikation.</p>
+    </li>
+    <li class="station is-here">
+      <span class="station-no" aria-hidden="true">2</span>
+      <span class="station-step">Umsetzen</span>
+      <a class="station-name" href="../projekte/actor.html" aria-current="page">ACTOR</a>
+      
+      <p class="station-text">KI-Agenten und Menschen setzen die Spec in Aufgaben und Code um.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">3</span>
+      <span class="station-step">Prüfen</span>
+      <a class="station-name" href="../projekte/pruefstand.html">Prüfstand</a>
+      
+      <p class="station-text">Jede Code-Änderung wird gegen Spec, Regeln und Geheimnisse geprüft.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">4</span>
+      <span class="station-step">Wissen festhalten</span>
+      <a class="station-name" href="../projekte/company-brain.html">company-brain</a>
+      
+      <p class="station-text">Was sich geändert hat, landet im Projektwissen, mit Verweis auf die Spec.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">5</span>
+      <span class="station-step">Belegen</span>
+      <a class="station-name" href="../projekte/company-mcp.html">company-mcp</a>
+      
+      <p class="station-text">Am Ende steht ein Nachweis: welche Spec, welches Modell, welche Kosten, wer freigegeben hat.</p>
+    </li>
+  </ol>
+    <p class="support">Daneben: <a class="chip chain-lernen" href="../projekte/ai-learning.html">ai-learning</a> macht aus Specs Lerneinheiten. <a class="chip chain-klammer" href="../projekte/sdlc-contracts.html">sdlc-contracts</a> und <a class="chip chain-klammer" href="../projekte/sdlc-plattform.html">sdlc-plattform</a> halten alles zusammen.</p>
+  </nav>
+
+  <section class="layer layer-plain" aria-labelledby="einfach">
+    <h2 id="einfach">In einfachen Worten</h2>
+    <div class="plain-grid">
+      <div>
+        <h3>Was ist das?</h3>
+        <p>ACTOR ist eine Desktop-App für Entwicklungsteams. Wer eine Aufgabe in die Spalte „Architect“ zieht, bekommt sofort einen Architekturvorschlag; in der Spalte „Coder“ entsteht Code samt Pull Request. Das Team bleibt in einem Werkzeug, statt zwischen Ticketsystem, Chat-KI und Git zu wechseln.</p>
+        <h3>Welches Problem löst es?</h3>
+        <p>Teams arbeiten heute mit zerstückelten Werkzeugen: Aufgaben im Ticketsystem, Analyse im KI-Chat, Code in GitHub. Kontext geht bei jedem Wechsel verloren, und niemand weiß hinterher, welche KI-Antwort zu welcher Aufgabe gehörte. ACTOR bündelt den Ablauf und behält den Bezug zur Spec.</p>
+      </div>
+      <aside>
+        <h3>Für wen?</h3>
+        <ul class="audience"><li>Entwicklungsteams ohne Jira-Pflicht</li><li>Tech Leads, die Agenten-Arbeit steuern wollen</li><li>Teams, die KI-Code nachvollziehbar einsetzen wollen</li></ul>
+      </aside>
+    </div>
+    <figure class="example">
+      <figcaption>Ein Beispiel</figcaption>
+      <p>SpecLab schickt die freigegebene Spec „Bestellung stornieren“ an ACTOR. ACTOR prüft die Prüfsumme und legt Aufgaben im Backlog an. Das Team plant sie in einen Sprint. In der Spalte „Architect“ schlägt der Agent ein Vorgehen vor, in „Coder“ entsteht ein Diff. Ein Entwickler prüft ihn und pusht; ACTOR legt Branch und Pull Request an. Prüfstand meldet zurück, ACTOR zeigt die Befunde an der Aufgabe.</p>
+    </figure>
+  </section>
+
+  <section class="layer" aria-labelledby="kann">
+    <h2 id="kann">Was es kann</h2>
+    <ul class="caps"><li><strong>Spalten als Agenten</strong> Requirements Engineer, Analyst, Architekt, Coder, Tester, Wissens-Agent und DevOps. Jede Spalte hat einen spezialisierten Agenten, die Spalte „Finish“ hat keinen.</li><li><strong>Live-Antworten</strong> Agenten streamen ihre Antwort live und nutzen Dokumente aus der Bibliothek als Kontext. Mit <code>@</code> lässt sich ein Dokument gezielt einbeziehen.</li><li><strong>Code bis zum Pull Request</strong> Der Coder-Agent erzeugt einen Diff. Erst nach menschlicher Bestätigung legt ACTOR Branch und Pull Request an, in GitHub, GitLab oder Bitbucket.</li><li><strong>Backlog und Sprints</strong> Prioritäten, Velocity, Sprints mit Zeitraum; unfertige Aufgaben wandern automatisch weiter, am Ende entsteht eine Retro.</li><li><strong>Dokumentenbibliothek</strong> PDF, Word, Text und Markdown auf Firmen-, Team- oder persönlicher Ebene, durchsuchbar für die Agenten.</li><li><strong>Spec-Import</strong> Freigegebene Specs aus SpecLab werden mit Empfangsbestätigung importiert. Derselbe Import zweimal erzeugt keine doppelten Aufgaben.</li><li><strong>Review-Rückkanal</strong> Befunde aus Prüfstand landen direkt an der passenden Aufgabe.</li><li><strong>Verschlüsselte Zugänge</strong> Persönliche Tokens für GitHub, GitLab, Jira und andere Dienste werden verschlüsselt gespeichert.</li></ul>
+  </section>
+
+  <section class="layer" aria-labelledby="zusammen">
+    <h2 id="zusammen">Wie es mit den anderen zusammenspielt</h2>
+    <div class="io">
+      <div><h3>Bekommt von</h3><ul class="links"><li><a class="chip chain-liefer" href="speclab.html">SpecLab</a> Freigegebene Specs im Format <code>factory-spec/v1</code>.</li><li><a class="chip chain-liefer" href="pruefstand.html">Prüfstand</a> Review-Befunde zu einer Aufgabe.</li><li><a class="chip chain-wissen" href="company-brain.html">company-brain</a> Projektwissen als Kontext für die Agenten.</li><li><a class="chip chain-regeln" href="company-mcp.html">company-mcp</a> Geprüfte Skills für die Agenten.</li></ul></div>
+      <div><h3>Gibt weiter an</h3><ul class="links"><li><a class="chip chain-liefer" href="pruefstand.html">Prüfstand</a> Diffs und Pull Requests zur Prüfung.</li><li><a class="chip chain-regeln" href="company-mcp.html">company-mcp</a> Ereignisse wie <code>task.created</code>, <code>task.done</code> und <code>merge.approved</code> für den Nachweis.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="layer layer-tech" aria-labelledby="technik">
+    <h2 id="technik">Für Entwicklerinnen und Entwickler</h2>
+    <p>Eine Electron-App mit React-Oberfläche spricht mit einem Spring-Boot-Backend. Das Backend steuert die Agenten, speichert Aufgaben, Sprints und Dokumente in PostgreSQL und nutzt pgvector für die Dokumentensuche. Die Anbindung an Versionsverwaltung und Wissensquellen läuft je Anbieter über eigene Adapter.</p>
+    <div class="tech-grid">
+      <div>
+        <h3>Technik</h3>
+        <ul class="stack"><li>Electron 45 als Desktop-Hülle</li><li>React 19, TypeScript, Vite, Tailwind, Zustand</li><li>Java 25, Spring Boot 4.2</li><li>Spring Security mit JWT</li><li>PostgreSQL 16 mit pgvector</li></ul>
+      </div>
+      <div>
+        <h3>Schnellstart</h3>
+        <pre><code>cp .env.example .env   # JWT_SECRET, ENCRYPTION_KEY, ANTHROPIC_API_KEY, OPENROUTER_API_KEY, DB_PASSWORD
+docker compose up -d postgres
+cd backend &amp;&amp; ./mvnw spring-boot:run
+cd frontend &amp;&amp; npm install &amp;&amp; npm run dev</code></pre>
+        <p class="muted">Voraussetzungen: Docker Desktop, Java 25, Node.js 20. Die App öffnet sich als Desktop-Fenster mit einem Einrichtungsassistenten.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="layer" aria-labelledby="stand">
+    <h2 id="stand">Stand und Grenzen</h2>
+    <p><span class="status status-lokal">Funktionsfähig, lokal geprüft</span> Board, Agenten, Sprints, Spec-Import und Pull-Request-Erzeugung sind umgesetzt und getestet; der Ende-zu-Ende-Lauf mit SpecLab und Prüfstand ist lokal belegt.</p>
+    <ul class="limits"><li>Skills aus company-mcp fließen noch nicht automatisch in die Agenten-Prompts ein.</li><li>Das Übergabeformat mit Prüfstand ist noch nicht in einem Live-Betrieb geprüft.</li></ul>
+  </section>
+
+  <section class="repo-box" aria-labelledby="mitmachen">
+    <h2 id="mitmachen">Quellcode</h2>
+    <p>Der vollständige Code, die Dokumentation und die Tests liegen offen auf GitHub unter <a href="https://github.com/Arnold1307/ACTOR">Arnold1307/ACTOR</a>.</p>
+  </section>
+
+  <nav class="pager" aria-label="Weitere Projekte">
+    <a href="speclab.html"><span>Vorheriges Projekt</span> SpecLab</a>
+    <a href="pruefstand.html"><span>Nächstes Projekt</span> Prüfstand</a>
+  </nav>
+</article>
+
+</main>
+<footer class="foot">
+  <p>Arnold Krieger. Stand Dezember 2026. Alle Projekte sind Open Source auf GitHub.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>company-brain: SDLC-Werkzeugkette</title>
+<meta name="description" content="Merkt, wenn Doku und Code auseinanderlaufen, und macht Projektwissen für Menschen und Agenten nutzbar.">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="masthead">
+  <a class="brand" href="../index.html">SDLC-Werkzeugkette</a>
+  <nav aria-label="Hauptnavigation">
+    <a href="../index.html#weg">Der Weg</a>
+    <a href="../index.html#projekte">Projekte</a>
+    <a href="../index.html#begriffe">Begriffe</a>
+  </nav>
+</header>
+<main id="inhalt">
+
+<article class="detail chain-wissen">
+  <header class="detail-head">
+    <p class="crumbs"><a href="../index.html#projekte">Alle Projekte</a> <span aria-hidden="true">/</span> <a href="../index.html#kette-wissen">Wissens-Kette</a></p>
+    <h1>company-brain</h1>
+    <p class="lead">Merkt, wenn Doku und Code auseinanderlaufen, und macht Projektwissen für Menschen und Agenten nutzbar.</p>
+    <p class="head-actions">
+      <a class="button" href="https://github.com/Arnold1307/company-brain">Code auf GitHub ansehen</a>
+      <span class="status status-lokal">Funktionsfähig, lokal geprüft</span>
+    </p>
+  </header>
+
+  <nav class="mini-route" aria-label="Wo das Projekt im Ablauf steht">
+    <ol class="route" aria-label="Der Weg einer Anforderung">
+    <li class="station">
+      <span class="station-no" aria-hidden="true">1</span>
+      <span class="station-step">Anforderung klären</span>
+      <a class="station-name" href="../projekte/speclab.html">SpecLab</a>
+      
+      <p class="station-text">Aus einem Wunsch wird eine geprüfte, freigegebene Spezifikation.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">2</span>
+      <span class="station-step">Umsetzen</span>
+      <a class="station-name" href="../projekte/actor.html">ACTOR</a>
+      
+      <p class="station-text">KI-Agenten und Menschen setzen die Spec in Aufgaben und Code um.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">3</span>
+      <span class="station-step">Prüfen</span>
+      <a class="station-name" href="../projekte/pruefstand.html">Prüfstand</a>
+      
+      <p class="station-text">Jede Code-Änderung wird gegen Spec, Regeln und Geheimnisse geprüft.</p>
+    </li>
+    <li class="station is-here">
+      <span class="station-no" aria-hidden="true">4</span>
+      <span class="station-step">Wissen festhalten</span>
+      <a class="station-name" href="../projekte/company-brain.html" aria-current="page">company-brain</a>
+      
+      <p class="station-text">Was sich geändert hat, landet im Projektwissen, mit Verweis auf die Spec.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">5</span>
+      <span class="station-step">Belegen</span>
+      <a class="station-name" href="../projekte/company-mcp.html">company-mcp</a>
+      
+      <p class="station-text">Am Ende steht ein Nachweis: welche Spec, welches Modell, welche Kosten, wer freigegeben hat.</p>
+    </li>
+  </ol>
+    <p class="support">Daneben: <a class="chip chain-lernen" href="../projekte/ai-learning.html">ai-learning</a> macht aus Specs Lerneinheiten. <a class="chip chain-klammer" href="../projekte/sdlc-contracts.html">sdlc-contracts</a> und <a class="chip chain-klammer" href="../projekte/sdlc-plattform.html">sdlc-plattform</a> halten alles zusammen.</p>
+  </nav>
+
+  <section class="layer layer-plain" aria-labelledby="einfach">
+    <h2 id="einfach">In einfachen Worten</h2>
+    <div class="plain-grid">
+      <div>
+        <h3>Was ist das?</h3>
+        <p>company-brain, auch Open Brain genannt, liest die fachlichen Notizen eines Projekts und den zugehörigen Code. Es meldet, wo beides nicht mehr zusammenpasst, und belegt jeden Befund mit einem wörtlichen Zitat. Dazu kommen ein Code-Wiki, ein Wissens-Chat und Agenten, die Fragen an die Wissensbasis stellen.</p>
+        <h3>Welches Problem löst es?</h3>
+        <p>Doku veraltet leise. Was im Wiki steht, stimmt irgendwann nicht mehr mit dem Code überein, und niemand merkt es, bis ein neues Teammitglied oder ein KI-Agent darauf hereinfällt. company-brain macht diese Abweichungen sichtbar und lässt Änderungen an der Doku nur als Vorschlag zu, den ein Mensch freigibt.</p>
+      </div>
+      <aside>
+        <h3>Für wen?</h3>
+        <ul class="audience"><li>Entwickler, die Projektwissen suchen</li><li>Fachbereiche, die ihre Doku pflegen</li><li>Verantwortliche für Go-live</li><li>KI-Agenten, die Kontext brauchen</li></ul>
+      </aside>
+    </div>
+    <figure class="example">
+      <figcaption>Ein Beispiel</figcaption>
+      <p>In der fachlichen Doku steht: „Stornierungen sind bis 24 Stunden nach Bestellung möglich.“ Im Code gilt aber „bis zum Versand“. company-brain meldet den Widerspruch mit beiden Zitaten. Statt die Doku still zu ändern, schlägt es eine Korrektur als Merge Request vor; die Fachabteilung gibt frei. Vor dem Go-live warnt es zusätzlich, dass die Änderung bald live geht.</p>
+    </figure>
+  </section>
+
+  <section class="layer" aria-labelledby="kann">
+    <h2 id="kann">Was es kann</h2>
+    <ul class="caps"><li><strong>Drift-Prüfung</strong> Vergleicht fachliche Notizen mit Code-Projekten. Befunde ohne prüfbares Zitat werden verworfen.</li><li><strong>Vorschläge statt Überschreiben</strong> Änderungen an der Doku gehen immer über Branch und Merge Request mit menschlicher Freigabe.</li><li><strong>Live-Status und Go-live-Warnung</strong> Zeigt, ob eine Änderung schon live ist, und warnt vor dem Go-live, ohne selbst zu entscheiden.</li><li><strong>Code-Wiki</strong> Commit-genaue Verweise auf Wiki-Seiten und Wiki-Seiten zu Änderungen mit Bezug zur Spec.</li><li><strong>Prüfung von Merge Requests</strong> Prüft eine Änderung gegen gefundene Specs und Fachnotizen und meldet nur belegte Widersprüche.</li><li><strong>Doku aus Code</strong> Erzeugt technische Doku, Specs oder Änderungserklärungen direkt aus dem Code. Geheimnisse werden vorher maskiert, manuell gepflegte Notizen nie überschrieben.</li><li><strong>Wissens-Chat</strong> Chat mit sichtbarer Kontext-Anzeige, gespeicherten Kontext-Sammlungen und durchsuchbaren Uploads inklusive PDFs.</li><li><strong>Agenten und MCP</strong> Agenten laufen manuell, nach Zeitplan oder per signiertem Webhook. Über MCP können KI-Werkzeuge das Wissen lesend abrufen.</li></ul>
+  </section>
+
+  <section class="layer" aria-labelledby="zusammen">
+    <h2 id="zusammen">Wie es mit den anderen zusammenspielt</h2>
+    <div class="io">
+      <div><h3>Bekommt von</h3><ul class="links"><li><a class="chip chain-liefer" href="actor.html">ACTOR</a> Merges, zu denen eine Wiki-Seite entsteht.</li><li><a class="chip chain-liefer" href="pruefstand.html">Prüfstand</a> Anfragen zur Prüfung einer Änderung gegen das Projektwissen.</li><li><a class="chip chain-klammer" href="sdlc-plattform.html">sdlc-plattform</a> Wiki-Seiten mit Spec-Bezug aus dem Ende-zu-Ende-Lauf.</li></ul></div>
+      <div><h3>Gibt weiter an</h3><ul class="links"><li><a class="chip chain-liefer" href="actor.html">ACTOR</a> Projektwissen als Kontext für Agenten.</li><li><a class="chip chain-liefer" href="pruefstand.html">Prüfstand</a> Prüfergebnis zu einer Änderung.</li><li><a class="chip chain-regeln" href="company-mcp.html">company-mcp</a> Ereignis <code>wiki.updated</code> für den Nachweis.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="layer layer-tech" aria-labelledby="technik">
+    <h2 id="technik">Für Entwicklerinnen und Entwickler</h2>
+    <p>Ein modularer Monolith: Jedes Fachgebiet (Katalog, Drift, Vorschläge, Wiki, Review, Doku, Chat, Agenten, MCP und andere) ist ein eigenes Modul mit klaren Grenzen. Jede Leseoperation braucht einen Berechtigungsnachweis (<code>AccessScope</code>), der direkt in der Datenbankabfrage filtert. Wer in GitLab etwas nicht sehen darf, sieht es auch in company-brain nicht.</p>
+    <div class="tech-grid">
+      <div>
+        <h3>Technik</h3>
+        <ul class="stack"><li>Java 25, Spring Boot 4.2, Spring Modulith, Spring AI</li><li>PostgreSQL 17 mit pgvector</li><li>React 19, TypeScript, Vite</li><li>Apache PDFBox für PDF-Text</li><li>GitLab als Quelle für Doku und Code</li></ul>
+      </div>
+      <div>
+        <h3>Schnellstart</h3>
+        <pre><code>docker compose up -d --build
+# http://localhost:8080 öffnen und den Einrichtungscode eingeben:
+docker compose logs app</code></pre>
+        <p class="muted">Die Ersteinrichtung läuft im Browser: Admin-Konto, GitLab-Zugang, Quellen, KI-Test.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="layer" aria-labelledby="stand">
+    <h2 id="stand">Stand und Grenzen</h2>
+    <p><span class="status status-lokal">Funktionsfähig, lokal geprüft</span> Umfangreich umgesetzt und mit Unit- und Integrationstests abgedeckt. Ersetzt zwei frühere Projekte (ein Code-Wiki und einen Kontext-Chat), die archiviert sind.</p>
+    <ul class="limits"><li>Ein Export von Auswertungsdaten wartet auf eine Datenschutzentscheidung.</li><li>Als Quelle ist derzeit GitLab angebunden.</li></ul>
+  </section>
+
+  <section class="repo-box" aria-labelledby="mitmachen">
+    <h2 id="mitmachen">Quellcode</h2>
+    <p>Der vollständige Code, die Dokumentation und die Tests liegen offen auf GitHub unter <a href="https://github.com/Arnold1307/company-brain">Arnold1307/company-brain</a>.</p>
+  </section>
+
+  <nav class="pager" aria-label="Weitere Projekte">
+    <a href="pruefstand.html"><span>Vorheriges Projekt</span> Prüfstand</a>
+    <a href="company-mcp.html"><span>Nächstes Projekt</span> company-mcp</a>
+  </nav>
+</article>
+
+</main>
+<footer class="foot">
+  <p>Arnold Krieger. Stand Dezember 2026. Alle Projekte sind Open Source auf GitHub.</p>
+</footer>
+</body>
+</html>

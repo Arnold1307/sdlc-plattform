@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sdlc-plattform: SDLC-Werkzeugkette</title>
+<meta name="description" content="Der Plan über allem und der Beweis, dass die Kette von Anfang bis Ende funktioniert.">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="masthead">
+  <a class="brand" href="../index.html">SDLC-Werkzeugkette</a>
+  <nav aria-label="Hauptnavigation">
+    <a href="../index.html#weg">Der Weg</a>
+    <a href="../index.html#projekte">Projekte</a>
+    <a href="../index.html#begriffe">Begriffe</a>
+  </nav>
+</header>
+<main id="inhalt">
+
+<article class="detail chain-klammer">
+  <header class="detail-head">
+    <p class="crumbs"><a href="../index.html#projekte">Alle Projekte</a> <span aria-hidden="true">/</span> <a href="../index.html#kette-klammer">Klammer</a></p>
+    <h1>sdlc-plattform</h1>
+    <p class="lead">Der Plan über allem und der Beweis, dass die Kette von Anfang bis Ende funktioniert.</p>
+    <p class="head-actions">
+      <a class="button" href="https://github.com/Arnold1307/sdlc-plattform">Code auf GitHub ansehen</a>
+      <span class="status status-plan">Planung und Referenz</span>
+    </p>
+  </header>
+
+  <nav class="mini-route" aria-label="Wo das Projekt im Ablauf steht">
+    <ol class="route" aria-label="Der Weg einer Anforderung">
+    <li class="station">
+      <span class="station-no" aria-hidden="true">1</span>
+      <span class="station-step">Anforderung klären</span>
+      <a class="station-name" href="../projekte/speclab.html">SpecLab</a>
+      
+      <p class="station-text">Aus einem Wunsch wird eine geprüfte, freigegebene Spezifikation.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">2</span>
+      <span class="station-step">Umsetzen</span>
+      <a class="station-name" href="../projekte/actor.html">ACTOR</a>
+      
+      <p class="station-text">KI-Agenten und Menschen setzen die Spec in Aufgaben und Code um.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">3</span>
+      <span class="station-step">Prüfen</span>
+      <a class="station-name" href="../projekte/pruefstand.html">Prüfstand</a>
+      
+      <p class="station-text">Jede Code-Änderung wird gegen Spec, Regeln und Geheimnisse geprüft.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">4</span>
+      <span class="station-step">Wissen festhalten</span>
+      <a class="station-name" href="../projekte/company-brain.html">company-brain</a>
+      
+      <p class="station-text">Was sich geändert hat, landet im Projektwissen, mit Verweis auf die Spec.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">5</span>
+      <span class="station-step">Belegen</span>
+      <a class="station-name" href="../projekte/company-mcp.html">company-mcp</a>
+      
+      <p class="station-text">Am Ende steht ein Nachweis: welche Spec, welches Modell, welche Kosten, wer freigegeben hat.</p>
+    </li>
+  </ol>
+    <p class="support">Daneben: <a class="chip chain-lernen" href="../projekte/ai-learning.html">ai-learning</a> macht aus Specs Lerneinheiten. <a class="chip chain-klammer" href="../projekte/sdlc-contracts.html">sdlc-contracts</a> und <a class="chip chain-klammer" href="../projekte/sdlc-plattform.html" aria-current="page">sdlc-plattform</a> halten alles zusammen.</p>
+  </nav>
+
+  <section class="layer layer-plain" aria-labelledby="einfach">
+    <h2 id="einfach">In einfachen Worten</h2>
+    <div class="plain-grid">
+      <div>
+        <h3>Was ist das?</h3>
+        <p>sdlc-plattform enthält keine eigene Anwendung, sondern das, was zwischen den Projekten liegt: Specs für 23 Arbeitsbereiche, Architekturentscheidungen, einen Ende-zu-Ende-Lauf durch alle Werkzeuge (den Golden Path) und einen lokalen Stack, mit dem man Spuren, Metriken und Logs aller Dienste sieht.</p>
+        <h3>Welches Problem löst es?</h3>
+        <p>Acht einzelne Projekte ergeben noch keine Werkzeugkette. Jemand muss festhalten, wer wofür zuständig ist, in welcher Reihenfolge gebaut wird, und regelmäßig beweisen, dass eine Spec wirklich von SpecLab bis zum Nachweis durchläuft. Genau das leistet dieses Repo.</p>
+      </div>
+      <aside>
+        <h3>Für wen?</h3>
+        <ul class="audience"><li>Alle, die das Gesamtbild verstehen wollen</li><li>Architektur und Plattform-Team</li><li>Betrieb und Bereitschaft</li></ul>
+      </aside>
+    </div>
+    <figure class="example">
+      <figcaption>Ein Beispiel</figcaption>
+      <p>Der Golden Path startet SpecLab, ACTOR und company-brain in Containern und spielt die Stornierungs-Spec durch: Freigabe, Import, Diff, Prüfung, Review-Rückkanal, Merge, Wiki-Seite, Release. Im Tracing-Dashboard sieht man den Weg als eine zusammenhängende Spur über alle Dienste.</p>
+    </figure>
+  </section>
+
+  <section class="layer" aria-labelledby="kann">
+    <h2 id="kann">Was es kann</h2>
+    <ul class="caps"><li><strong>Produktkarte</strong> Pro Nutzeraufgabe genau ein führendes Produkt. Damit ist klar, wer wofür zuständig ist.</li><li><strong>Specs für 23 Arbeitsbereiche</strong> Jeder Bereich mit Problem, Ziel, Anforderungen, Akzeptanzkriterien, Nicht-Zielen und Aufgabenliste.</li><li><strong>Architekturentscheidungen</strong> Festgehaltene Entscheidungen (ADRs), etwa welches System bei Skills führend ist.</li><li><strong>Golden Path</strong> Ein reproduzierbarer Ende-zu-Ende-Lauf durch alle Werkzeuge mit Protokoll und Schema-Prüfung.</li><li><strong>Observability-Stack</strong> OpenTelemetry, Tempo, Prometheus, Loki und Grafana lokal, mit Service-Zielen, Alarmregeln, Dashboards und Runbooks.</li><li><strong>Dienstkatalog</strong> Ein maschinenlesbarer Katalog aller Projekte mit Rolle, Technik, Verträgen und Ereignissen, mit eigener Prüfung.</li><li><strong>Vorlagen</strong> Wiederverwendbare Workflows für Tests, Sicherheitsscans und Auslieferung.</li><li><strong>Übersichtsseite</strong> Diese Website: eine statische Erklärung aller Projekte, gebaut aus <code>site/content.py</code>.</li></ul>
+  </section>
+
+  <section class="layer" aria-labelledby="zusammen">
+    <h2 id="zusammen">Wie es mit den anderen zusammenspielt</h2>
+    <div class="io">
+      <div><h3>Bekommt von</h3><ul class="links"><li><a class="chip chain-klammer" href="sdlc-contracts.html">sdlc-contracts</a> Formate und Ereignisse, gegen die der Golden Path prüft.</li></ul></div>
+      <div><h3>Gibt weiter an</h3><ul class="links"><li><a class="chip chain-wissen" href="company-brain.html">company-brain</a> Wiki-Seiten mit Spec-Bezug aus dem Golden Path.</li><li><a class="chip chain-regeln" href="company-mcp.html">company-mcp</a> Test-, Release- und Alarm-Ereignisse.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="layer layer-tech" aria-labelledby="technik">
+    <h2 id="technik">Für Entwicklerinnen und Entwickler</h2>
+    <p>Ein Dokumentations- und Betriebs-Repo: <code>specs/</code> und <code>tasks/</code> beschreiben die Arbeit, <code>adr/</code> die Entscheidungen, <code>golden-path/</code> den Ende-zu-Ende-Lauf, <code>observability/</code> den Überwachungs-Stack, <code>catalog.yaml</code> den Dienstkatalog, <code>site/</code> diese Übersichtsseite. Einstieg für das Gesamtbild sind <code>PRODUKTKARTE.md</code> und <code>PROJEKTUEBERSICHT.md</code>.</p>
+    <div class="tech-grid">
+      <div>
+        <h3>Technik</h3>
+        <ul class="stack"><li>Markdown für Specs und Entscheidungen</li><li>Python für Golden Path und Prüfskripte</li><li>Docker Compose</li><li>OpenTelemetry, Tempo, Prometheus, Loki, Grafana</li></ul>
+      </div>
+      <div>
+        <h3>Schnellstart</h3>
+        <pre><code>cd golden-path
+Copy-Item .env.example .env
+docker compose --env-file .env up -d --build --wait
+python run.py --check-only</code></pre>
+        <p class="muted">Die einzelnen Schritte lassen sich auch getrennt starten, Details in <code>golden-path/README.md</code> und <code>golden-path/VORFUEHRUNG.md</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="layer" aria-labelledby="stand">
+    <h2 id="stand">Stand und Grenzen</h2>
+    <p><span class="status status-plan">Planung und Referenz</span> Der Golden Path läuft lokal von der Spec bis zum Release, der Observability-Stack ist lokal nachgewiesen.</p>
+    <ul class="limits"><li>Der Golden Path ist noch nicht in einer echten CI gelaufen.</li><li>Ein echtes Deployment mit Rollback in eine Zielumgebung steht aus.</li></ul>
+  </section>
+
+  <section class="repo-box" aria-labelledby="mitmachen">
+    <h2 id="mitmachen">Quellcode</h2>
+    <p>Der vollständige Code, die Dokumentation und die Tests liegen offen auf GitHub unter <a href="https://github.com/Arnold1307/sdlc-plattform">Arnold1307/sdlc-plattform</a>.</p>
+  </section>
+
+  <nav class="pager" aria-label="Weitere Projekte">
+    <a href="sdlc-contracts.html"><span>Vorheriges Projekt</span> sdlc-contracts</a>
+    <a href="speclab.html"><span>Nächstes Projekt</span> SpecLab</a>
+  </nav>
+</article>
+
+</main>
+<footer class="foot">
+  <p>Arnold Krieger. Stand Dezember 2026. Alle Projekte sind Open Source auf GitHub.</p>
+</footer>
+</body>
+</html>
