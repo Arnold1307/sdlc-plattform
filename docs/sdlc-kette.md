@@ -1,0 +1,199 @@
+# Die durchgehende SDLC-Kette
+
+Stand: 12.12.2026 · Status: **Entwurf zur Freigabe** · Entscheidung: [ADR-005](../adr/ADR-005-phasenprojekte.md) · Übersicht: [PROJEKTUEBERSICHT.md](../PROJEKTUEBERSICHT.md)
+
+Dieses Dokument legt fest, wie eine Anforderung von der Idee bis zum Betrieb und zurück durch die Projekte läuft: welche Kennung sie trägt, welches Projekt an welcher Stelle führt, welches Ereignis eine Übergabe belegt und welches Gate wer entscheidet. Die zehn Phasenprojekte vom 12.12.2026 (Radar, Bauplan, Werkbank, Testfeld, Schild, Rampe, Leitstand, Einsatz, Pegel, Pforte) schließen die Lücken aus Abschnitt 4 der Projektübersicht. Ihre Specs verweisen auf dieses Dokument und dürfen ihm nicht widersprechen.
+
+## 1 Grundsätze
+
+1. **Ein Projekt, eine Aufgabe.** Jedes Projekt führt genau eine Phase oder einen Querschnitt. Ein Projekt liefert anderen Projekten nur über Verträge aus `sdlc-contracts` oder über dokumentierte APIs zu, nie über gemeinsame Datenbanken.
+2. **Eine Wahrheit je Sache.** Ereignisse speichert nur company-mcp, Wissen nur company-brain, Skills nur company-mcp, Specs nur SpecLab, Aufgaben nur ACTOR. Neue Projekte bauen keinen zweiten Ereignisspeicher, kein zweites Wiki und kein zweites Budget (ADR-001, ADR-003).
+3. **Integrieren vor Bauen.** Wo ein gepflegtes Open-Source-Werkzeug die Aufgabe löst (z. B. Sloth, Dependency-Track, flagd, Structurizr), wird es eingebunden. Eigenbau nur für den Klebstoff zur Kette: Kennungen, Ereignisse, Gates und Nachweis.
+4. **Alles als Code, Freigabe per Review.** Entscheidungen, Ausnahmen, Umgebungszustände, Service-Ziele und Bereitschaftspläne liegen versioniert im Repo. Eine Freigabe ist ein gemergter Pull Request mit Pflicht-Reviewern (CODEOWNERS). Eine eigene Freigabe-Oberfläche entsteht nur, wo Nicht-Entwickler entscheiden (Radar, Einsatz).
+5. **Lokal gleich CI.** Jeder Pipeline-Schritt ist ein lokal ausführbarer Befehl; die CI-Datei ruft ihn nur auf. Damit bleibt die Kette prüfbar, auch wenn GitHub Actions blockiert ist (Billing-Sperre seit 25.11.2026).
+6. **Arbeitsstatus, Entscheidung und Nachweis getrennt** (Spec `20-rollenkontrollen-status-und-ereignisse.md`). Ein Agent oder Dienstkonto trifft keine menschliche Freigabe.
+
+## 2 Die Kette auf einen Blick
+
+```mermaid
+flowchart LR
+  RA[Radar<br/>Idee & Priorität] -- idea.accepted --> SL[SpecLab<br/>Spec, Gate 1]
+  SL -- spec.approved --> BP[Bauplan<br/>Design, ADR, Bedrohungsmodell]
+  BP -- design.approved --> AC[ACTOR<br/>Umsetzung]
+  SL -- factory-spec/v1 --> AC
+  AC <-- review.* --> PR[Prüfstand<br/>Review]
+  AC -- merge.approved --> WB[Werkbank<br/>Build & CI]
+  WB -- ruft Stufen auf --> TF[Testfeld<br/>Tests & Testdaten]
+  WB -- ruft Scans auf --> SH[Schild<br/>Sicherheit & Lieferkette]
+  WB -- build.completed --> RP[Rampe<br/>Release & Deploy]
+  TF -- test.completed --> RP
+  SH -- security.gate_evaluated --> RP
+  SL -- Gate 3 --> RP
+  RP -- release.deployed --> LS[Leitstand<br/>SLO, Alarm, Bereitschaft]
+  LS -- Fehlerbudget --> RP
+  LS -- alert.firing --> EI[Einsatz<br/>Incident & Nachbetrachtung]
+  SH -- vulnerability.detected --> EI
+  EI -- incident.closed --> MCP[company-mcp<br/>Regelvorschlag]
+  EI -- incident.closed --> AL[ai-learning<br/>Lerneinheit]
+  EI -- incident.closed --> SL
+  EI -- Folgeidee --> RA
+  MCP[(company-mcp<br/>Ereignisspeicher & Nachweis)]
+  PE[Pegel<br/>Wirkung, DORA] -. liest Ereignisse .-> MCP
+  PF[Pforte<br/>Identität & Zugang] -. Tokens für alle .-> RA & SL & BP & AC & RP & EI
+  CB[company-brain<br/>Wissen] -. Kontext .-> BP & AC & PR & EI
+```
+
+Alle Projekte senden ihre Ereignisse als `sdlc-event/v1` an den Ereignisspeicher von company-mcp. Daraus entstehen der Nachweis pro Release (company-mcp) und die Kennzahlen (Pegel).
+
+## 3 Phasen, Führung und Abgrenzung
+
+| # | Phase | Führendes Projekt | Macht | Macht ausdrücklich nicht |
+|---|---|---|---|---|
+| 0 | Idee, Bedarf, Priorisierung | **Radar** (neu) | Ideen und Rückmeldungen annehmen, bündeln, bewerten (RICE/WSJF), an SpecLab übergeben | Keine Specs, keine Aufgaben, keine Roadmap-Software |
+| 1 | Anforderung und Spec | SpecLab | Spec mit Kriterien, Gates 1–3, Export `factory-spec/v1` | Kein Design, keine Priorisierung über Projekte |
+| 2 | Architektur und Design | **Bauplan** (neu) | Design-Dossier, ADR-Register, C4-Modell, Bedrohungsmodell, Fitness-Funktionen, Design-Freigabe | Keine Anforderungen, kein Modellierungseditor, kein Code-Wissen (company-brain) |
+| 3 | Umsetzung | ACTOR | Aufgaben, Agenten, Merge-Freigabe | Kein Build, kein Deploy |
+| 4 | Code-Review | Prüfstand | Diff gegen Spec, Regeln, ADRs prüfen (read-only) | Kein blockierendes Sicherheits-Gate (Schild), keine Testausführung |
+| 5 | Build und CI | **Werkbank** (neu) | Pipeline-Gerüst, Toolchains, Images, SBOM-Erzeugung, Provenance (SLSA), lokale CI | Keine Testsemantik (Testfeld), keine Sicherheitsbewertung (Schild), kein Deploy (Rampe) |
+| 6 | Testausführung, Testdaten | **Testfeld** (neu) | Teststufen, ephemere Testumgebungen, synthetische Testdaten, Kriterien-Belege, Flaky-Quarantäne | Keine Deploy-Umgebungen (Rampe), kein Review |
+| 7 | Sicherheit und Lieferkette | **Schild** (neu) | SAST/SCA/Secrets/Container/IaC/DAST, Richtlinien, Ausnahmen (VEX), Schwachstellen nach dem Release, CRA-Meldepflichten | Kein Bedrohungsmodell (Bauplan), kein Pen-Test-Ersatz |
+| 8 | Auslieferung und Umgebungen | **Rampe** (neu) | Umgebungen als Code, Promotion per Digest, Deploy-Richtlinie, Rollback, Feature-Flags, `release.deployed` | Keine fachliche Freigabe (SpecLab Gate 3), kein Nachweis (company-mcp) |
+| 9 | Release-Nachweis | company-mcp | Ereignisspeicher, Nachweis `sdlc-evidence/v1` | Keine Ereignisauswertung für Kennzahlen (Pegel) |
+| 10 | Betrieb, Alarm, Bereitschaft | **Leitstand** (neu) | SLO als Code, Burn-Rate-Alarme, Dashboards, Prober, Bereitschaftsplan, Fehlerbudget, Backup-Probe | Kein Incident-Ablauf (Einsatz) |
+| 11 | Incident und Lernen | **Einsatz** (neu) | Incident-Lebenszyklus, Zeitleiste, Nachbetrachtung, Maßnahmen, Rückkanal | Keine Alarmregeln (Leitstand), keine Regel-Freigabe (company-mcp) |
+| 12 | Wirkung messen | **Pegel** (neu) | DORA (5 Kennzahlen), SDLC-Kennzahlen K-1…K-9, KI-Wirkung, Monatsbericht | Kein eigener Ereignisspeicher, keine Personenbewertung |
+| Q | Identität und Zugang | **Pforte** (neu) | SSO, Dienstidentitäten, App-Rollen, CI-Föderation, Geheimnisrotation, Rezertifizierung | Kein eigener Identity Provider, keine Feinrechte in Anwendungen |
+| Q | Wissen | company-brain | Code-Wiki, Fachwissen, Drift, `/mcp` | – |
+| Q | Regeln, Skills, KI-Gateway | company-mcp | Skills, Gateway, Budget | – |
+| Q | Befähigung | ai-learning | Lerneinheiten aus Specs und Incidents | – |
+| Q | Formate, Plan | sdlc-contracts, sdlc-plattform | Verträge; übergreifende Specs, Golden Path, Katalog, Übersicht | sdlc-plattform gibt Workflows und Observability an die Phasenprojekte ab (Abschnitt 7) |
+
+## 4 Kennungen (Korrelation über die Kette)
+
+Jede Kennung hat genau einen Erzeuger. Alle anderen Projekte übernehmen sie unverändert.
+
+| Kennung | Format | Erzeuger | Getragen in |
+|---|---|---|---|
+| `idea_ref` | `IDEA-<nr>` | Radar | `idea.accepted`, Spec-Metadaten in SpecLab |
+| `spec_ref` | Objekt `{ref, version, checksum}` (`sdlc-event/v1`) | SpecLab | Umschlag aller Folgeereignisse |
+| `design_ref` | `DES-<produkt>-<nr>@<version>` | Bauplan | `design.approved`, Aufgaben in ACTOR, Nachweis |
+| `adr_id` | im Repo `ADR-<NNN>` (Muster aus `factory-spec/v1` 2.1.0, `^ADR-[0-9]+$`); global `<produkt>/ADR-<NNN>` | Bauplan-Register (Datei im Produkt-Repo) | Design-Dossier, Prüfstand-Hinweise |
+| `task_ref` | ACTOR-Aufgaben-ID | ACTOR | `task.*`, `merge.approved` |
+| `commit` | Git-SHA | Git | Build, Test, Release |
+| `artifact_digest` | `sha256:<64 hex>` | Werkbank | Build, Scan, Release, Deploy. **Die zentrale Artefaktkennung.** |
+| `test_run_id` | UUID | Testfeld | `test.completed` |
+| `exception_id` | `EXC-<produkt>-<nr>` (OpenVEX-Eintrag) | Schild | `security.gate_evaluated`, Nachweis |
+| `release_id` | `<dienst>@<semver>`, z. B. `shop-backend@1.4.0` | Rampe | `release.*`, Nachweis. **Übergang:** Fixtures und Nachweis-API nutzen heute nur `v1.4.0`; das ist bei mehreren Diensten mehrdeutig und `release.deployed` hat kein Dienstfeld. company-mcp nimmt beide Formen an; die Form ohne Dienst gilt als veraltet und wird mit sdlc-contracts 3.0.0 abgelehnt. In URLs wird `@` als `%40` kodiert. |
+| `deployment_id` | UUID | Rampe | `release.deployed`, Leitstand-Markierung |
+| `slo_id` | `<dienst>/<ziel>` | Leitstand | Alarme, Fehlerbudget |
+| `incident_id` | `INC-<jahr>-<nr>` | Einsatz | `incident.*`, Rückkanal |
+| `trace_id` | W3C, 32 hex | erster Dienst im Ablauf | jedes Ereignis |
+
+## 5 Gates und Entscheider
+
+| Gate | Wo | Wer entscheidet (Rolle) | Eingaben | Ergebnisereignis |
+|---|---|---|---|---|
+| G0 Idee angenommen | Radar | Portfolioverantwortung | Bewertung, Kapazität | `idea.accepted` / `idea.rejected` |
+| G1 Spec freigegeben | SpecLab | PO (+ RE) | Qualitätsampel, Review | `spec.approved` |
+| G1a Design freigegeben | Bauplan (PR-Review) | Architektur oder DEV-Lead; Security, wenn Bedrohungsmodell Pflicht | Dossier, ADRs, Risiken | `design.approved`, `risk.accepted` |
+| G2 Merge | ACTOR | Reviewer (Mensch, nicht Autor) | Prüfstand-Bericht | `merge.approved` |
+| CI-Gates | Werkbank-Pipeline | automatisch | Build, Teststufen, Scans | `build.completed`, `test.completed`, `security.gate_evaluated` |
+| G3 Release fachlich | SpecLab | Release Manager / PO | Spec-Abnahme | Gate-3-API (`GET /api/releases/{version}/gates/3`) |
+| Deploy-Richtlinie | Rampe | automatisch; `production` zusätzlich menschliche Promotion per PR | Provenance verifiziert, Schild-Gate, E2E grün, Gate 3, Fehlerbudget | `release.deployed` / `release.blocked` |
+| Ausnahme Sicherheit | Schild (PR auf VEX-Datei) | Security (Vier-Augen) | Befund, Begründung, Ablaufdatum | `security.exception_granted` |
+| Incident abgeschlossen | Einsatz | Incident Commander | Nachbetrachtung vollständig | `incident.closed`, `postmortem.published` |
+
+## 6 Ereignisse der Kette
+
+### 6.1 Zustellregel
+
+company-mcp **speichert** Ereignisse, verteilt sie aber heute nicht weiter. Damit nicht jedes Projekt mit jedem eine Punkt-zu-Punkt-Verbindung braucht, gilt:
+
+| Art | Beispiel | Weg |
+|---|---|---|
+| **Übergabe mit Annahmepflicht** (der Empfänger übernimmt Verantwortung) | `idea.accepted` → SpecLab, `factory-spec/v1` → ACTOR, Maßnahme → ACTOR | Direkt per HTTP mit Outbox beim Absender und `sdlc-receipt/v1` vom Empfänger |
+| **Beobachtung** (der Empfänger reagiert, übernimmt aber nichts) | `release.deployed` → Leitstand, `incident.closed` → Radar, alles → Pegel | Absender schreibt nur an company-mcp. Empfänger holen ab über den **Ereignis-Feed** `GET /api/v1/events?types=…&after=<cursor>` (neu in company-mcp, paginiert, mandantengebunden, App-Rolle `events.read`) |
+| **Gate-Abfrage zum Zeitpunkt einer Entscheidung** | Rampe fragt Schild, Testfeld, SpecLab, Leitstand | Synchroner API-Aufruf beim Eigentümer der Information; das Ergebnis wird im Ereignis der Entscheidung mitgeschrieben |
+
+Der Feed ist eine Lesestelle, kein Message-Broker. Ein Broker (z. B. NATS, Kafka) wird erst eingeführt, wenn die Latenz des Abrufs (Ziel: unter 60 s) nicht reicht.
+
+### 6.2 Neue Ereignistypen
+
+Bestehende Typen stehen in [`event-registry.md`](event-registry.md). Neu vorgeschlagen (Status **geplant**, Fixture und Payload-Schema zuerst in `sdlc-contracts`, additive Minor-Version):
+
+| Typ | Absender | Hauptempfänger | Pflichtfelder (Payload, Auszug) |
+|---|---|---|---|
+| `idea.accepted` | Radar | SpecLab, company-mcp | `idea_ref`, Titel, Problem, Bewertung, Entscheider |
+| `idea.rejected` | Radar | company-mcp | `idea_ref`, Grund |
+| `design.approved` | Bauplan | ACTOR, Prüfstand, company-mcp | `design_ref`, `spec_ref`, `adr_ids[]`, `threat_model` (vorhanden/Pflicht), Freigebende |
+| `risk.accepted` | Bauplan | company-mcp, Schild | `design_ref`, STRIDE-Kategorie, Risiko, Akzeptiert von, Prüfdatum |
+| `build.completed` | Werkbank | Rampe, Schild, company-mcp | `artifact_digest`, `commit`, Image, SBOM-Ort, Provenance-Ort, SLSA-Stufe |
+| `test.completed` | Testfeld (übernimmt von sdlc-plattform) | Rampe, Prüfstand, company-mcp | besteht |
+| `test.flaky_detected` | Testfeld | ACTOR, Pegel | Test, Repo, Rate, Quarantäne bis |
+| `security.gate_evaluated` | Schild | Rampe, company-mcp | `artifact_digest`, Ergebnis `pass/fail`, Befunde je Schwere, `exception_ids[]` |
+| `security.exception_granted` | Schild | company-mcp | `exception_id`, CVE/Regel, VEX-Status, Ablauf, Freigebende |
+| `vulnerability.detected` | Schild | Einsatz, Rampe, company-mcp | CVE, betroffene `release_id`s, Schwere, aktiv ausgenutzt (KEV) ja/nein |
+| `release.deployed` / `release.rolled_back` | Rampe (übernimmt von sdlc-plattform) | Leitstand, company-mcp | besteht |
+| `release.blocked` | Rampe | company-mcp, ACTOR | `release_id`, Umgebung, verletzte Regel |
+| `slo.budget_exhausted` | Leitstand | Rampe, Einsatz | `slo_id`, verbleibendes Budget, Fenster |
+| `alert.firing` / `alert.resolved` | Leitstand (Alertmanager) | Einsatz, company-mcp | besteht (Empfänger wechselt, Abschnitt 7) |
+| `incident.opened` / `incident.resolved` | Einsatz | Leitstand, Pegel, company-mcp | `incident_id`, Schwere, Dienst, Start, betroffene `deployment_id` |
+| `incident.closed` | company-mcp (aus der Übergabe von Einsatz an den vorhandenen Empfänger `POST /api/v1/incidents/closed`) | Regelvorschlag, ai-learning, SpecLab (Weiterleitung vorhanden), Radar (Feed) | besteht als Entwurf (WS-10 A-1); Empfänger gebaut, Quelle fehlte |
+| `postmortem.published` | Einsatz | company-brain, ai-learning | `incident_id`, Link, Lehren, Maßnahmen |
+| `access.review_completed` | Pforte | company-mcp | Anwendung, Zeitraum, entzogene Rechte |
+
+### 6.3 Vertragsänderungen (sdlc-contracts 2.2.0, additiv)
+
+Geprüft gegen den Stand `sdlc-contracts` 2.1.0 am 12.12.2026. Alle 20 Payload-Schemas sind geschlossen (`additionalProperties: false`). Jedes neue Feld braucht deshalb eine Schemaänderung, bevor ein Sender es nutzt. Eine Minor-Version reicht, solange nur optionale Felder und neue Typen hinzukommen.
+
+| Vertrag | Änderung | Grund |
+|---|---|---|
+| `factory-spec/v1` | optional `idea_ref`, `design_relevant`, `design_ref` | Radar, Bauplan; `## Design` (2.1.0) bleibt die Kurzfassung |
+| `spec-approved.payload` | optional `work_item_id`, `spec_version_id` (sendet SpecLab schon, Schema verbietet sie), `threat_model_required`, `threat_model_present` (wertet company-mcp schon aus) | Sender, Auswerter und Schema sind auseinandergelaufen |
+| `test-completed.payload` | optional `test_run_id`, `artifact_digest`, `counts.quarantined` | Testfeld |
+| `release-deployed.payload` | optional `deployment_id`, `policy`, `flags_active[]`, `spec_refs[]` | Rampe; Aufgaben bleiben in `merged_tasks` |
+| `release-rolled-back.payload` | optional `trigger`, `from_digest`, `to_digest`, `deployment_id` | Rampe |
+| `incident-closed.payload` | optional `follow_up_ideas[]`, `caused_by_deployment`, `deployment_id` | Einsatz, Radar |
+| neue Payload-Schemas | die 15 Typen aus 6.2, jeweils mit gültiger und ungültiger Fixture | Katalog- und Registerregel |
+| neu `sdlc-design/v1` | maschinenlesbares freigegebenes Dossier | Bauplan |
+| `sdlc-evidence/v1` | Lückencodes `DESIGN_NOT_APPROVED`, `PROVENANCE_MISSING`, `SECURITY_GATE_FAILED`, `EXCEPTION_EXPIRED`, `DEPLOYED_WITHOUT_GATE3` | neue Gates |
+| Werte | Umgebungen `dev`/`staging`/`production` (nicht `prod`); Schwere `P1`–`P4`; Teststatus je Test `passed`/`failed`/`skipped`/`flaky` | vorhandene Enums gelten, Phasenprojekte bilden intern ab |
+
+**Senderprüfung (neu, für alle Sender).** Heute validiert niemand Payloads gegen die Schemas. SpecLab sendet Felder, die das Schema verbietet, und company-mcp wertet Felder aus, die kein Sender setzt. Regel: Jeder Sender hat einen Unit-Test, der das erzeugte Ereignis gegen Umschlag- und Payload-Schema aus dem gepinnten `sdlc-contracts`-Paket prüft. company-mcp protokolliert Schemaverstöße beim Empfang als Metrik (`sdlc_event_schema_violations_total{type,source}`). Abgelehnt wird erst ab 3.0.0, damit laufende Sender nicht brechen.
+
+## 7 Was sich in bestehenden Projekten ändert
+
+| Projekt | Änderung | Grund |
+|---|---|---|
+| sdlc-plattform | `.github/workflows/test-stages.yml` → Testfeld; `security.yml`, `dependabot/` → Schild; `deploy.yml`, `deploy/environments/`, `docs/rollback-probe.md` → Rampe; `observability/` → Leitstand; `scripts/adr-register.py` → Bauplan; `docs/dienstidentitaeten.md` → Pforte. Golden Path, Katalog, übergreifende Specs, ADRs des Portfolios und Übersichtsseite bleiben. | Klare Zuständigkeit; sdlc-plattform wird reine Klammer |
+| sdlc-contracts | Neue Ereignis-Fixtures und Payload-Schemas (Abschnitt 6); Vertrag `sdlc-design/v1` (Design-Dossier); neue Lückencodes im Nachweis: `DESIGN_NOT_APPROVED`, `PROVENANCE_MISSING`, `SECURITY_GATE_FAILED`, `EXCEPTION_EXPIRED`, `DEPLOYED_WITHOUT_GATE3` | Neue Übergaben brauchen Verträge |
+| SpecLab | Feld `idea_ref` an der Anforderung; Flag `design_relevant` je Spec (steuert G1a); Hinweis „Incident nach Release“ (WS-10 A-6) | Anschluss Radar, Bauplan, Einsatz |
+| ACTOR | Aufgaben tragen `design_ref`; Übernahme in Umsetzung erst nach `design.approved`, wenn die Spec `design_relevant` ist; `AdrExportService` schreibt nach `docs/adr/` (statt `docs/adrs/`) im MADR-Format als PR; Merge-Commits mit Trailern `Spec-Ref:`/`Task-Ref:`; Aufgabenimport mit Receipt für Maßnahmen (Einsatz), Erinnerungen (Bauplan) und Rotationen (Schild); Kriterientabelle aus Testfeld; K-9-Kurzumfrage (Pegel) | Anschluss Bauplan, Werkbank, Testfeld, Einsatz, Pegel |
+| Prüfstand | Hinweis bei verletzten oder abgelösten ADRs (WS-20 A-5) über `register.json` von Bauplan; Kriterien-Belege über Testfeld-API statt Dateisuche; Schild-SARIF anzeigen; `license_policy.py` zieht zu Schild, `pruefstand-sbom`/`manifest_inventory.py` werden durch die Werkbank-SBOM abgelöst | Keine eigene Test- und Lizenzauswertung |
+| company-mcp | **Ereignis-Feed** `GET /api/v1/events` (WS-24, Voraussetzung für fast alle Phasenprojekte); Alertmanager-Pfad `POST /api/v1/incidents/webhook` geht über Leitstand-Router an Einsatz (Übergangszeit: beide); der **vorhandene WS-10-Empfänger** `POST /api/v1/incidents/closed` (Regelvorschlag, Weiterleitung, Spec-Kandidaten) bleibt und bekommt Einsatz als Quelle; `GET /api/v1/metrics/dora` dient Pegel als Referenz und wird danach abgekündigt; `ServiceTokenGuard` → Pforte-App-Rollen; neue Lückencodes im Nachweis | Ereignisspeicher, Nachweis und Rückkanal bleiben; Führung und Auswertung ziehen um |
+| company-brain | Indiziert ADRs, Design-Dossiers, Runbooks und Nachbetrachtungen als Wissen (lesend) | Wissen bleibt an einer Stelle |
+| ai-learning | Konsumiert `postmortem.published` statt nur `incident.closed` | Lehren mit Kontext |
+
+## 8 Reihenfolge der Einführung
+
+0. **WS-25 Teil A und WS-24:** Erst Ereignisse zuverlässig und richtig machen (Outbox in allen Sendern, richtige freigebende Person in `spec.approved`, Senderprüfung gegen Schemas, Vertrag 2.2.0), dann den Ereignis-Feed in company-mcp bauen. Beides ist klein, aber blockierend: Ohne verlässliche Ereignisse messen Pegel und Nachweis Zufall.
+1. **Pforte M1 und Werkbank M1:** Ohne Dienstidentitäten und lokal laufende Pipeline kann keines der anderen Projekte belastbar senden.
+2. **Testfeld M1, Schild M1:** übernehmen die vorhandenen Workflows aus sdlc-plattform und machen sie lauffähig.
+3. **Rampe M1:** echter `staging`-Deploy per Digest; damit wird `release.deployed` echt (Blocker seit 13.11.).
+4. **Leitstand M1, Einsatz M1:** Übernahme Observability und Incident-Webhook; danach Rückkanal (WS-10).
+5. **Bauplan M1:** Design-Dossier und ADR-Register, sobald `sdlc-contracts` ohnehin erweitert wird.
+6. **Pegel M1:** sobald `release.deployed` und `incident.*` echt sind (sonst misst Pegel Simulationen).
+7. **Radar M1:** zuletzt; bis dahin nimmt SpecLab Anforderungen direkt an.
+
+## 9 Quellen der Recherche (Dezember 2026)
+
+- SLSA und Attestations: [GitHub Docs – Artifact attestations und SLSA Build Level 3 mit wiederverwendbaren Workflows](https://docs.github.com/en/actions/concepts/security/artifact-attestations), [GitHub Blog](https://github.blog/enterprise-software/devsecops/enhance-build-security-and-reach-slsa-level-3-with-github-artifact-attestations/)
+- SLO als Code: [Google SRE Workbook – Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/), [Sloth](https://github.com/slok/sloth)
+- Bereitschaft: [Grafana OnCall OSS, archiviert am 24.03.2026](https://github.com/grafana/oncall); Incident-Orchestrierung: [Netflix Dispatch, archiviert am 03.09.2025](https://github.com/Netflix/dispatch); Nachbetrachtung: [Atlassian Incident Handbook](https://www.atlassian.com/incident-management/handbook/postmortems)
+- Lieferkette: [OWASP Dependency-Track](https://owasp.org/dependencytrack), [DefectDojo](https://github.com/defectdojo/django-defectdojo), [OpenSSF Scorecard](https://github.com/ossf/scorecard)
+- Feature-Flags: [OpenFeature / OFREP](https://openfeature.dev/docs/reference/other-technologies/ofrep/), [OpenFeature Mid-2026 Update](https://openfeature.dev/blog/openfeature-mid-2026-update)
+- Kennzahlen: [DORA 2025 – State of AI-assisted Software Development](https://services.google.com/fh/files/misc/2025_state_of_ai_assisted_software_development.pdf), [RedMonk zu DORA 2025](https://redmonk.com/rstephens/2025/12/18/dora2025/), [Apache DevLake DORA](https://devlake.apache.org/docs/DORA)
+- Identität: [OWASP Workload Identity Federation Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Workload_Identity_Federation_Cheat_Sheet.html), [IETF WIMSE Workload Identity Practices](https://datatracker.ietf.org/doc/html/draft-ietf-wimse-workload-identity-practices-07)
+- Architektur: [Structurizr – Architektur als Code](https://docs.structurizr.com/as-code), [arc42 + C4 Beispiel (docToolchain)](https://github.com/docToolchain/arc42-c4-software-architecture-documentation-example), [Fitness Functions (InfoQ)](https://www.infoq.com/articles/fitness-functions-architecture/), [ArchUnit (Thoughtworks Radar)](https://thoughtworks.com/radar/tools/archunit)
+- Tests: [GitLab Handbook – Flaky tests](https://handbook.gitlab.com/handbook/engineering/testing/flaky-tests), [Trunk Flaky Tests](https://docs.trunk.io/flaky-tests/overview.md)
+- Priorisierung: [Atlassian Product Discovery – Prioritization](https://www.atlassian.com/software/jira/product-discovery/resources/handbook/prioritization)

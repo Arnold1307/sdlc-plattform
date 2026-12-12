@@ -31,10 +31,12 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 | 17 | Freigabe der Eval-Exporte | [Spec](specs/17-eval-datenschutz.md) | [Aufgaben](tasks/17-eval-datenschutz.md) | 1 (Entscheidung), 3 (Nutzung) | blockiert 11 für Realdaten |
 | 18 | Schnitt und Reihenfolge | [Spec](specs/18-schnitt-und-reihenfolge.md) | [Aufgaben](tasks/18-schnitt-und-reihenfolge.md) | **Angenommen** 10.11.2026 | steuert Reihenfolge |
 | 19 | Abnahmefähigkeit und Bedienqualität | [Spec](specs/19-abnahme-und-bedienqualitaet.md) | [Aufgaben](tasks/19-abnahme-und-bedienqualitaet.md) | Entwurf 12.11.2026 | konkretisiert Abnahme von 02/03/05/06/12/13 |
-| 20 | Architektur- und Design-Stufe | [Spec](specs/20-architektur-und-design.md) | [Aufgaben](tasks/20-architektur-und-design.md) | Entwurf 13.11.2026; T6 lokal umgesetzt, übrige geplant | 01, 05, 06 |
-| 21 | Testausführung, Testumgebungen, Testdaten | [Spec](specs/21-testausfuehrung.md) | [Aufgaben](tasks/21-testausfuehrung.md) | Entwurf 13.11.2026; T1, T5, T8 lokal, T2 teilweise | 05, 06, 09, 12 |
-| 22 | Auslieferung und Umgebungen | [Spec](specs/22-auslieferung-und-umgebungen.md) | [Aufgaben](tasks/22-auslieferung-und-umgebungen.md) | Teilweise: Umgebungsdateien, Deploy-Workflow, Ereignissender und Rollback-Vorlage vorhanden; `staging` ist lokaler Compose-Stack; echter Deploy/Rollback fehlt | 06, 12, 21 |
-| 23 | Betrieb: Service-Ziele, Alarmierung, Bereitschaft | [Spec](specs/23-betrieb-slo-und-alarmierung.md) | [Aufgaben](tasks/23-betrieb-slo-und-alarmierung.md) | Teilweise lokal: SLO-Regeln, Dashboards, Prober und Webhook vorhanden; Scrape/Zustellung offen; Prüfstand- und Budget-Exporter fehlen | 02, 10, 22 |
+| 20 | Architektur- und Design-Stufe | [Spec](specs/20-architektur-und-design.md) | [Aufgaben](tasks/20-architektur-und-design.md) | T1, T2, T6 umgesetzt, T8 teilweise; Rest überführt in **Bauplan** (ADR-005) | 01, 05, 06 |
+| 21 | Testausführung, Testumgebungen, Testdaten | [Spec](specs/21-testausfuehrung.md) | [Aufgaben](tasks/21-testausfuehrung.md) | Entwurf 13.11.2026; T1, T5, T8 lokal, T2 teilweise; überführt in **Testfeld** (ADR-005) | 05, 06, 09, 12 |
+| 22 | Auslieferung und Umgebungen | [Spec](specs/22-auslieferung-und-umgebungen.md) | [Aufgaben](tasks/22-auslieferung-und-umgebungen.md) | Teilweise: Umgebungsdateien, Deploy-Workflow, Ereignissender und Rollback-Vorlage vorhanden; `staging` ist lokaler Compose-Stack; echter Deploy/Rollback fehlt; überführt in **Rampe** (ADR-005) | 06, 12, 21 |
+| 23 | Betrieb: Service-Ziele, Alarmierung, Bereitschaft | [Spec](specs/23-betrieb-slo-und-alarmierung.md) | [Aufgaben](tasks/23-betrieb-slo-und-alarmierung.md) | Teilweise lokal: SLO-Regeln, Dashboards, Prober und Webhook vorhanden; Scrape/Zustellung offen; Prüfstand- und Budget-Exporter fehlen; überführt in **Leitstand** (ADR-005) | 02, 10, 22 |
+| 24 | Ereignis-Feed in company-mcp | [Spec](specs/24-ereignis-feed.md) | [Aufgaben](tasks/24-ereignis-feed.md) | Entwurf 12.12.2026; Voraussetzung der Phasenprojekte | 06, 04 |
+| 25 | Anschluss der Bestandsprojekte (Outbox, richtige Freigebende, Senderprüfung, Vertrag 2.2.0) | [Spec](specs/25-anschluss-bestandsprojekte.md) | [Aufgaben](tasks/25-anschluss-bestandsprojekte.md) | Entwurf 12.12.2026; Teil A vor den Phasenprojekten | 01, 06, 24 |
 
 **Übersichten zu Skripten und Workflows:** [scripts/README.md](scripts/README.md) (Skripte, Aufruf, Tests) · [.github/workflows/README.md](.github/workflows/README.md) (Workflows und Gates) · [observability/README.md](observability/README.md) (Stack, Alerting, Prober).
 
@@ -42,7 +44,9 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 
 **Aktueller Umsetzungs- und Nachweisstand:** [PROJEKTSTATUS.md](PROJEKTSTATUS.md) ist die führende Statusübersicht; der [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md) hält die nächsten überprüfbaren Schritte fest. Tabellen mit älteren Stichtagen in der Portfolio-Übersicht sind historische Snapshots, keine aktuellen Abnahmen.
 
-**Projektübersicht, 13.11.2026:** [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md) – alle Projekte, Zusammenhänge, SDLC-Abdeckung, Lücken und Verbesserungen. WS-20 bis WS-23 schließen die dort festgestellten Lücken in Design, Test, Auslieferung und Betrieb.
+**Projektübersicht, Stand 12.12.2026:** [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md) – alle Projekte, Zusammenhänge, SDLC-Abdeckung, Lücken und Verbesserungen.
+
+**Durchgehende Kette und Phasenprojekte (ADR-005, vorgeschlagen):** [docs/sdlc-kette.md](docs/sdlc-kette.md) beschreibt Kennungen, Gates, Ereignisse, Zustellregel und Vertragsänderungen. Für die fehlenden SDLC-Phasen gibt es zehn eigene Projekte mit README und Specs, je ein Ordner neben diesem Repo: Radar (Idee), Bauplan (Architektur), Werkbank (Build/CI), Testfeld (Test), Schild (Sicherheit), Rampe (Auslieferung), Leitstand (Betrieb), Einsatz (Incident), Pegel (Wirkung), Pforte (Identität). WS-04, 07, 10, 12 und 20–23 sind dorthin überführt.
 
 **Aktuelle Prüfung, 12.11.2026:** [Produkt-, Technik- und UX-Bericht](docs/reviews/2026-11-12-produkt-technologie-ux.md). Vorhandene „erledigt“-Angaben sind keine vollständige Abnahme: der Trace-Nachweis bleibt rot, der aktuelle Gateway-Testkontext startet nicht, und SpecLab hat einen belegten responsiven Layoutfehler. [Prüfergebnisse](docs/reviews/2026-11-12-pruefergebnisse.txt) und WS-19 dokumentieren Umfang, Grenzen und nächste Aufgaben.
 

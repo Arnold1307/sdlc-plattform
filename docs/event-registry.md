@@ -1,6 +1,6 @@
 # Ereignisregister der SDLC-Kette
 
-Stand: 2026-11-25. Ein Eintrag je Ereignistyp (`event_type` im Umschlag `sdlc-event/v1`).
+Stand: 2026-12-12 (Phasenprojekte nach ADR-005 als „geplant“ ergänzt, `incident.closed` korrigiert). Ein Eintrag je Ereignistyp (`event_type` im Umschlag `sdlc-event/v1`).
 Pfade sind relativ zum Workspace `C:\Develop\SDLC`. Geprüft mit `python scripts/event-registry-check.py` (Tests: `scripts/tests/test_event_registry.py`).
 
 ## Status
@@ -32,9 +32,24 @@ Payload-Schemas stehen unter `sdlc-contracts/schemas/payloads/` und sind alle vo
 | `test.completed` | Ergebnis je Teststufe (unit, service, contract, e2e) mit Zählern und Kriterien-Belegen | `sdlc-plattform/.github/workflows/test-stages.yml` (je Stufe ein Schritt) | company-mcp `POST /api/v1/events` | umgesetzt lokal | `sdlc-contracts/fixtures/events/valid/test-completed.json` | `sdlc-contracts/schemas/payloads/test-completed.payload.schema.json` (vorläufig) | WS-21 A-5, WS-06 A-6 |
 | `alert.firing` | Alertmanager meldet einen ausgelösten Alarm | Alertmanager-Webhook an company-mcp `POST /api/v1/incidents/webhook` (`incidents/IncidentWebhookController.java`, Abbildung `incidents/AlertmanagerEventMapper.java`, File-Secrets `/run/secrets/*`) | company-mcp Ereignisspeicher (`evidence/EventStoreService.java`) | umgesetzt lokal | `sdlc-contracts/fixtures/events/valid/alert-firing.json` | `sdlc-contracts/schemas/payloads/alert-firing.payload.schema.json` (vorläufig) | WS-23 A-4 (Name nur im Code, nicht in der Spec) |
 | `alert.resolved` | Alertmanager meldet einen aufgelösten Alarm | wie `alert.firing` | wie `alert.firing` | umgesetzt lokal | `sdlc-contracts/fixtures/events/valid/alert-resolved.json` | `sdlc-contracts/schemas/payloads/alert-resolved.payload.schema.json` (vorläufig) | WS-23 A-4 (Name nur im Code, nicht in der Spec) |
-| `incident.closed` | Incident ist abgeschlossen, mit Ursache und Lehren | geplant (Incident-Werkzeug über Adapter; Auswahl offen, WS-10 T1) | company-mcp (Webhook-Empfänger) | geplant | fehlt | fehlt | WS-10 A-1, A-2 |
+| `incident.closed` | Incident ist abgeschlossen, mit Ursache und Lehren | geplant: Einsatz übergibt an company-mcp `POST /api/v1/incidents/closed` (`incidents/IncidentClosedMapper.java`, der das Ereignis erzeugt); heute ohne Quelle | company-mcp `incidents/IncidentClosedListener.java`, `IncidentFeedbackService.java` (Regelvorschlag, Weiterleitung an ai-learning und SpecLab, Spec-Kandidaten) | Entwurf | `sdlc-contracts/fixtures/events/valid/incident-closed.json` | fehlt | WS-10 A-1 bis A-6, Einsatz A-10 |
 | `model.changed` | Gateway-Alias zeigt auf ein anderes Modell, ohne Neustart der aufrufenden Dienste | company-mcp `gateway/ModelChangedPublisher.java`, ausgelöst durch `AliasRegistryService.saveAlias` (Admin `PUT /api/v1/models/registry` mit `alias`) | company-mcp Ereignisspeicher (`EventStoreService.java`) → WS-11 `RegressionTriggerListener` (`tpr_regression_run`) | umgesetzt lokal | `sdlc-contracts/fixtures/events/valid/model-changed.json` | `sdlc-contracts/schemas/payloads/model-changed.payload.schema.json` (vorläufig) | WS-03 AK-4, WS-11 A-3 |
 | `skill.publish_requested` | Einreichung eines Skills zur Freigabe angefordert | company-mcp `governance/SkillPublishRequestedPublisher.java` (aus `SubmissionService`, `SubmissionSubmitted`) | company-mcp Ereignisspeicher (`EventStoreService.java`) → WS-11 `RegressionTriggerListener` (`tpr_regression_run`) | umgesetzt lokal | `sdlc-contracts/fixtures/events/valid/skill-publish-requested.json` | `sdlc-contracts/schemas/payloads/skill-publish-requested.payload.schema.json` (vorläufig) | WS-11 A-3, WS-08 |
+| `idea.accepted` | Idee in Radar angenommen (Gate G0) | Radar (geplant) | SpecLab (Übergabe mit Receipt), company-mcp | geplant | fehlt | fehlt | Radar 03 |
+| `idea.rejected` | Idee in Radar abgelehnt | Radar (geplant) | company-mcp | geplant | fehlt | fehlt | Radar 03 |
+| `design.approved` | Design-Dossier freigegeben (G1a), Vertrag `sdlc-design/v1` | Bauplan-Action (geplant) | ACTOR, Prüfstand, company-mcp | geplant | fehlt | fehlt | Bauplan 03, WS-20 |
+| `risk.accepted` | Risiko aus dem Bedrohungsmodell akzeptiert | Bauplan-Action (geplant) | company-mcp, Schild | geplant | fehlt | fehlt | Bauplan 03 |
+| `build.completed` | Artefakt gebaut, mit Digest, SBOM und Provenance | Werkbank (geplant) | Rampe, Schild, company-mcp | geplant | fehlt | fehlt | Werkbank 03 |
+| `test.flaky_detected` | Flaky-Test erkannt | Testfeld (geplant) | ACTOR, Pegel | geplant | fehlt | fehlt | Testfeld 03 |
+| `security.gate_evaluated` | Sicherheits-Gate für einen Digest bewertet | Schild (geplant) | Rampe, company-mcp | geplant | fehlt | fehlt | Schild 03 |
+| `security.exception_granted` | Sicherheitsausnahme (OpenVEX) genehmigt | Schild (geplant) | company-mcp | geplant | fehlt | fehlt | Schild 03 |
+| `vulnerability.detected` | Neue Schwachstelle in einer deployten Version | Schild (geplant) | Einsatz, Rampe, company-mcp | geplant | fehlt | fehlt | Schild 03 |
+| `release.blocked` | Deploy durch Deploy-Richtlinie blockiert | Rampe (geplant) | company-mcp, ACTOR | geplant | fehlt | fehlt | Rampe 03 |
+| `slo.budget_exhausted` | Fehlerbudget eines SLO aufgebraucht | Leitstand (geplant) | Rampe, Einsatz | geplant | fehlt | fehlt | Leitstand 03 |
+| `incident.opened` | Incident eröffnet | Einsatz (geplant) | Leitstand, Pegel, company-mcp | geplant | fehlt | fehlt | Einsatz 03 |
+| `incident.resolved` | Incident gelöst | Einsatz (geplant) | Leitstand, Pegel, company-mcp | geplant | fehlt | fehlt | Einsatz 03 |
+| `postmortem.published` | Nachbetrachtung veröffentlicht | Einsatz (geplant) | company-brain, ai-learning, Radar | geplant | fehlt | fehlt | Einsatz 03 |
+| `access.review_completed` | Rezertifizierung einer Anwendung abgeschlossen | Pforte (geplant) | company-mcp | geplant | fehlt | fehlt | Pforte 03 |
 
 ## Hinweise
 
@@ -48,5 +63,5 @@ Payload-Schemas stehen unter `sdlc-contracts/schemas/payloads/` und sind alle vo
 - **Gateway-Ereignisse lokal gespeichert**: `llm.run` (`LedgerWriter`) und `budget.warning` (`BudgetGuard`) werden nun direkt über `EventStoreService.submit` in den Ereignisspeicher geschrieben (zusätzlich zum lokalen Puffer für Tests).
 - **Alertmanager-Zustellung lokal nachgewiesen (02.12.2026)**: `alert.firing` und `alert.resolved` besitzen Fixtures sowie vorläufige Payload-Schemas in `sdlc-contracts` und wurden mit dateigestützten Secrets (`/run/secrets/company-mcp-token`, `/run/secrets/company-mcp-tenant-id`) live vom Alertmanager an `company-mcp` `POST /api/v1/incidents/webhook` zugestellt und in `sdlc_event` persistiert (`observability/NACHWEIS.md`).
 - **Übergaben ohne Umschlag**: `task.handoff` und `review.feedback` laufen heute über `agent-handoff` und `review-feedback` (WS-01), nicht über `sdlc-event`.
-- **Incident-Adapter nicht gebaut**: `incident.closed` (WS-10) hat weder Adapter noch Empfänger-Code; die Entscheidung T1 ist offen.
+- **Incident-Quelle fehlt**: Der Empfänger für `incident.closed` ist in company-mcp gebaut (`POST /api/v1/incidents/closed`, Regelvorschlag, Weiterleitung, Spec-Kandidaten). Es fehlt die Quelle; sie wird das Projekt Einsatz (ADR-005, ersetzt die Werkzeugwahl WS-10 T1).
 - **Skill-Auslöser (`skill.publish_requested` & `model.changed`, WS-11)**: `SubmissionService` (`SubmissionSubmitted` -> `SkillPublishRequestedPublisher`) publiziert `skill.publish_requested` über `EventStoreService`; `model.changed` (`ModelChangedPublisher`) und `skill.publish_requested` lösen über `RegressionTriggerStoredEvent` / `RegressionTriggerListener` idempotente WS-11-Regressionsläufe in `tpr_regression_run` (`V29`, Drop-Limit 0.03, Kostenlimit 20 EUR) aus.

@@ -1,5 +1,7 @@
 # WS-04: Einheitliche Anmeldung mit Entra ID
 
+> **Überführt (12.12.2026, ADR-005):** Diese Spec ist in das Projekt Pforte aufgegangen; dort liegen README und Specs (`../../Pforte/specs/`). Diese Fassung bleibt als Herkunft erhalten. Kette: `docs/sdlc-kette.md`.
+
 Status: Entwurf · Phase 1 · Abhängigkeiten: Entscheidung E5 (Entra ID)
 
 ## Problem

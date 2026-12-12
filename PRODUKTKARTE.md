@@ -1,6 +1,6 @@
 # Produktkarte SDLC
 
-Stand: 16.11.2026 · Grundlage: ADR-001…004 (ADR-003 revidiert) · Spec WS-08 A-2 · Gesamtbild: [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md)
+Stand: 12.12.2026 · Grundlage: ADR-001…005 (ADR-001, ADR-002 und ADR-003 revidiert; ADR-005 Phasenprojekte vorgeschlagen, Kette: [docs/sdlc-kette.md](docs/sdlc-kette.md)) · Spec WS-08 A-2 · Gesamtbild: [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md)
 
 Pro Nutzeraufgabe ein führendes Produkt. Andere Systeme sind Zulieferer oder Sidecar.
 
@@ -14,10 +14,16 @@ Pro Nutzeraufgabe ein führendes Produkt. Andere Systeme sind Zulieferer oder Si
 | Wissen aus Code & Fachdoku lesen, Drift prüfen & chatten | company-brain (Open Brain) | Entwickler, Fachbereich, Go-live, Agenten | Einheitliche Wissens-Plattform: Code-Wiki (`/api/ref`, `context`, `/api/local/pages`, `wiki.updated`), Drift-/Go-live-Prüfung, Chat mit Context-Ring, Zirkeln, Uploads & Agenten. | Wiki-API (lesend & dienst-authentifiziert schreibend), `wiki.updated`, MCP-Client; offen: `docgen`, `/mcp`-Server, Eval-Export nach WS-17-Freigabe |
 | Entwickler onboarding aus Specs | ai-learning | Entwickler, L&D | Freigegebene Specs werden Lerninhalt; kein Ersatz für SpecLab. | factory-spec-Ingest |
 | Nachweis pro Release | company-mcp (WS-06) | Auditor, Release-Manager | Ein Dokument von Spec bis Freigabe, Modell und Kosten. | Ereignisse `sdlc-event/v1`, Evidence-API |
-| Design und Risiken festhalten (geplant, WS-20) | SpecLab | DEV-Lead, Architektur, Security | Entscheidungen und Bedrohungsmodell stehen an der Spec und im Nachweis. | `## Design` in `factory-spec/v1`, ADR-Register |
-| Tests ausführen und belegen (geplant, WS-21) | CI der Repos, Golden-Path-Umgebung | Entwicklung, QA | Vier Teststufen in reproduzierbaren Umgebungen, Ergebnis als Ereignis. | `test.completed`, WS-09-Kriterienbelege |
-| Ausliefern (geplant, WS-22) | Deploy-Workflow in `sdlc-plattform`, Freigabe in SpecLab | Release-Manager, Betrieb | Deploy nur mit Gate 3, mit Rollback und echtem `release.deployed`. | Gate-3-API, `release.deployed`, `release.rolled_back` |
-| Betreiben und alarmieren (geplant, WS-23) | Observability-Stack in `sdlc-plattform` | Betrieb, Bereitschaft | Service-Ziele, Burn-Rate-Alarme und Runbooks pro Dienst. | `slo.yaml`, Alertmanager → company-mcp |
+| Ideen und Rückmeldungen annehmen, priorisieren (Entwurf, ADR-005) | **Radar** | Portfolioverantwortung, PO, alle Meldenden | Jede Anforderung hat eine angenommene Idee mit Belegen und begründeter Entscheidung. | `idea.accepted` → SpecLab |
+| Design und Risiken festhalten (Entwurf, ex WS-20) | **Bauplan** | DEV-Lead, Architektur, Security | Design-Dossier, ADRs und Bedrohungsmodell im Produkt-Repo, freigegeben per Review, im Nachweis. | `design.approved`, `sdlc-design/v1`, `register.json` |
+| Bauen und Herkunft belegen (Entwurf, ex WS-12) | **Werkbank** | Entwicklung, Plattform | Ein Artefakt je Commit mit SBOM und SLSA-Provenance, lokal wie in CI. | `werkbank run`, `build.completed` |
+| Tests ausführen und belegen (Entwurf, ex WS-21) | **Testfeld** | Entwicklung, QA | Vier Teststufen, synthetische Daten, Kriterien-Belege, Flaky-Quarantäne. | `test.completed`, Belege-API |
+| Sicherheit und Lieferkette prüfen (Entwurf, ex WS-12) | **Schild** | Security, Entwicklung | Richtlinie als Code, Ausnahmen per OpenVEX, Überwachung deployter Versionen. | `security.gate_evaluated`, `vulnerability.detected` |
+| Ausliefern (Entwurf, ex WS-22) | **Rampe**, fachliche Freigabe in SpecLab | Release-Manager, Betrieb | Umgebungen als Code, Deploy-Richtlinie über alle Gates, Rollback, echtes `release.deployed`. | Gate-Abfragen, `release.*` |
+| Betreiben und alarmieren (Entwurf, ex WS-23) | **Leitstand** | Betrieb, Bereitschaft | SLO als Code, Burn-Rate-Alarme, Bereitschaftsplan, Fehlerbudget. | Sloth-SLOs, Router → Einsatz, Fehlerbudget-API |
+| Vorfälle führen und daraus lernen (Entwurf, ex WS-10) | **Einsatz**; Rückkanal in company-mcp | Incident Commander, Betrieb | Incident mit Zeitleiste und Deploy-Bezug, Nachbetrachtung, Lehren zurück in die Kette. | `POST /api/v1/incidents/closed` (company-mcp), `postmortem.published` |
+| Wirkung messen (Entwurf, ex WS-07) | **Pegel** | Portfolio, Teams | DORA (5) und SDLC-/KI-Kennzahlen auf Teamebene mit Monatsbericht. | Ereignis-Feed (WS-24), Dashboard „Wirkung“ |
+| Anmelden und berechtigen (Entwurf, ex WS-04) | **Pforte** | alle, Security | Ein Login, eine Identität je Dienst und Pipeline, keine statischen CI-Geheimnisse. | `sdlc-security`, `sdlc_auth`, App-Rollen |
 
 ## Was bewusst nicht führend ist
 
