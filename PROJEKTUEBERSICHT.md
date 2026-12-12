@@ -1,10 +1,10 @@
 # Projektübersicht SDLC-Workspace
 
 > **Statushinweis 12.12.2026 (führend, Phasenprojekte):**
-> - **Zehn neue Projekte für die fehlenden SDLC-Phasen** (ADR-005, *vorgeschlagen*), je mit `README.md` und `specs/01`–`04` (Vision und Abgrenzung, Anforderungen mit Akzeptanzkriterien, Schnittstellen und Ereignisse, Architektur und Plan), Recherche zu Stand der Praxis und Quellen: **Radar** (Idee, Priorisierung), **Bauplan** (Architektur, Design, Bedrohungsmodell), **Werkbank** (Build, CI, SBOM, SLSA-Provenance), **Testfeld** (Testausführung, Testdaten, Flaky-Quarantäne), **Schild** (Sicherheit, Lieferkette, OpenVEX, CRA-Fristen), **Rampe** (Umgebungen als Code, Deploy-Richtlinie, Rollback, Feature-Flags), **Leitstand** (SLO als Code, Alarmierung, Bereitschaft, Fehlerbudget), **Einsatz** (Incidents, Nachbetrachtung, Rückkanal), **Pegel** (DORA, SDLC- und KI-Kennzahlen), **Pforte** (Identität, Zugang, Geheimnisse). Nur Specs, kein Code; seit 12.12.2026 je ein privates Repo unter `Arnold1307/<Projekt>` (gepusht). Im Katalog mit Status `entwurf` (`catalog-check` OK, 22 Einträge, `repo_remote` eingetragen).
+> - **Zehn neue Projekte für die fehlenden SDLC-Phasen** (ADR-005, *vorgeschlagen*), je mit `README.md` und `specs/01`–`04` (Vision und Abgrenzung, Anforderungen mit Akzeptanzkriterien, Schnittstellen und Ereignisse, Architektur und Plan), Recherche zu Stand der Praxis und Quellen: **Lodestar** (Idee, Priorisierung), **Keystone** (Architektur, Design, Bedrohungsmodell), **Foundry** (Build, CI, SBOM, SLSA-Provenance), **Crucible** (Testausführung, Testdaten, Flaky-Quarantäne), **Aegis** (Sicherheit, Lieferkette, OpenVEX, CRA-Fristen), **Slipway** (Umgebungen als Code, Deploy-Richtlinie, Rollback, Feature-Flags), **Sentinel** (SLO als Code, Alarmierung, Bereitschaft, Fehlerbudget), **Phoenix** (Incidents, Nachbetrachtung, Rückkanal), **Tidemark** (DORA, SDLC- und KI-Kennzahlen), **Portcullis** (Identität, Zugang, Geheimnisse). Nur Specs, kein Code; seit 12.12.2026 je ein privates Repo unter `Arnold1307/<Projekt>` (gepusht). Im Katalog mit Status `entwurf` (`catalog-check` OK, 22 Einträge, `repo_remote` eingetragen).
 > - **Durchgehende Kette:** [`docs/sdlc-kette.md`](docs/sdlc-kette.md) legt Kennungen, Gates, Ereignisse, Zustellregel (Übergabe mit Receipt vs. Beobachtung über Feed) und die Abgabe von Dateien aus `sdlc-plattform` an die Phasenprojekte fest. Neuer Workstream [WS-24 Ereignis-Feed](specs/24-ereignis-feed.md) in company-mcp ist Voraussetzung für fast alle Phasenprojekte.
-> - **Abgelöste Workstreams:** WS-04 → Pforte, WS-07 → Pegel, WS-10 → Einsatz, WS-12 → Werkbank/Schild/Rampe/Leitstand, WS-20 → Bauplan, WS-21 → Testfeld, WS-22 → Rampe, WS-23 → Leitstand (Hinweis jeweils am Kopf der Spec).
-> - **Befunde der Prüfrunde** (Abschnitt 6.3): company-mcp hat den WS-10-Empfänger (`POST /api/v1/incidents/closed`) und DORA (`/api/v1/metrics/dora`) bereits gebaut, deshalb wird Einsatz die Quelle und Pegel löst DORA nach einem Gleichstand ab. Das Ereignisregister führte `incident.closed` fälschlich als „geplant ohne Fixture“ und ist korrigiert (35 Typen, `event-registry-check` OK). ACTOR exportiert ADRs nach `docs/adrs/` statt `docs/adr/`. Die Lizenzprüfung des Prüfstands zieht zu Schild.
+> - **Abgelöste Workstreams:** WS-04 → Portcullis, WS-07 → Tidemark, WS-10 → Phoenix, WS-12 → Foundry/Aegis/Slipway/Sentinel, WS-20 → Keystone, WS-21 → Crucible, WS-22 → Slipway, WS-23 → Sentinel (Hinweis jeweils am Kopf der Spec).
+> - **Befunde der Prüfrunde** (Abschnitt 6.3): company-mcp hat den WS-10-Empfänger (`POST /api/v1/incidents/closed`) und DORA (`/api/v1/metrics/dora`) bereits gebaut, deshalb wird Phoenix die Quelle und Tidemark löst DORA nach einem Gleichstand ab. Das Ereignisregister führte `incident.closed` fälschlich als „geplant ohne Fixture“ und ist korrigiert (35 Typen, `event-registry-check` OK). ACTOR exportiert ADRs nach `docs/adrs/` statt `docs/adr/`. Die Lizenzprüfung des Prüfstands zieht zu Aegis.
 > - **Zweite Prüfrunde (Code gegen Verträge):** Kein Ereignis-Sender nutzt eine Outbox; SpecLab meldet in `spec.approved` die Autorin statt der Freigebenden; Sender, Payload-Schemas und Nachweis laufen auseinander (`THREAT_MODEL_MISSING` kann nie anschlagen). Dafür neu [WS-25 Anschluss der Bestandsprojekte](specs/25-anschluss-bestandsprojekte.md); Teil A kommt vor allen Phasenprojekten. Vertragsänderungen gesammelt in `docs/sdlc-kette.md` 6.3 (sdlc-contracts 2.2.0).
 > - Abschnitt 4 (SDLC-Abdeckung) ist auf diesen Stand gebracht. Word-Fassung neu erzeugt.
 
@@ -139,11 +139,11 @@ Die Portfolio-Struktur bildet **drei Ketten und eine Klammer**:
 
 | Kette | Projekte | Was sie leistet |
 |---|---|---|
-| **Liefer-Kette** (der eigentliche SDLC) | Radar → SpecLab → Bauplan → ACTOR → Prüfstand → Werkbank → Testfeld → Schild → Rampe → Leitstand → Einsatz *(alle neuen Phasenprojekte: Entwurf, ADR-005)* | Eine Idee wird zur freigegebenen Spec, zum freigegebenen Design, zu Code, zur geprüften Änderung, zum belegten Artefakt und zum Release; Vorfälle fließen als Lehren und Folgeideen zurück. Kette: [`docs/sdlc-kette.md`](docs/sdlc-kette.md). |
+| **Liefer-Kette** (der eigentliche SDLC) | Lodestar → SpecLab → Keystone → ACTOR → Prüfstand → Foundry → Crucible → Aegis → Slipway → Sentinel → Phoenix *(alle neuen Phasenprojekte: Entwurf, ADR-005)* | Eine Idee wird zur freigegebenen Spec, zum freigegebenen Design, zu Code, zur geprüften Änderung, zum belegten Artefakt und zum Release; Vorfälle fließen als Lehren und Folgeideen zurück. Kette: [`docs/sdlc-kette.md`](docs/sdlc-kette.md). |
 | **Wissens-Kette** | **company-brain** *(konsolidiert aus Alt-Wiki, company-brain, contextchat)* | Wissen aus Code (`wiki`; `docgen` offen) und Fachdoku (Vault) wird unter `AccessScope` lesbar für Menschen, Agenten (`POST /mcp`) und Prüfung; Abweichungen (`drift`), Merge-Request-Prüfung (`POST /api/reviews/merge-request`), Wissens-Chat (Context-Ring, Zirkel, Uploads) und Agenten in einer Plattform. |
 | **Regel- und Modell-Kette** | **company-mcp** *(konsolidiert mit `company-skill-path` und `KANON`)* | Regeln werden vorgeschlagen, als Skill freigegeben und über MCP ausgeliefert; Modelle laufen über ein Gateway mit Budget und Ledger. |
 | **Befähigung** | ai-learning | Freigegebene Specs und Incident-Lehren werden Lerneinheiten. |
-| **Klammer** | sdlc-contracts, sdlc-plattform, Pforte *(Entwurf)*, Pegel *(Entwurf)* | Gemeinsame Formate und Ereignisse; Specs, Golden Path, Kettendokument, Katalog und Übersichtsseite (`site/`) für alle; Identität und Zugang (Pforte); Wirkungsmessung (Pegel). Observability, Deploy und Sicherheits-Workflows wandern an Leitstand, Rampe und Schild. |
+| **Klammer** | sdlc-contracts, sdlc-plattform, Portcullis *(Entwurf)*, Tidemark *(Entwurf)* | Gemeinsame Formate und Ereignisse; Specs, Golden Path, Kettendokument, Katalog und Übersichtsseite (`site/`) für alle; Identität und Zugang (Portcullis); Wirkungsmessung (Tidemark). Observability, Deploy und Sicherheits-Workflows wandern an Sentinel, Slipway und Aegis. |
 
 Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprechen die Projekte keine gemeinsame Sprache, ohne `sdlc-plattform` gibt es keinen geprüften Ende-zu-Ende-Lauf.
 
@@ -167,20 +167,35 @@ Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprec
 | **company-mcp** | `company-mcp` | Auslieferung (MCP), KI-Gateway `/llm/v1`, Ledger, Budget, Ereignisspeicher, Nachweis (Builder, JSON/HTML/PDF, Revisionen) und Alertmanager-Webhook | MCP-Server mit Katalog für Tools, Prompts, Resources pro Mandant/Projekt/Person | Spring Boot 4.1, Angular 22 | 420 Backend-Tests grün (15.11.) |
 | **ai-learning** | `ai-learning` | Freigegebene Specs und Lehren → Lerneinheiten | Microlearning aus einer Quelle (Video, Text, Fragenbank) | Spring Boot 4.1.2, Spring AI 2.0.2, Angular 22 | 907 (19 übersprungen; Zahl vor der Boot-4-Migration, danach nicht neu gezählt) |
 
+**Namen der Phasenprojekte (umbenannt 12.12.2026).** Englische Bildnamen statt deutscher Arbeitstitel; die GitHub-Repos und Ordner sind umbenannt (GitHub leitet alte Adressen weiter).
+
+| Name | Früher | Bedeutung |
+|---|---|---|
+| **Lodestar** | Radar | Leitstern der Seefahrer: zeigt, was als Nächstes gebaut wird. |
+| **Keystone** | Bauplan | Schlussstein im Bogen: hält Architektur und Design zusammen. |
+| **Foundry** | Werkbank | Gießerei: aus Quellcode werden belegte, signierte Artefakte gegossen. |
+| **Crucible** | Testfeld | Schmelztiegel und Feuerprobe: hier muss jedes Artefakt bestehen. |
+| **Aegis** | Schild | Schild der Athene: schützt Code und Lieferkette. |
+| **Slipway** | Rampe | Helling: von hier läuft das Schiff vom Stapel, kontrolliert und umkehrbar. |
+| **Sentinel** | Leitstand | Wache: beobachtet SLOs und schlägt Alarm. |
+| **Phoenix** | Einsatz | Phönix: aus jedem Vorfall entsteht etwas Stärkeres (Lehren, Folgeideen). |
+| **Tidemark** | Pegel | Flutmarke am Pegel: zeigt, wie hoch die Wirkung wirklich steht. |
+| **Portcullis** | Pforte | Fallgatter der Burg: entscheidet, wer und was hereinkommt. |
+
 **Phasenprojekte (Entwurf, ADR-005, 12.12.2026)** – nur README und Specs, kein Code, privates Repo `Arnold1307/<Projekt>`, Owner offen:
 
 | Projekt | Ordner | Phase / Rolle in der Kette | Für sich allein nutzbar als | Geplanter Stack | Löst ab |
 |---|---|---|---|---|---|
-| **Radar** | `Radar` | 0 · Idee, Bedarf, Priorisierung (Gate G0), Folgeideen aus Incidents | Intake mit Dublettenerkennung, RICE/WSJF, Entscheidungsprotokoll | Spring Boot 4.1, Modulith, React 19, PostgreSQL 17 + pgvector | Lücke nach Entfernung von Pontix; revidiert 7.3 |
-| **Bauplan** | `Bauplan` | 2 · Architektur, Design-Dossier, ADRs (MADR), Bedrohungsmodell `threats.yaml`, Gate G1a | CLI `bauplan check/register/publish/scaffold`, ADR-Portal, Fitness-Function-Vorlagen | Python, Structurizr DSL, GitHub Action, statisches Portal | WS-20, `scripts/adr-register.py` |
-| **Werkbank** | `Werkbank` | 5 · Build und CI, ein Artefakt je Commit, CycloneDX-SBOM, SLSA-L3-Provenance | CLI `werkbank run/doctor/lint-ci/release`, wiederverwendbare Workflows | Python, GitHub Actions (reusable), GitLab-Vorlage | WS-12 (CI-Teil), `pruefstand-sbom` |
-| **Testfeld** | `Testfeld` | 6 · Teststufen, flüchtige Umgebungen, synthetische Testdaten, Kriterien-Belege, Flaky-Quarantäne | CLI + Ergebnisdienst mit `/criteria`- und `/gates`-API | Python, FastAPI, PostgreSQL | WS-21, `test-stages.yml`, Absender `test.completed` |
-| **Schild** | `Schild` | 7 · Sicherheits-Gate, Richtlinie als Code, OpenVEX-Ausnahmen, Überwachung deployter Versionen, CRA-Fristen | CLI `schild scan`, Gate-Dienst, Dependency-Track-Anbindung | Python, FastAPI, OPA/Rego, Dependency-Track, Renovate | WS-12 (Scans), `security.yml`, Prüfstand-Lizenzprüfung |
-| **Rampe** | `Rampe` | 8 · Umgebungen als Code, Deploy-Richtlinie (fail closed), Rollback, Feature-Flags | CLI `rampe`, GitOps-Umgebungsdateien, Compose-over-SSH-Agent | Python, Compose, Traefik, flagd; Stufe 2 Argo CD | WS-22, `deploy.yml`, `deploy/environments` |
-| **Leitstand** | `Leitstand` | 10 · SLO als Code, Burn-Rate-Alarme, Bereitschaft, Fehlerbudget-API | Observability-Stack mit Alarm-Router | Prometheus/Grafana/Loki/Tempo, Alertmanager, Sloth-Format, Python | WS-23, `observability/` |
-| **Einsatz** | `Einsatz` | 11 · Incident-Führung, Zeitleiste, Nachbetrachtung, Maßnahmen; Quelle für den company-mcp-Rückkanal | Incident-Anwendung mit Rollen S1–S4 und Postmortem-Vorlage | Spring Boot 4.1, React 19, PostgreSQL 17 | WS-10 (Quelle), Alertmanager-Pfad in company-mcp |
-| **Pegel** | `Pegel` | 12 · DORA (5 Kennzahlen) und K-1…K-12, Teamebene, Monatsbericht | Kennzahlen-Dienst auf dem Ereignis-Feed | Python, PostgreSQL (abgeleitet), Grafana | WS-07, `/api/v1/metrics/dora` (nach Gleichstand) |
-| **Pforte** | `Pforte` | Querschnitt · SSO, App-Rollen, CI-Föderation, Geheimnis-Inventar, Rezertifizierung | Starter `sdlc-security`, Python `sdlc_auth`, OpenTofu-Module | Spring Boot 4.1, Python, OpenTofu (azuread) | WS-04, `docs/dienstidentitaeten.md`, geteilte Tokens |
+| **Lodestar** | `Lodestar` | 0 · Idee, Bedarf, Priorisierung (Gate G0), Folgeideen aus Incidents | Intake mit Dublettenerkennung, RICE/WSJF, Entscheidungsprotokoll | Spring Boot 4.1, Modulith, React 19, PostgreSQL 17 + pgvector | Lücke nach Entfernung von Pontix; revidiert 7.3 |
+| **Keystone** | `Keystone` | 2 · Architektur, Design-Dossier, ADRs (MADR), Bedrohungsmodell `threats.yaml`, Gate G1a | CLI `keystone check/register/publish/scaffold`, ADR-Portal, Fitness-Function-Vorlagen | Python, Structurizr DSL, GitHub Action, statisches Portal | WS-20, `scripts/adr-register.py` |
+| **Foundry** | `Foundry` | 5 · Build und CI, ein Artefakt je Commit, CycloneDX-SBOM, SLSA-L3-Provenance | CLI `foundry run/doctor/lint-ci/release`, wiederverwendbare Workflows | Python, GitHub Actions (reusable), GitLab-Vorlage | WS-12 (CI-Teil), `pruefstand-sbom` |
+| **Crucible** | `Crucible` | 6 · Teststufen, flüchtige Umgebungen, synthetische Testdaten, Kriterien-Belege, Flaky-Quarantäne | CLI + Ergebnisdienst mit `/criteria`- und `/gates`-API | Python, FastAPI, PostgreSQL | WS-21, `test-stages.yml`, Absender `test.completed` |
+| **Aegis** | `Aegis` | 7 · Sicherheits-Gate, Richtlinie als Code, OpenVEX-Ausnahmen, Überwachung deployter Versionen, CRA-Fristen | CLI `aegis scan`, Gate-Dienst, Dependency-Track-Anbindung | Python, FastAPI, OPA/Rego, Dependency-Track, Renovate | WS-12 (Scans), `security.yml`, Prüfstand-Lizenzprüfung |
+| **Slipway** | `Slipway` | 8 · Umgebungen als Code, Deploy-Richtlinie (fail closed), Rollback, Feature-Flags | CLI `slipway`, GitOps-Umgebungsdateien, Compose-over-SSH-Agent | Python, Compose, Traefik, flagd; Stufe 2 Argo CD | WS-22, `deploy.yml`, `deploy/environments` |
+| **Sentinel** | `Sentinel` | 10 · SLO als Code, Burn-Rate-Alarme, Bereitschaft, Fehlerbudget-API | Observability-Stack mit Alarm-Router | Prometheus/Grafana/Loki/Tempo, Alertmanager, Sloth-Format, Python | WS-23, `observability/` |
+| **Phoenix** | `Phoenix` | 11 · Incident-Führung, Zeitleiste, Nachbetrachtung, Maßnahmen; Quelle für den company-mcp-Rückkanal | Incident-Anwendung mit Rollen S1–S4 und Postmortem-Vorlage | Spring Boot 4.1, React 19, PostgreSQL 17 | WS-10 (Quelle), Alertmanager-Pfad in company-mcp |
+| **Tidemark** | `Tidemark` | 12 · DORA (5 Kennzahlen) und K-1…K-12, Teamebene, Monatsbericht | Kennzahlen-Dienst auf dem Ereignis-Feed | Python, PostgreSQL (abgeleitet), Grafana | WS-07, `/api/v1/metrics/dora` (nach Gleichstand) |
+| **Portcullis** | `Portcullis` | Querschnitt · SSO, App-Rollen, CI-Föderation, Geheimnis-Inventar, Rezertifizierung | Starter `sdlc-security`, Python `sdlc_auth`, OpenTofu-Module | Spring Boot 4.1, Python, OpenTofu (azuread) | WS-04, `docs/dienstidentitaeten.md`, geteilte Tokens |
 
 „Nicht neu geprüft“ heißt: in dieser Runde keine Suite ausgeführt; kein Hinweis auf Fehler.
 
@@ -229,28 +244,28 @@ flowchart LR
 
 Durchgezogen: umgesetzt (mindestens lokal belegt). Gestrichelt: vorbereitet oder geplant. Doppelte Linien sind gewollt: Ein Projekt kann Zulieferer mehrerer Ketten sein.
 
-**Zielbild mit Phasenprojekten (ADR-005, Entwurf).** Die Kästen `Auslieferung` und `Betrieb/Alarm` oben werden zu Rampe und Leitstand. Die vollständige Fassung mit Gates und Kennungen steht in [`docs/sdlc-kette.md`](docs/sdlc-kette.md).
+**Zielbild mit Phasenprojekten (ADR-005, Entwurf).** Die Kästen `Auslieferung` und `Betrieb/Alarm` oben werden zu Slipway und Sentinel. Die vollständige Fassung mit Gates und Kennungen steht in [`docs/sdlc-kette.md`](docs/sdlc-kette.md).
 
 ```mermaid
 flowchart LR
-  RA[Radar<br/>G0 Idee] -- idea.accepted + Receipt --> SL[SpecLab<br/>G1/G3]
-  SL -- spec.approved --> BP[Bauplan<br/>G1a Design]
+  RA[Lodestar<br/>G0 Idee] -- idea.accepted + Receipt --> SL[SpecLab<br/>G1/G3]
+  SL -- spec.approved --> BP[Keystone<br/>G1a Design]
   BP -- design.approved --> AC[ACTOR]
   SL -- factory-spec/v1 --> AC
   AC -- Diff/MR --> PR[Prüfstand]
-  AC -- Merge --> WB[Werkbank<br/>Build, SBOM, Provenance]
-  WB -- build.completed --> TF[Testfeld]
-  WB -- build.completed --> SC[Schild]
-  TF -- Gate-API --> RP[Rampe<br/>Deploy-Richtlinie]
+  AC -- Merge --> WB[Foundry<br/>Build, SBOM, Provenance]
+  WB -- build.completed --> TF[Crucible]
+  WB -- build.completed --> SC[Aegis]
+  TF -- Gate-API --> RP[Slipway<br/>Deploy-Richtlinie]
   SC -- Gate-API --> RP
   SL -- Gate 3 --> RP
-  RP -- release.deployed --> LS[Leitstand<br/>SLO, Alarm]
+  RP -- release.deployed --> LS[Sentinel<br/>SLO, Alarm]
   LS -- Fehlerbudget --> RP
-  LS -- Page + Receipt --> EI[Einsatz<br/>Incident]
+  LS -- Page + Receipt --> EI[Phoenix<br/>Incident]
   EI -- incidents/closed + Receipt --> MCP[(company-mcp<br/>Ereignisse, Feed, Nachweis)]
   EI -- Maßnahmen + Receipt --> AC
-  MCP -. Feed WS-24 .-> RA & LS & EI & PG[Pegel<br/>DORA, Kennzahlen]
-  PF[Pforte<br/>Identität] -. App-Rollen .-> RA & BP & WB & TF & SC & RP & LS & EI & PG
+  MCP -. Feed WS-24 .-> RA & LS & EI & PG[Tidemark<br/>DORA, Kennzahlen]
+  PF[Portcullis<br/>Identität] -. App-Rollen .-> RA & BP & WB & TF & SC & RP & LS & EI & PG
 ```
 
 ### 3.2 Übergaben und ihr Stand
@@ -282,16 +297,16 @@ flowchart LR
 
 | Von → An | Was | Art | Stand |
 |---|---|---|---|
-| Radar → SpecLab | angenommene Idee (`idea.accepted`, `idea_ref`) | Übergabe mit Receipt | Entwurf |
-| SpecLab → Bauplan | `design_relevant`-Spec | Feed (`spec.approved`) | Entwurf |
-| Bauplan → ACTOR, Prüfstand | `design.approved`, `register.json` | Feed + Repo-Datei | Entwurf |
-| Werkbank → Testfeld, Schild, Rampe | `build.completed` (Digest, SBOM, Provenance) | Feed | Entwurf |
-| Rampe → Testfeld, Schild, SpecLab, Leitstand | Gate-Fragen vor dem Deploy | synchrone API, fail closed | Entwurf |
-| Leitstand → Einsatz | Page-Alarm | Übergabe mit Receipt | Entwurf |
-| Einsatz → company-mcp | Abschluss an vorhandenes `POST /api/v1/incidents/closed` | Übergabe mit Receipt | **Empfänger gebaut**, Quelle Entwurf |
-| Einsatz → ACTOR | Maßnahmen aus der Nachbetrachtung | Übergabe mit Receipt | Entwurf |
-| Schild → ACTOR | Rotationsaufgabe bei geleaktem Geheimnis (Besitzer aus Pforte-Inventar) | Übergabe mit Receipt | Entwurf |
-| company-mcp → Radar, Leitstand, Einsatz, Pegel, Schild | Beobachtungen | Feed `GET /api/v1/events` (WS-24) | **Spec neu, nicht gebaut** |
+| Lodestar → SpecLab | angenommene Idee (`idea.accepted`, `idea_ref`) | Übergabe mit Receipt | Entwurf |
+| SpecLab → Keystone | `design_relevant`-Spec | Feed (`spec.approved`) | Entwurf |
+| Keystone → ACTOR, Prüfstand | `design.approved`, `register.json` | Feed + Repo-Datei | Entwurf |
+| Foundry → Crucible, Aegis, Slipway | `build.completed` (Digest, SBOM, Provenance) | Feed | Entwurf |
+| Slipway → Crucible, Aegis, SpecLab, Sentinel | Gate-Fragen vor dem Deploy | synchrone API, fail closed | Entwurf |
+| Sentinel → Phoenix | Page-Alarm | Übergabe mit Receipt | Entwurf |
+| Phoenix → company-mcp | Abschluss an vorhandenes `POST /api/v1/incidents/closed` | Übergabe mit Receipt | **Empfänger gebaut**, Quelle Entwurf |
+| Phoenix → ACTOR | Maßnahmen aus der Nachbetrachtung | Übergabe mit Receipt | Entwurf |
+| Aegis → ACTOR | Rotationsaufgabe bei geleaktem Geheimnis (Besitzer aus Portcullis-Inventar) | Übergabe mit Receipt | Entwurf |
+| company-mcp → Lodestar, Sentinel, Phoenix, Tidemark, Aegis | Beobachtungen | Feed `GET /api/v1/events` (WS-24) | **Spec neu, nicht gebaut** |
 
 ### 3.3 Die Verträge als Rückgrat
 
@@ -312,20 +327,20 @@ Stand 12.12.2026. „Führend“ ist das Projekt, das die Phase besitzt. Neue Ph
 
 | # | Phase | Führend (Ziel) | Heute vorhanden | Abdeckung | Nächster Schritt |
 |---|---|---|---|---|---|
-| 0 | Idee, Bedarf, Priorisierung | **Radar** *(Entwurf)* | ACTOR-Backlog je Projekt; SpecLab-Features; seit Entfernung von Pontix keine Intake-Stelle | **fehlt** (Specs vorhanden) | Radar M1: Intake, Dubletten, G0; SpecLab nimmt `idea_ref` an |
+| 0 | Idee, Bedarf, Priorisierung | **Lodestar** *(Entwurf)* | ACTOR-Backlog je Projekt; SpecLab-Features; seit Entfernung von Pontix keine Intake-Stelle | **fehlt** (Specs vorhanden) | Lodestar M1: Intake, Dubletten, G0; SpecLab nimmt `idea_ref` an |
 | 1 | Anforderung und Spec | SpecLab | Gates 1–3, `factory-spec/v1`, Audit | **gut** | Kriterien-IDs über Versionen (WS-19 T11); Felder `idea_ref`, `design_relevant`, `design_ref` |
-| 2 | Architektur und Design | **Bauplan** *(Entwurf)* | `adr/` + `scripts/adr-register.py` nur für die Plattform; ACTOR-Architect exportiert ADRs nach `docs/adrs/` | **fehlt** (Specs vorhanden, ex WS-20) | Bauplan M1: Dossier-Vorlage, `bauplan check`, `threats.yaml`; ACTOR-Pfad angleichen |
+| 2 | Architektur und Design | **Keystone** *(Entwurf)* | `adr/` + `scripts/adr-register.py` nur für die Plattform; ACTOR-Architect exportiert ADRs nach `docs/adrs/` | **fehlt** (Specs vorhanden, ex WS-20) | Keystone M1: Dossier-Vorlage, `keystone check`, `threats.yaml`; ACTOR-Pfad angleichen |
 | 3 | Umsetzung | ACTOR | Agenten-Pipeline, VCS, Review-Feedback | gut | Gateway-Umstellung (WS-03); Commit-Trailer `Spec-Ref`/`Task-Ref` |
-| 4 | Code-Review | Prüfstand | read-only Review, Secret-Scan, Brain-Review | gut (read-only) | echte MRs (WS-14); ADR-Hinweise aus `register.json`; Kriterien aus Testfeld |
-| 5 | Build und CI | **Werkbank** *(Entwurf)* | CI je Repo uneinheitlich; `pruefstand-sbom`; Cosign-Schlüssel geplant | **teilweise** (Specs vorhanden, ex WS-12) | Werkbank M1: `werkbank run` lokal = CI, SBOM, Digest; dann SLSA L3 keyless |
-| 6 | Testausführung, Testdaten, Umgebungen | **Testfeld** *(Entwurf)* | `test-stages.yml`, Flaky-/PII-Skripte, Sender `test.completed` (nicht ausgeführt) | **Dateien angelegt** (Specs vorhanden, ex WS-21) | Testfeld M1: vier Stufen in zwei Repos, Kriterien-Belege, Quarantäne-Datei |
-| 7 | Sicherheit und Lieferkette | **Schild** *(Entwurf)* | `security.yml`, Dependabot-Vorlage (nicht eingebunden); Prüfstand-Lizenzprüfung | **Dateien angelegt** (Specs vorhanden, ex WS-12) | Schild M1: `schild scan` + Richtlinie v1 inkl. Lizenzregeln; M2 OpenVEX und Dependency-Track |
-| 8 | Auslieferung und Umgebungen | **Rampe** *(Entwurf)* | `deploy.yml`, `deploy/environments`, Release-/Rollback-Sender, Probevorlage; kein echter Deploy | **teilweise** (Specs vorhanden, ex WS-22) | Rampe M1: Umgebungsdateien mit Digest, Deploy-Richtlinie, Compose-over-SSH; erster echter `release.deployed` |
+| 4 | Code-Review | Prüfstand | read-only Review, Secret-Scan, Brain-Review | gut (read-only) | echte MRs (WS-14); ADR-Hinweise aus `register.json`; Kriterien aus Crucible |
+| 5 | Build und CI | **Foundry** *(Entwurf)* | CI je Repo uneinheitlich; `pruefstand-sbom`; Cosign-Schlüssel geplant | **teilweise** (Specs vorhanden, ex WS-12) | Foundry M1: `foundry run` lokal = CI, SBOM, Digest; dann SLSA L3 keyless |
+| 6 | Testausführung, Testdaten, Umgebungen | **Crucible** *(Entwurf)* | `test-stages.yml`, Flaky-/PII-Skripte, Sender `test.completed` (nicht ausgeführt) | **Dateien angelegt** (Specs vorhanden, ex WS-21) | Crucible M1: vier Stufen in zwei Repos, Kriterien-Belege, Quarantäne-Datei |
+| 7 | Sicherheit und Lieferkette | **Aegis** *(Entwurf)* | `security.yml`, Dependabot-Vorlage (nicht eingebunden); Prüfstand-Lizenzprüfung | **Dateien angelegt** (Specs vorhanden, ex WS-12) | Aegis M1: `aegis scan` + Richtlinie v1 inkl. Lizenzregeln; M2 OpenVEX und Dependency-Track |
+| 8 | Auslieferung und Umgebungen | **Slipway** *(Entwurf)* | `deploy.yml`, `deploy/environments`, Release-/Rollback-Sender, Probevorlage; kein echter Deploy | **teilweise** (Specs vorhanden, ex WS-22) | Slipway M1: Umgebungsdateien mit Digest, Deploy-Richtlinie, Compose-over-SSH; erster echter `release.deployed` |
 | 9 | Release-Nachweis | company-mcp | Ereignisspeicher, Builder, PDF, Revisionen, Auto-Build | **gut** | neue Lückencodes (`DESIGN_NOT_APPROVED`, `PROVENANCE_MISSING`, `SECURITY_GATE_FAILED`, `EXCEPTION_EXPIRED`, `DEPLOYED_WITHOUT_GATE3`); realer Staging-Nachweis |
-| 10 | Betrieb, Alarmierung, Bereitschaft | **Leitstand** *(Entwurf)* | `observability/` lokal: SLOs, Burn-Rate-Regeln, Dashboards, Runbooks, Alertmanager → company-mcp | **lokal nachgewiesen** (Specs vorhanden, ex WS-23) | Leitstand M1: Übernahme `observability/`, Sloth-Format; Bereitschaftsplan, Router an Einsatz |
-| 11 | Incident und Lernen | **Einsatz** *(Entwurf)* | **Rückkanal in company-mcp gebaut:** `POST /api/v1/incidents/closed`, Regelvorschlag, Spec-Kandidaten, Weiterleitung ai-learning/SpecLab; keine Incident-Führung, keine Quelle | **Empfänger da, Quelle fehlt** (Specs vorhanden, ex WS-10) | Einsatz M1: Incident-Lebenszyklus, Zeitleiste; M3: Übergabe an den vorhandenen Empfänger |
-| 12 | Wirkung messen | **Pegel** *(Entwurf)* | company-mcp `GET /api/v1/metrics/dora` (3 DORA-Kennzahlen, getestet) | **teilweise** (Specs vorhanden, ex WS-07) | WS-24 Feed; Pegel M1 mit Gleichstandstest, danach DORA-Endpunkt abkündigen |
-| Q | Identität und Zugang | **Pforte** *(Entwurf)* | geteilte Dienst-Tokens, `docs/dienstidentitaeten.md`, `ServiceTokenGuard` | **geplant** (Specs vorhanden, ex WS-04) | Pforte M1: Rollenkatalog, mock-oauth2 lokal, CI-Föderation; Entra-Mandant nötig |
+| 10 | Betrieb, Alarmierung, Bereitschaft | **Sentinel** *(Entwurf)* | `observability/` lokal: SLOs, Burn-Rate-Regeln, Dashboards, Runbooks, Alertmanager → company-mcp | **lokal nachgewiesen** (Specs vorhanden, ex WS-23) | Sentinel M1: Übernahme `observability/`, Sloth-Format; Bereitschaftsplan, Router an Phoenix |
+| 11 | Incident und Lernen | **Phoenix** *(Entwurf)* | **Rückkanal in company-mcp gebaut:** `POST /api/v1/incidents/closed`, Regelvorschlag, Spec-Kandidaten, Weiterleitung ai-learning/SpecLab; keine Incident-Führung, keine Quelle | **Empfänger da, Quelle fehlt** (Specs vorhanden, ex WS-10) | Phoenix M1: Incident-Lebenszyklus, Zeitleiste; M3: Übergabe an den vorhandenen Empfänger |
+| 12 | Wirkung messen | **Tidemark** *(Entwurf)* | company-mcp `GET /api/v1/metrics/dora` (3 DORA-Kennzahlen, getestet) | **teilweise** (Specs vorhanden, ex WS-07) | WS-24 Feed; Tidemark M1 mit Gleichstandstest, danach DORA-Endpunkt abkündigen |
+| Q | Identität und Zugang | **Portcullis** *(Entwurf)* | geteilte Dienst-Tokens, `docs/dienstidentitaeten.md`, `ServiceTokenGuard` | **geplant** (Specs vorhanden, ex WS-04) | Portcullis M1: Rollenkatalog, mock-oauth2 lokal, CI-Föderation; Entra-Mandant nötig |
 | Q | Ereignisverteilung | company-mcp | Speicher ja (mit Doppelten-Erkennung), Weitergabe nein; Sender ohne Outbox, ohne Schemaprüfung | **fehlt / unzuverlässig** | **WS-25 Teil A** (Outbox, richtige Freigebende, Senderprüfung), dann **WS-24 Ereignis-Feed** |
 | Q | KI-Governance | company-mcp Gateway, Modell-Registry | Regressionsläufe, Budget, Ledger | **gut (inkl. WS-11)** | WS-17 Datenschutzbeschluss |
 | Q | Wissen | company-brain | Wiki, Drift, Chat, `/mcp`, Review, docgen, Uploads | **gut** | ADRs, Nachbetrachtungen und Runbooks indexieren (`postmortem.published`, `design.approved`) |
@@ -353,7 +368,7 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 - **Allein:** Spec- und Planungsarchiv mit Golden-Path-Runner und lokalem Observability-Stack.
 - **Im Verbund:** Hält die Workstreams, die ADRs und den Ende-zu-Ende-Lauf (inkl. `Prüfstand → company-brain`, `trace.tempo` und lokalem Alertmanager-Nachweis); künftig wiederverwendbare Workflows im realen CI-Betrieb.
 - **Offen:** Realer CI-Lauf des Golden Path und produktiver Server-Deploy (WS-22); Loki-Log-Screenshot (AK-3).
-- **Neu 12.12.2026 (ADR-005):** Wird reine Klammer. Gibt ab: `test-stages.yml` → Testfeld, `security.yml` + Dependabot → Schild, `deploy.yml` + `deploy/environments` + Rollback-Probe → Rampe, `observability/` → Leitstand, `scripts/adr-register.py` → Bauplan, `docs/dienstidentitaeten.md` → Pforte. Behält Specs, ADRs, Golden Path, Katalog, Ereignisregister und Kettendokument.
+- **Neu 12.12.2026 (ADR-005):** Wird reine Klammer. Gibt ab: `test-stages.yml` → Crucible, `security.yml` + Dependabot → Aegis, `deploy.yml` + `deploy/environments` + Rollback-Probe → Slipway, `observability/` → Sentinel, `scripts/adr-register.py` → Keystone, `docs/dienstidentitaeten.md` → Portcullis. Behält Specs, ADRs, Golden Path, Katalog, Ereignisregister und Kettendokument.
 
 ### SpecLab
 - **Allein:** Spec-Werkstatt: KI-Rückfragen, Workshops, Qualitätsampel, Review, Gates 1–3, Workflow-Vorlagen, Audit-Log mit Hash-Kette, Retro.
@@ -406,52 +421,52 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 
 Alle zehn: nur `README.md` und `specs/01`–`04`, kein Code, kein Git-Remote, Owner offen. Gemeinsame Regeln aus [`docs/sdlc-kette.md`](docs/sdlc-kette.md): eine Aufgabe je Projekt, eine Wahrheit je Ding, integrieren vor bauen, Freigabe per PR-Review, lokal = CI.
 
-### Radar
+### Lodestar
 - **Allein:** Intake für Ideen, Bedarfe und Rückmeldungen mit Dublettenerkennung (Embeddings über das Gateway), Bewertung nach RICE oder WSJF, Entscheidungsprotokoll.
 - **Im Verbund:** Gate G0 durch die Portfolioverantwortung; `idea.accepted` mit Receipt an SpecLab (`idea_ref` in der Spec); Folgeideen aus `incident.closed` über den Feed.
 - **Grenze:** keine Specs (SpecLab), keine Aufgaben (ACTOR), keine Lern-Themenwünsche (ai-learning).
 
-### Bauplan
+### Keystone
 - **Allein:** CLI und GitHub Action für Design-Dossiers (`docs/design/DES-*.md`), MADR-ADRs, `threats.yaml` (STRIDE/LINDDUN), Structurizr-Modell, ADR-Portal und Fitness-Function-Vorlagen.
 - **Im Verbund:** Gate G1a per PR mit CODEOWNERS `architektur` (+ `security` bei Hochrisiko); `design.approved`/`risk.accepted`; `register.json` für Prüfstand; Vertrag `sdlc-design/v1`.
 - **Grenze:** kein Server; Artefakte liegen im Produkt-Repo. Löst `scripts/adr-register.py` ab.
 
-### Werkbank
-- **Allein:** `werkbank run` führt dieselbe Stufenfolge lokal und in CI aus; ein Image je Commit per Digest, CycloneDX-SBOM, SLSA-L3-Provenance über wiederverwendbare Workflows und GitHub-Attestations (keyless).
-- **Im Verbund:** `build.completed` mit Digest; Grundlage für Testfeld, Schild, Rampe und den Nachweis (`PROVENANCE_MISSING`).
+### Foundry
+- **Allein:** `foundry run` führt dieselbe Stufenfolge lokal und in CI aus; ein Image je Commit per Digest, CycloneDX-SBOM, SLSA-L3-Provenance über wiederverwendbare Workflows und GitHub-Attestations (keyless).
+- **Im Verbund:** `build.completed` mit Digest; Grundlage für Crucible, Aegis, Slipway und den Nachweis (`PROVENANCE_MISSING`).
 - **Grenze:** bewertet keine Tests und keine Schwachstellen.
 
-### Testfeld
+### Crucible
 - **Allein:** vier Teststufen (unit ohne Netz, service, contract, e2e), flüchtige Compose-Umgebung je Lauf, synthetische Testdaten mit PII-Prüfung, Flaky-Erkennung mit Quarantäne-Datei (Ablauf nach 30 Tagen).
-- **Im Verbund:** Absender von `test.completed` (übernimmt von sdlc-plattform), Kriterien-Belege für Prüfstand und SpecLab, Gate-API für Rampe, Smoke-Tests nach dem Deploy.
+- **Im Verbund:** Absender von `test.completed` (übernimmt von sdlc-plattform), Kriterien-Belege für Prüfstand und SpecLab, Gate-API für Slipway, Smoke-Tests nach dem Deploy.
 - **Grenze:** baut keine Artefakte, prüft keine Sicherheit.
 
-### Schild
-- **Allein:** `schild scan` mit Gitleaks, Semgrep, OSV, Trivy, ZAP; Richtlinie als Code (OPA/Rego); Ausnahmen als OpenVEX mit höchstens 90 Tagen; Überwachung deployter Versionen über Dependency-Track mit KEV und CRA-Uhr.
-- **Im Verbund:** `security.gate_evaluated` für Rampe, `vulnerability.detected` für Einsatz; Rotationsaufgabe an den Besitzer aus dem Pforte-Inventar; übernimmt `security.yml`, Dependabot und die Lizenzprüfung des Prüfstands.
+### Aegis
+- **Allein:** `aegis scan` mit Gitleaks, Semgrep, OSV, Trivy, ZAP; Richtlinie als Code (OPA/Rego); Ausnahmen als OpenVEX mit höchstens 90 Tagen; Überwachung deployter Versionen über Dependency-Track mit KEV und CRA-Uhr.
+- **Im Verbund:** `security.gate_evaluated` für Slipway, `vulnerability.detected` für Phoenix; Rotationsaufgabe an den Besitzer aus dem Portcullis-Inventar; übernimmt `security.yml`, Dependabot und die Lizenzprüfung des Prüfstands.
 - **Grenze:** behebt nichts selbst; Prüfstand bleibt Review.
 
-### Rampe
+### Slipway
 - **Allein:** Umgebungen als Code (`environments/<env>/<dienst>.yaml` mit Digest), Promotion per PR, Compose-over-SSH-Agent, Blue/Green über Traefik, automatischer Rollback, Feature-Flags mit Besitzer und Ablaufdatum (flagd/OpenFeature).
-- **Im Verbund:** Deploy-Richtlinie fragt Werkbank, Testfeld, Schild, SpecLab (Gate 3) und Leitstand (Fehlerbudget) ab, fail closed; Absender von `release.deployed`/`rolled_back`/`blocked`.
-- **Grenze:** keine fachliche Freigabe (SpecLab), keine Überwachung (Leitstand).
+- **Im Verbund:** Deploy-Richtlinie fragt Foundry, Crucible, Aegis, SpecLab (Gate 3) und Sentinel (Fehlerbudget) ab, fail closed; Absender von `release.deployed`/`rolled_back`/`blocked`.
+- **Grenze:** keine fachliche Freigabe (SpecLab), keine Überwachung (Sentinel).
 
-### Leitstand
+### Sentinel
 - **Allein:** SLO als Code im Sloth-Format, erzeugte Multi-Window-Multi-Burn-Rate-Alarme, Bereitschaftspläne als YAML, eigener Alarm-Router mit Quittung und Eskalation, Runbook-Prüfung, Backup-/Restore-Probe.
-- **Im Verbund:** Page-Alarme mit Receipt an Einsatz; Fehlerbudget-API und `slo.budget_exhausted` für Rampe; übernimmt `observability/` aus sdlc-plattform.
+- **Im Verbund:** Page-Alarme mit Receipt an Phoenix; Fehlerbudget-API und `slo.budget_exhausted` für Slipway; übernimmt `observability/` aus sdlc-plattform.
 - **Grenze:** keine Incident-Führung, keine Telefonie.
 
-### Einsatz
+### Phoenix
 - **Allein:** Incident-Lebenszyklus mit Schweregraden S1–S4, Incident-Commander-Rolle, automatische Zeitleiste aus dem Feed, vermuteter Auslöser-Deploy, schuldfreie Nachbetrachtung innerhalb von 5 Arbeitstagen, Meldefristen nach CRA.
-- **Im Verbund:** **Quelle für den vorhandenen company-mcp-Empfänger** `POST /api/v1/incidents/closed` (Regelvorschlag, Spec-Kandidaten, Weiterleitung an ai-learning und SpecLab sind dort gebaut); Maßnahmen als ACTOR-Aufgaben; `postmortem.published` für company-brain und Radar.
+- **Im Verbund:** **Quelle für den vorhandenen company-mcp-Empfänger** `POST /api/v1/incidents/closed` (Regelvorschlag, Spec-Kandidaten, Weiterleitung an ai-learning und SpecLab sind dort gebaut); Maßnahmen als ACTOR-Aufgaben; `postmortem.published` für company-brain und Lodestar.
 - **Grenze:** baut den Rückkanal nicht nach; Spec-Zuordnung liegt in company-mcp.
 
-### Pegel
+### Tidemark
 - **Allein:** DORA mit fünf Kennzahlen (inkl. Rework Rate) und K-1…K-12 (Spec-, Review-, KI-, Flaky-, Sicherheitskennzahlen), Basislinie, Konfidenzintervalle, Monatsbericht.
 - **Im Verbund:** liest alles über den Feed (WS-24); Ergebnisse für Portfolio und Teams; löst `GET /api/v1/metrics/dora` in company-mcp nach einem Gleichstandstest ab.
-- **Grenze:** keine Einzelpersonen; Teamebene nur ab 5 Personen und nur mit Schalter `PEGEL_TEAM_VIEW_ENABLED` (Mitbestimmung).
+- **Grenze:** keine Einzelpersonen; Teamebene nur ab 5 Personen und nur mit Schalter `TIDEMARK_TEAM_VIEW_ENABLED` (Mitbestimmung).
 
-### Pforte
+### Portcullis
 - **Allein:** Spring-Starter `de.sdlc:sdlc-security`, Python-Paket `sdlc_auth`, OpenTofu-Module für Entra-App-Registrierungen, `roles.yaml` als Rollenkatalog, mock-oauth2-server für lokal.
 - **Im Verbund:** eine Identität je Dienst und Pipeline (Workload Identity Federation), App-Rollen statt geteilter Tokens, Geheimnis-Inventar `secrets.yaml` mit Besitzer und Rotation, Rezertifizierung je Quartal (`access.review_completed`), Token-Austausch für Agenten (RFC 8693).
 - **Grenze:** kein eigener Identity Provider; Entra bleibt Quelle.
@@ -487,29 +502,29 @@ Nach dem Anlegen der Phasenprojekte wurden alle bestehenden Repos gegen das Kett
 | # | Befund | Folge | Wo festgehalten |
 |---|---|---|---|
 | L-1 | company-mcp speichert Ereignisse, gibt sie aber nicht weiter. Ohne Lesestelle bräuchten die Phasenprojekte Punkt-zu-Punkt-Verbindungen. | Neuer **WS-24 Ereignis-Feed** `GET /api/v1/events` mit Cursor, App-Rolle `events.read`; Schritt 0 der Einführung | `specs/24-ereignis-feed.md`, Kette 6.1 und 8 |
-| L-2 | Der WS-10-Empfänger ist in company-mcp **schon gebaut** (`POST /api/v1/incidents/closed`, `IncidentFeedbackService`, `SpecCandidateResolver`, `confirm-spec`). Das Ereignisregister führte `incident.closed` als „ohne Empfänger-Code“. | Einsatz wird nur **Quelle** und baut den Rückkanal nicht nach; Register korrigiert (Status Entwurf, Empfänger benannt) | Einsatz 01–04, `docs/event-registry.md` |
-| L-3 | company-mcp hat bereits `GET /api/v1/metrics/dora` (drei Kennzahlen, getestet). | Pegel übernimmt die Definitionen, Gleichstandstest (Pegel A-12), danach Abkündigung | Pegel 01, 02, 04 |
-| L-4 | ACTOR `AdrExportService` schreibt ADRs nach `docs/adrs/` ohne Produkt-ID und ohne PR. | Angleichung an Bauplan: `docs/adr/ADR-<NNN>-<titel>.md`, MADR, als PR | Bauplan 03, Kette 7 |
-| L-5 | Prüfstand enthält Lizenzprüfung (`license_policy.py`) und SBOM-Erzeugung (`pruefstand-sbom`, `manifest_inventory.py`). | Lizenzregeln ziehen zu Schild, SBOM zu Werkbank; Prüfstand bleibt Review | Schild 01, 04; Kette 7 |
-| L-6 | Rotationsaufgaben waren als Übergabe an Pforte beschrieben, Pforte ist aber kein laufender Dienst. | Schild legt Rotationsaufgaben als ACTOR-Aufgabe für den Besitzer aus `secrets.yaml` an | Schild 01–03, Pforte 01, 03 |
-| L-7 | Gate-3-Abfrage von Rampe nutzte ein nicht katalogisiertes Token. | App-Rolle `release.gate.read`; zusätzlich `incident.close` für Einsatz | Pforte 03 |
-| L-8 | ai-learning hat eigene „Themenwünsche“ (`/api/wuensche`). | Bleiben dort; Radar nimmt nur Produkt- und Kettenwünsche an | Radar 01 |
+| L-2 | Der WS-10-Empfänger ist in company-mcp **schon gebaut** (`POST /api/v1/incidents/closed`, `IncidentFeedbackService`, `SpecCandidateResolver`, `confirm-spec`). Das Ereignisregister führte `incident.closed` als „ohne Empfänger-Code“. | Phoenix wird nur **Quelle** und baut den Rückkanal nicht nach; Register korrigiert (Status Entwurf, Empfänger benannt) | Phoenix 01–04, `docs/event-registry.md` |
+| L-3 | company-mcp hat bereits `GET /api/v1/metrics/dora` (drei Kennzahlen, getestet). | Tidemark übernimmt die Definitionen, Gleichstandstest (Tidemark A-12), danach Abkündigung | Tidemark 01, 02, 04 |
+| L-4 | ACTOR `AdrExportService` schreibt ADRs nach `docs/adrs/` ohne Produkt-ID und ohne PR. | Angleichung an Keystone: `docs/adr/ADR-<NNN>-<titel>.md`, MADR, als PR | Keystone 03, Kette 7 |
+| L-5 | Prüfstand enthält Lizenzprüfung (`license_policy.py`) und SBOM-Erzeugung (`pruefstand-sbom`, `manifest_inventory.py`). | Lizenzregeln ziehen zu Aegis, SBOM zu Foundry; Prüfstand bleibt Review | Aegis 01, 04; Kette 7 |
+| L-6 | Rotationsaufgaben waren als Übergabe an Portcullis beschrieben, Portcullis ist aber kein laufender Dienst. | Aegis legt Rotationsaufgaben als ACTOR-Aufgabe für den Besitzer aus `secrets.yaml` an | Aegis 01–03, Portcullis 01, 03 |
+| L-7 | Gate-3-Abfrage von Slipway nutzte ein nicht katalogisiertes Token. | App-Rolle `release.gate.read`; zusätzlich `incident.close` für Phoenix | Portcullis 03 |
+| L-8 | ai-learning hat eigene „Themenwünsche“ (`/api/wuensche`). | Bleiben dort; Lodestar nimmt nur Produkt- und Kettenwünsche an | Lodestar 01 |
 | L-9 | Die Übersichtsseite `sdlc-plattform/site/content.py` beschreibt die „acht Open-Source-Projekte“ ohne die Phasenprojekte (Pontix ist dort bereits entfernt). | Phasenprojekte erst nach Annahme von ADR-005 und mit erstem Code auf die Seite nehmen; bis dahin ist die Seite korrekt | bewusst offen |
 | L-10 | Katalog: alle 22 Einträge mit Owner „zu benennen“. | Owner je Projekt benennen, bevor ein Phasenprojekt M1 startet | `catalog.yaml` |
 | L-11 | Pflichtänderungen an Bestandsprojekten: SpecLab (`idea_ref`, `design_relevant`, `design_ref`), ACTOR (Design-Sperre, Commit-Trailer, Aufgabenimport mit Receipt, K-9-Umfrage), company-brain (ADRs, Nachbetrachtungen, Runbooks indexieren), ai-learning (`postmortem.published`), sdlc-contracts (15 neue Fixtures und Payload-Schemas, `sdlc-design/v1`, neue Lückencodes in `sdlc-evidence/v1`). | als Abhängigkeiten in den Phasenprojekten und in Kette 7 aufgeführt; je Repo eigene Spec nötig | Kette 7 |
 | L-12 | **Kein Ereignis-Sender nutzt eine Outbox oder Wiederholungen** (SpecLab, ACTOR, company-brain, Prüfstand). Ein Netzfehler löscht das Ereignis; der Nachweis zeigt dann falsche Lücken. `java-outbox` 0.2.0 ist vorhanden, wird aber nur für SpecLab → ACTOR genutzt. company-mcp erkennt Doppelte, Wiederholungen sind sicher. | WS-25 A-1 (Teil A, vor den Phasenprojekten) | `specs/25-anschluss-bestandsprojekte.md` |
 | L-13 | **SpecLab meldet die falsche freigebende Person:** `approved_by = version.getCreatedBy()`, weil `SpecApproved` keine Person trägt. Selbstfreigaben sind im Nachweis nicht erkennbar. | WS-25 A-2 | `specs/25-anschluss-bestandsprojekte.md` |
-| L-14 | **Sender, Schemas und Auswerter laufen auseinander:** Alle Payload-Schemas sind geschlossen. SpecLab sendet verbotene Felder, company-mcp wertet `threat_model_*` aus, die kein Sender setzt und das Schema verbietet; `THREAT_MODEL_MISSING` kann nie anschlagen. | Vertrag 2.2.0 (Kette 6.3), Senderprüfung (WS-25 A-3), Bauplan A-14 | Kette 6.3, Bauplan 02 |
+| L-14 | **Sender, Schemas und Auswerter laufen auseinander:** Alle Payload-Schemas sind geschlossen. SpecLab sendet verbotene Felder, company-mcp wertet `threat_model_*` aus, die kein Sender setzt und das Schema verbietet; `THREAT_MODEL_MISSING` kann nie anschlagen. | Vertrag 2.2.0 (Kette 6.3), Senderprüfung (WS-25 A-3), Keystone A-14 | Kette 6.3, Keystone 02 |
 | L-15 | **Stilles Überspringen** bei fehlender Konfiguration in allen Sendern (`return "skipped"` mit Warnung). | WS-25 A-4 (Health-Indikator `sdlcEvents`) | `specs/25-anschluss-bestandsprojekte.md` |
-| L-16 | **WS-20 ist weiter als geführt:** `## Design` steht seit `sdlc-contracts` 2.1.0 im Vertrag, SpecLab rendert ihn, `THREAT_MODEL_MISSING` existiert. ADR-IDs folgen dem Muster `^ADR-[0-9]+$`. | Bauplan baut darauf auf (A-13, A-14), ADR-IDs `ADR-<NNN>` je Repo, global `<produkt>/ADR-<NNN>`; WS-20-Aufgabenstatus korrigiert | Bauplan 01–03, `tasks/20-…` |
-| L-17 | **Begriffe der Phasenprojekte wichen von vorhandenen Enums ab:** `prod` statt `production`, Kriterienstatus statt Teststatus, S1–S4 statt P1–P4, `task_refs` neben vorhandenem `merged_tasks`. `release_id` ist heute `v1.4.0` ohne Dienst. | angeglichen; `release_id` mit Übergang auf `<dienst>@<semver>` | Rampe 03, Testfeld 03, Einsatz 03, Kette 4 |
+| L-16 | **WS-20 ist weiter als geführt:** `## Design` steht seit `sdlc-contracts` 2.1.0 im Vertrag, SpecLab rendert ihn, `THREAT_MODEL_MISSING` existiert. ADR-IDs folgen dem Muster `^ADR-[0-9]+$`. | Keystone baut darauf auf (A-13, A-14), ADR-IDs `ADR-<NNN>` je Repo, global `<produkt>/ADR-<NNN>`; WS-20-Aufgabenstatus korrigiert | Keystone 01–03, `tasks/20-…` |
+| L-17 | **Begriffe der Phasenprojekte wichen von vorhandenen Enums ab:** `prod` statt `production`, Kriterienstatus statt Teststatus, S1–S4 statt P1–P4, `task_refs` neben vorhandenem `merged_tasks`. `release_id` ist heute `v1.4.0` ohne Dienst. | angeglichen; `release_id` mit Übergang auf `<dienst>@<semver>` | Slipway 03, Crucible 03, Phoenix 03, Kette 4 |
 
 **Bewusst noch ohne Projekt** (geprüft, aber kein eigenes Projekt gerechtfertigt):
-- **Stilllegung von Diensten:** Katalogstatus `archiviert` plus Checkliste reichen; bei Bedarf Erweiterung von Rampe (Umgebung abbauen) und Pforte (Identität löschen).
-- **Infrastrukturkosten (FinOps):** KI-Kosten deckt das Gateway-Budget; Build-Kosten Werkbank A-Kostenbudget. Cloud-Kosten erst bei echtem Betrieb.
+- **Stilllegung von Diensten:** Katalogstatus `archiviert` plus Checkliste reichen; bei Bedarf Erweiterung von Slipway (Umgebung abbauen) und Portcullis (Identität löschen).
+- **Infrastrukturkosten (FinOps):** KI-Kosten deckt das Gateway-Budget; Build-Kosten Foundry A-Kostenbudget. Cloud-Kosten erst bei echtem Betrieb.
 - **Endnutzer-Dokumentation:** company-brain `docgen` deckt Entwickler-Doku; Endnutzer-Doku gehört in die Produkt-Specs.
-- **Barrierefreiheit:** als Testart in Testfeld (axe in e2e) vorgesehen, kein eigenes Gate; WS-19.
-- **Datenschutz:** WS-17 bleibt Querschnitt; Testfeld (synthetische Daten) und Pegel (Teamregel) setzen Teile um.
+- **Barrierefreiheit:** als Testart in Crucible (axe in e2e) vorgesehen, kein eigenes Gate; WS-19.
+- **Datenschutz:** WS-17 bleibt Querschnitt; Crucible (synthetische Daten) und Tidemark (Teamregel) setzen Teile um.
 
 ---
 
@@ -541,10 +556,10 @@ Nach dem Anlegen der Phasenprojekte wurden alle bestehenden Repos gegen das Kett
 - **Doku-Hygiene:** Einige READMEs nennen veraltete Teststände (SpecLab: Stand 26.10.). company-brain-README und company-mcp-Teststand am 13.11. nachgezogen.
 
 ### 7.3 Bewusst nicht
-- ~~Keine portfolioweite Priorisierung oder Roadmap-Software: ACTOR-Backlog und SpecLab-Workflow reichen für den Pilot.~~ **Revidiert 12.12.2026 (ADR-005):** Nach Entfernung von Pontix fehlt jede Intake-Stelle; Radar übernimmt Intake und Gate G0. Weiterhin keine Roadmap-Software mit Zeitplänen.
+- ~~Keine portfolioweite Priorisierung oder Roadmap-Software: ACTOR-Backlog und SpecLab-Workflow reichen für den Pilot.~~ **Revidiert 12.12.2026 (ADR-005):** Nach Entfernung von Pontix fehlt jede Intake-Stelle; Lodestar übernimmt Intake und Gate G0. Weiterhin keine Roadmap-Software mit Zeitplänen.
 - Kein zweites Wiki, kein zweites Budget, keine zweite Skill-Wahrheit, kein zweites Umsetzungssystem (ADR-001, ADR-002, ADR-003, WS-18).
 - Keine Framework-Migration als Voraussetzung (ADR-004, WS-13).
-- Keine eigenen Oberflächen für Freigaben, die ein PR-Review abdeckt (Bauplan, Schild-Ausnahmen, Rampe-Promotion); eigene Oberflächen nur für Radar und Einsatz (ADR-005).
+- Keine eigenen Oberflächen für Freigaben, die ein PR-Review abdeckt (Keystone, Aegis-Ausnahmen, Slipway-Promotion); eigene Oberflächen nur für Lodestar und Phoenix (ADR-005).
 - Kein Message-Broker, solange der Abruf über den Feed (WS-24) mit 30–60 s reicht.
 
 ---
