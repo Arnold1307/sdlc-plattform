@@ -1,6 +1,10 @@
 # ADR-005: Eigene Projekte für die fehlenden SDLC-Phasen
 
-Status: Vorgeschlagen · 12.12.2026 · Spec: [`docs/sdlc-kette.md`](../docs/sdlc-kette.md) · Betrifft WS-04, WS-07, WS-10, WS-12, WS-20, WS-21, WS-22, WS-23
+Status: Zurückgestellt · 13.12.2026 · Spec: [`docs/sdlc-kette.md`](../docs/sdlc-kette.md) · Betrifft WS-04, WS-07, WS-10, WS-12, WS-20, WS-21, WS-22, WS-23
+
+## Nachtrag 13.12.2026: zurückgestellt
+
+Die zehn Phasenprojekte werden nicht gebaut. Für CI, Security, SLOs und Incidents gibt es fertige Werkzeuge, und für keinen der zehn Bausteine ist ein Nutzer belegt. Gebaut wird stattdessen ein einzelnes Werkzeug für den Release-Nachweis (lokales Repo `nachweis`), das vorhandene Werkzeuge ausliest. Die Specs bleiben als Ideensammlung liegen. Wiederaufnahme nur einzeln und mit einem belegten Bedarf.
 
 ## Kontext
 
