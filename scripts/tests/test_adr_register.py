@@ -54,7 +54,7 @@ class AdrRegisterTest(unittest.TestCase):
         self.assertEqual(warnings, [])
         self.assertEqual(
             [e.adr_id for e in entries],
-            ["ADR-001", "ADR-002", "ADR-003", "ADR-004"],
+            ["ADR-001", "ADR-002", "ADR-003", "ADR-004", "ADR-005"],
         )
 
     def test_file_without_header_gives_warning_instead_of_crash(self):

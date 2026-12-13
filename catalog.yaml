@@ -67,7 +67,8 @@ projekte:
     ordner: "SpecLab"
     rolle_in_kette: "liefern"
     stack:
-      - "Spring Boot 4.1"
+      - "Java 25"
+      - "Spring Boot 4.2"
       - "Modulith"
       - "React 19"
     repo_remote: "https://github.com/Arnold1307/SpecLab.git"
@@ -90,7 +91,8 @@ projekte:
     stack:
       - "Electron 45"
       - "React 19"
-      - "Spring Boot 4.1"
+      - "Java 25"
+      - "Spring Boot 4.2"
     repo_remote: "https://github.com/Arnold1307/ACTOR.git"
     vertraege:
       - "factory-spec/v1"
@@ -157,7 +159,7 @@ projekte:
     rolle_in_kette: "wissen"
     stack:
       - "Java 25"
-      - "Spring Boot 4.1"
+      - "Spring Boot 4.2"
       - "Modulith"
       - "React 19"
     # Einheitliche Wissens-Plattform (ADR-003, 16.11.2026): vereint das fruehere Code-Wiki, company-brain und contextchat.
@@ -233,7 +235,8 @@ projekte:
     ordner: "company-mcp"
     rolle_in_kette: "regel-modell"
     stack:
-      - "Spring Boot 4.1"
+      - "Java 25"
+      - "Spring Boot 4.2"
       - "Angular 22"
     repo_remote: "https://github.com/Arnold1307/company-mcp.git"
     vertraege:
@@ -274,7 +277,8 @@ projekte:
     ordner: "ai-learning"
     rolle_in_kette: "befaehigung"
     stack:
-      - "Spring Boot 4.1"
+      - "Java 25"
+      - "Spring Boot 4.2"
       - "Angular 22"
     # Benutzerangabe aus der lokalen Remote-URL entfernt; die Adresse ist sonst unveraendert.
     repo_remote: "https://github.com/Arnold1307/ai-learning"
@@ -297,7 +301,8 @@ projekte:
     ordner: "Lodestar"
     rolle_in_kette: "liefern"
     stack:
-      - "Spring Boot 4.1"
+      - "Java 25"
+      - "Spring Boot 4.2"
       - "Modulith"
       - "React 19"
     # Phase 0: Idee, Bedarf, Priorisierung (Gate G0).
@@ -449,7 +454,8 @@ projekte:
     ordner: "Phoenix"
     rolle_in_kette: "liefern"
     stack:
-      - "Spring Boot 4.1"
+      - "Java 25"
+      - "Spring Boot 4.2"
       - "Modulith"
       - "React 19"
     # Phase 11: Incident und Nachbetrachtung (ex WS-10); Quelle fuer den vorhandenen company-mcp-Empfaenger /api/v1/incidents/closed.
@@ -493,7 +499,8 @@ projekte:
     ordner: "Portcullis"
     rolle_in_kette: "klammer"
     stack:
-      - "Spring Boot 4.1"
+      - "Java 25"
+      - "Spring Boot 4.2"
       - "Python"
       - "OpenTofu"
     # Querschnitt: Identitaet, Zugang, Geheimnisse (ex WS-04).
