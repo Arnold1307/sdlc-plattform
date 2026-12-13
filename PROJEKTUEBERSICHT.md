@@ -1,6 +1,18 @@
 # Projektübersicht SDLC-Workspace
 
-> **Statushinweis 13.12.2026, später (führend, Analyse und Sicherheitsfixes):**
+> **Statushinweis 13.12.2026, Stand nach Push und Zugriffsschutz (führend):**
+> - **Gepusht auf `main` bzw. Feature-Branch:** ACTOR `ff65333` (Outbox T4 V9, Team-Zugriff auf Task-, Agent-, Zeit- und ADR-Endpunkte, Zeiterfassung nur für Besitzer, Readiness-Probe; Suite 245 grün). company-brain `f6b6ff4` (Readiness-Probe, `ActuatorProbeIT`). sdlc-plattform `b771b29` (Healthchecks und SLOs auf Readiness) und `ac61af0` (diese Übersicht). SpecLab `fc3c5c8` (Testkonfiguration `sdlcEvents`) und `23c903f` auf `feat/ws25-teil-a-approved-by` (Zugriffsfixes, nicht gemergt).
+> - **SpecLab, Zugriffsschutz behoben:** Freigabe in Produktion (`release-to-prod`) und Demo-Start waren für jede Persona mit Rolle USER erreichbar, auch für fremde Projekte. Jetzt nur `PO` oder `PROJECT_ADMIN` im eigenen Projekt. Die Zeitachse eines Work Items prüft die Projektmitgliedschaft. Tests `ReleaseAccessTest` 2/2 und `TimelineAccessTest` 2/2 (vorher rot). Backend **779 Tests, 0 Fehler**.
+> - **company-brain und ai-learning, Zugriffsprüfung:** Keine Lücke. Eigentümerressourcen prüfen den Eigentümer im Service. ai-learning ist über den fail-closed `EndpunktZugriffsInterceptor` und `ControllerBerechtigungTest` abgesichert.
+> - **Offene Entscheidungen (nicht umgesetzt):**
+>   1. company-brain `spec_ref.checksum`: Vertrag verlangt `sha256:<64 hex>`, geprüft wird nur „nicht leer“. Strikte Prüfung ändert das API-Verhalten (bestehende Tests nutzen `sha256:51a3`).
+>   2. Staging-Health-Probe: nginx `/actuator/` → 404 ist beabsichtigt (Actuator nur im Container-Netz). Die Probe muss innerhalb des Netzes laufen.
+>   3. Ticket-Endpunkte SpecLab (`/api/tickets/open`, `/api/tickets/{key}`): für jede angemeldete Persona sichtbar, Tickets haben kein Projektfeld.
+>   4. Demo-Start: nur `PO`/`PROJECT_ADMIN`. Soll `DEV` ihn dürfen?
+> - **Gemessene Testzahlen (13.12.2026, aktualisiert):** SpecLab 779 (0 Fehler) · ACTOR 245 · company-mcp 595 · company-brain 445 · ai-learning 1302 · Pipeline 373 · sdlc-contracts 88 + 252 (pytest), Java 59, java-outbox 19 · golden-path 45.
+> - **Noch unkommittiert:** Nur diese Übersicht.
+
+> **Statushinweis 13.12.2026, früher (Analyse und Sicherheitsfixes):**
 > - **ACTOR, T4 umgesetzt (unkommittiert):** Transaktionale Outbox `sdlc_event_outbox` (Migration `V9`). `SdlcEventOutbox` reiht `task.created`, `task.done`, `review.feedback` und `merge.approved` in der Transaktion der fachlichen Änderung ein. Das Relay sendet mit fester `event_id` (`X-SDLC-Event-Id`), 503 und Netzfehler gehen mit Backoff zurück, nach 5 Versuchen `FAILED`, 4xx außer 429 → `REJECTED`. Test `SdlcEventOutboxTest` 4/4 (Testcontainers): Empfänger fällt aus, spätere Zustellung mit derselben `event_id`; Ablehnung; ohne Konfiguration bleibt PENDING; Rollback erzeugt kein Ereignis.
 > - **ACTOR, Zugriffsschutz (unkommittiert):** Analyse fand Lücken, die jeder angemeldete Nutzer ausnutzen konnte. Behoben: Task-Endpunkte, Agent-Ergebnisse inkl. `push-code`, Zeiterfassung und ADR-Einzelexport sind auf Team-Mitglieder begrenzt (`TeamSecurity.canAccessTask`). `ADR export-all` nur noch für `ADMIN`. Timer stoppen nur durch den Besitzer. `PUT` ohne `clearDocument` lieferte 500, jetzt wird es akzeptiert. Kaputtes JSON liefert 400 statt 500. Tests: `TaskAccessIntegrationTest` 4/4, `TimeTrackingServiceTest` 3/3. Backend-Suite **245 Tests, 0 Fehler**.
 > - **SpecLab (Feature-Branch, unkommittiert):** Zwei rote Tracing-Tests lagen am Health-Indikator `sdlcEvents`, der ohne konfigurierten Empfänger DOWN ist. Test-Properties ergänzt, `TracingIntegrationTest` 3/3 grün. Vor der Korrektur liefen 773 von 775 Tests durch.
@@ -172,7 +184,7 @@ Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprec
 |---|---|---|---|---|---|
 | **sdlc-contracts** | `sdlc-contracts` | Vertragspaket: `factory-spec/v1`, `sdlc-event/v1`, `sdlc-receipt/v1`, `sdlc-evidence/v1` | Bibliothek zum Parsen und Prüfen von Spec-Dateien mit Prüfsumme in Java und Python; CLI `sdlc-evidence verify` | Java 21, Python | pytest 88 + 252, Java 59, java-outbox 19 (13.12.) |
 | **sdlc-plattform** | `sdlc-plattform` | Specs WS-01…23, ADRs, Golden Path, Observability-Stack | Lokaler Observability-Stack (OTel, Tempo, Prometheus, Loki, Grafana) und Vorlage für Spec-Driven Planning | Markdown, Python, Compose; Übersichtsseite unter `site/` (statisch, Python-Build) | Golden-Path-Unit-Tests 45 grün (13.12.); Katalog-Check OK (21.11.) |
-| **SpecLab** | `SpecLab` | Anforderung → freigegebene Spec (Gates 1–3), Export `factory-spec/v1` | Spec-Werkstatt mit KI-Rückfragen, Qualitätsampel, Review, Freigabe und Audit-Log | Spring Boot 4.1, Modulith, React 19 | Frontend 238; Backend 775 (13.12., nach Testkorrektur grün) |
+| **SpecLab** | `SpecLab` | Anforderung → freigegebene Spec (Gates 1–3), Export `factory-spec/v1` | Spec-Werkstatt mit KI-Rückfragen, Qualitätsampel, Review, Freigabe und Audit-Log | Spring Boot 4.1, Modulith, React 19 | Frontend 238; Backend 779 (13.12., 0 Fehler) |
 | **ACTOR** | `ACTOR` | Einziges Umsetzungssystem: Spec → Aufgaben → Agenten → Review-Feedback (ADR-002) | KI-Kanban-Desktop-App mit Agenten-Pipeline und VCS-Anbindung | Electron 45, React 19, Spring Boot 4.2 | Backend 245 (13.12., 0 Fehler) |
 | **Prüfstand** | `Pipeline` | Änderung gegen Spec, Regeln und Tests prüfen (read-only) | Review-CLI für Diffs und GitLab-MRs, Secret-Scan, Offline-Replay | Python | 373 (13.12.) |
 | **company-brain** | `company-brain` | **Einheitliche Wissens-Plattform (ADR-003):** Code-Wiki (`wiki`), Abweichung Vault ↔ Projekt (`drift`), Merge-Request-Prüfung (`POST /api/reviews/merge-request`, lokal 29.11.), Go-live, Wissens-Chat mit Context-Ring, Kontext-Zirkeln, Ad-hoc-Uploads, Agenten; `POST /mcp` lesend; `docgen` offen | Vollständige Wissens-, Drift-, Wiki- und Chat-Plattform mit GitLab-`AccessScope` und eigenem Eval-Korpus | Java 25, Spring Boot 4.1, Modulith, React 19, PostgreSQL 17 (`pgvector`) | Backend 445 (13.12., 1 übersprungen), Frontend 93 grün (21.11.). Zählung historisch; `/mcp` seit 26.11. im Code |
@@ -390,12 +402,12 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 ### SpecLab
 - **Allein:** Spec-Werkstatt: KI-Rückfragen, Workshops, Qualitätsampel, Review, Gates 1–3, Workflow-Vorlagen, Audit-Log mit Hash-Kette, Retro.
 - **Im Verbund:** Erzeugt `factory-spec/v1` für ACTOR, Prüfstand und ai-learning; künftig `spec.approved` und Gate-3-Status für den Deploy.
-- **Offen:** Design-Stufe (WS-20); Ticket-Plan-Persistenz. Die doppelte Migration `V16` ist behoben: `V16__app_settings.sql` und `V27__persona_email.sql` sind getrackt (geprüft 15.11.).
+- **Offen:** Design-Stufe (WS-20); Ticket-Plan-Persistenz. Die doppelte Migration `V16` ist behoben: `V16__app_settings.sql` und `V27__persona_email.sql` sind getrackt (geprüft 15.11.). Zugriffsschutz für Freigabe in Produktion und Zeitachse ist korrigiert (Branch `feat/ws25-teil-a-approved-by`, `23c903f`); offen: Ticket-Sichtbarkeit und Demo-Startrolle.
 
 ### ACTOR
 - **Allein:** KI-Kanban als Desktop-App: Jede Spalte ein spezialisierter Agent, VCS-Anbindung, Review-Feedback.
 - **Im Verbund:** Importiert `factory-spec/v1` mit Empfangsbestätigung, nimmt Prüfstand-Feedback an, liefert Merge mit `spec_ref`, konsumiert `company-brain` über MCP-Anbieter `COMPANY_BRAIN` und sendet `task.created`, `task.done`, `review.feedback`, `merge.approved` über eine transaktionale Outbox (`V9`) an `company-mcp`.
-- **Offen:** Prompt-Nutzung für Skills aus `company-mcp`. Zugriffsschutz auf Task-Endpunkte ist korrigiert, aber noch nicht committet.
+- **Offen:** Prompt-Nutzung für Skills aus `company-mcp`. Zugriffsschutz auf Task-Endpunkte ist korrigiert und gepusht (`ff65333`).
 
 ### Pontix *(entfernt 12.12.2026)*
 - **Status:** Aus dem Portfolio entfernt (ADR-002, revidiert). Lokale Klone `Pontix` und das Duplikat `pons` gelöscht, Sicherung (Git-Bundle mit allen Branches, Arbeitskopie, unkommittierter Diff) unter `C:\Develop\_archiv`. Der SpecLab-Validator ist entfernt. Offen: `Arnold1307/veritas` und `Arnold1307/pons` auf GitHub archivieren.
