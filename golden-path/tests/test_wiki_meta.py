@@ -12,7 +12,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from steps.wiki import parse_factory_spec_meta, update_company_brain_page  # noqa: E402
+from steps.wiki import (  # noqa: E402
+    await_event_at_company_mcp,
+    parse_factory_spec_meta,
+    update_company_brain_page,
+)
+
+
+def _verified(event_id: str) -> dict:
+    """Prüfung, die company-mcp den Empfang bestätigen lässt."""
+    return {"event_id": event_id}
 
 
 class _FakeBrainHandler(BaseHTTPRequestHandler):
@@ -106,7 +115,10 @@ class _FakeBrainHandler(BaseHTTPRequestHandler):
 class CompanyBrainStep7DeliveryTests(unittest.TestCase):
     """Schritt 7 gilt nur als bestanden, wenn wiki.updated tatsächlich zugestellt wurde."""
 
-    def _run(self, delivery: str) -> None:
+    def _run_unchecked(self, delivery: str) -> None:
+        self._run(delivery, verify_event=None)
+
+    def _run(self, delivery: str, verify_event=_verified) -> None:
         server = ThreadingHTTPServer(("127.0.0.1", 0), _FakeBrainHandler)
         server.seen = []
         server.stored_markdown = ""
@@ -121,6 +133,7 @@ class CompanyBrainStep7DeliveryTests(unittest.TestCase):
                 merge_sha="9f2c4a1b",
                 base_sha="3a7d1e0f",
                 spec_meta={"ref": "SPEC-GP-PASSWD", "version": "1", "checksum": "sha256:" + "c" * 64},
+                verify_event=verify_event,
                 trace_id="e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6",
             )
         finally:
@@ -128,15 +141,30 @@ class CompanyBrainStep7DeliveryTests(unittest.TestCase):
             server.server_close()
 
     def test_skipped_event_fails_step_7(self) -> None:
-        with self.assertRaisesRegex(RuntimeError, "nicht zugestellt"):
+        with self.assertRaisesRegex(RuntimeError, "nicht eingereiht"):
             self._run("skipped")
 
     def test_failed_event_fails_step_7(self) -> None:
-        with self.assertRaisesRegex(RuntimeError, "nicht zugestellt"):
+        with self.assertRaisesRegex(RuntimeError, "nicht eingereiht"):
             self._run("failed")
 
-    def test_sent_event_passes_step_7(self) -> None:
-        self._run("sent")
+    def test_queued_event_passes_step_7_when_company_mcp_has_it(self) -> None:
+        self._run("queued")
+
+    def test_queued_event_without_company_mcp_check_fails_closed(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "nicht geprüft"):
+            self._run_unchecked("queued")
+
+    def test_sent_is_no_longer_a_valid_delivery_state(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "nicht eingereiht"):
+            self._run("sent")
+
+    def test_failed_check_at_company_mcp_fails_step_7(self) -> None:
+        def missing(event_id: str) -> dict:
+            raise RuntimeError("nicht angekommen")
+
+        with self.assertRaisesRegex(RuntimeError, "nicht angekommen"):
+            self._run("queued", verify_event=missing)
 
 
 class CompanyBrainStep7ErrorTests(unittest.TestCase):
@@ -149,7 +177,7 @@ class CompanyBrainStep7ErrorTests(unittest.TestCase):
         server.seen = []
         server.stored_markdown = ""
         server.stored_spec = {}
-        server.event_delivery = "sent"
+        server.event_delivery = "queued"
         for name, value in flags.items():
             setattr(server, name, value)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -166,6 +194,7 @@ class CompanyBrainStep7ErrorTests(unittest.TestCase):
             base_sha="3a7d1e0f",
             spec_meta=dict(self.SPEC),
             trace_id="e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6",
+            verify_event=_verified,
         )
 
     def test_wrong_service_token_is_rejected_with_http_401(self) -> None:
@@ -208,7 +237,7 @@ class ParseFactorySpecMetaTests(unittest.TestCase):
         server.seen = []
         server.stored_markdown = ""
         server.stored_spec = {}
-        server.event_delivery = "sent"
+        server.event_delivery = "queued"
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
@@ -226,6 +255,7 @@ class ParseFactorySpecMetaTests(unittest.TestCase):
                 base_sha="3a7d1e0f",
                 spec_meta=spec_meta,
                 trace_id="e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6",
+                verify_event=_verified,
             )
             self.assertEqual(result["http_status"], 201)
             self.assertEqual(result["project_id"], 7)
@@ -244,3 +274,49 @@ class ParseFactorySpecMetaTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AwaitEventAtCompanyMcpTests(unittest.TestCase):
+    """Golden-Path-Schritt 7 wartet, bis company-mcp das Ereignis unter dem Mandanten liefert."""
+
+    EVENT = "c2d7e9f1-4a6b-4c8d-9e0f-1a2b3c4d5e6f"
+
+    def _await(self, responses: list, timeout_s: float = 10.0) -> dict:
+        calls = {"n": 0, "t": 0.0, "sleeps": 0}
+
+        def fetch(url, headers):
+            calls["n"] += 1
+            return responses[min(calls["n"] - 1, len(responses) - 1)]
+
+        def sleep(seconds):
+            calls["sleeps"] += 1
+            calls["t"] += seconds
+
+        def monotonic():
+            return calls["t"]
+
+        self.calls = calls
+        return await_event_at_company_mcp(
+            "http://mcp/api/v1/events", "token", "tenant", self.EVENT,
+            timeout_s=timeout_s, interval_s=2.0, fetch=fetch, sleep=sleep, monotonic=monotonic,
+        )
+
+    def test_returns_as_soon_as_company_mcp_has_the_event(self) -> None:
+        body = {"event_id": self.EVENT, "event_type": "wiki.updated"}
+        result = self._await([(200, body)])
+        self.assertEqual(result, body)
+        self.assertEqual(self.calls["sleeps"], 0)
+
+    def test_retries_on_404_and_unreachable_until_found(self) -> None:
+        body = {"event_id": self.EVENT}
+        result = self._await([(404, {}), None, (200, body)])
+        self.assertEqual(result, body)
+        self.assertEqual(self.calls["sleeps"], 2)
+
+    def test_times_out_when_company_mcp_never_has_it(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "nicht bei company-mcp angekommen"):
+            self._await([(404, {})], timeout_s=6.0)
+
+    def test_answer_for_another_event_id_does_not_count(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "nicht bei company-mcp angekommen"):
+            self._await([(200, {"event_id": "anderes-ereignis"})], timeout_s=4.0)

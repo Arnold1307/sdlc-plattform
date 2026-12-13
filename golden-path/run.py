@@ -155,6 +155,10 @@ def main(argv: list[str] | None = None) -> int:
     tempo = _env("TEMPO_URL", "http://localhost:3200")
     handoff_token = _env("ACTOR_HANDOFF_TOKEN", "golden-path-handoff-token")
     brain_token = _env("COMPANY_BRAIN_SERVICE_TOKEN", "golden-path-brain-token")
+    # Schritt 7 prüft beim Empfänger, ob wiki.updated angekommen ist (AK-1).
+    mcp_events = _env("COMPANY_MCP_EVENTS_URL", "http://localhost:8084/api/v1/events")
+    mcp_token = _env("COMPANY_MCP_SERVICE_TOKEN", "golden-path-mcp-token")
+    mcp_tenant = _env("COMPANY_MCP_TENANT_ID", "a1a1a1a1-0000-4000-8000-000000000001")
     trace_id = _trace_id()
     run_id = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H%M%SZ") + "-" + trace_id[:8]
 
@@ -503,7 +507,9 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     if args.steps_6_7:
-        from steps.wiki import run_steps_6_to_7
+        from functools import partial
+
+        from steps.wiki import await_event_at_company_mcp, run_steps_6_to_7
 
         pause_if_requested(args.pause, "wiki.merge_and_company_brain", company_brain)
         started = time.perf_counter()
@@ -514,6 +520,7 @@ def main(argv: list[str] | None = None) -> int:
                 service_token=brain_token,
                 trace_id=trace_id,
                 out_dir=OUT_DIR,
+                verify_event=partial(await_event_at_company_mcp, mcp_events, mcp_token, mcp_tenant),
             )
             wiki = wiki_result.get("wiki") or {}
             spec_meta = wiki_result.get("spec_meta") or {}
