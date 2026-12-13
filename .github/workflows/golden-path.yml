@@ -49,6 +49,13 @@ jobs:
           path: repo/company-brain
           token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
 
+      - name: Checkout company-mcp
+        uses: actions/checkout@v4
+        with:
+          repository: Arnold1307/company-mcp
+          path: repo/company-mcp
+          token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
+
       - name: Checkout Pipeline (Pruefstand)
         uses: actions/checkout@v4
         with:
@@ -104,5 +111,8 @@ jobs:
 
       - name: Compose down
         if: always()
-        working-directory: repo/sdlc-plattform/golden-path
-        run: docker compose --profile obs --env-file .env down
+        run: |
+          if [ -f repo/sdlc-plattform/golden-path/.env ]; then
+            cd repo/sdlc-plattform/golden-path
+            docker compose --profile obs --env-file .env down
+          fi
