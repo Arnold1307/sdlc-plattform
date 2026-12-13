@@ -1,5 +1,5 @@
 # Kontext: golden-path/. Zusaetzlich: speclab_src=SpecLab/backend, contracts=sdlc-contracts/java
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM eclipse-temurin:25-jdk-alpine AS build
 RUN apk add --no-cache maven
 WORKDIR /contracts
 COPY --from=contracts . .
@@ -9,7 +9,7 @@ WORKDIR /app
 COPY --from=speclab_src . .
 RUN chmod +x mvnw && ./mvnw -q -DskipTests package -B
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 RUN addgroup -g 10001 -S appgroup && \
     adduser -u 10001 -S appuser -G appgroup && \

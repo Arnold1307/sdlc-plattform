@@ -1,16 +1,18 @@
 # Kontext: golden-path/. Zusaetzlich: mcp_src=company-mcp/backend, contracts=sdlc-contracts/java
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /contracts
 COPY --from=contracts . .
 RUN mvn -q -DskipTests install
 
 WORKDIR /app
 COPY --from=mcp_src pom.xml ./
+# checkstyle.xml liegt neben der pom; der Checkstyle-Schritt im Build braucht es (WS-25, company-mcp CI).
+COPY --from=mcp_src checkstyle.xml ./
 COPY --from=mcp_src src ./src
 RUN mvn -q -DskipTests package && \
     cp $(find /app/target -maxdepth 1 -name "*.jar" ! -name "*original*") /app/company-mcp.jar
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 RUN apk add --no-cache wget
 COPY --from=build /app/company-mcp.jar app.jar
