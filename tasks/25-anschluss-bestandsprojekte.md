@@ -1,6 +1,6 @@
 # WS-25 Anschluss der Bestandsprojekte – Aufgaben
 
-Spec: `specs/25-anschluss-bestandsprojekte.md` · Status: Entwurf (12.12.2026), nichts umgesetzt. Teil A vor den Phasenprojekten.
+Spec: `specs/25-anschluss-bestandsprojekte.md` · Status (13.12.2026): Commits zu T1 bis T9 liegen in den Repos; die Aufgaben unten sind damit nicht einzeln abgenommen. Sendertests in SpecLab, ACTOR, company-brain und Prüfstand sowie die Vertragstests am 13.12. grün nachgeprüft. AK-1 gegen einen echten company-mcp ist nicht geprüft. Teil B (T10 bis T14) ruht mit ADR-005.
 
 | # | Aufgabe | Repo / Dateien | Nachweis | Deckt |
 |---|---|---|---|---|
