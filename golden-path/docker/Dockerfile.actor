@@ -1,16 +1,18 @@
 # Kontext: golden-path/. Zusaetzlich: actor_src=ACTOR/backend, contracts=sdlc-contracts/java
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /contracts
 COPY --from=contracts . .
 RUN mvn -q -DskipTests install
 
 WORKDIR /app
 COPY --from=actor_src pom.xml ./
+# Vendoriertes sdlc-contracts 2.1.0 (ACTOR-Pin, Repo actor-vendored). Ohne libs fehlt die Abhaengigkeit.
+COPY --from=actor_src libs ./libs
 COPY --from=actor_src src ./src
 RUN mvn -q -DskipTests package && \
     cp $(find /app/target -maxdepth 1 -name "*.jar" ! -name "*original*") /app/actor.jar
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 RUN apk add --no-cache wget
 COPY --from=build /app/actor.jar app.jar
