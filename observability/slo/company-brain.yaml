@@ -14,6 +14,6 @@ objectives:
     target: 0.95           # Anteil Anfragen unter Schwelle (entspricht p95)
     threshold_seconds: 0.5 # VORSCHLAG
 probe:
-  health_url: http://localhost:8083/actuator/health
+  health_url: http://localhost:8083/actuator/health/readiness
   functional_url: http://localhost:8083/api/search
   functional_expect: 401   # Endpunkt ist authentifiziert; 401 zeigt Routing und Security an

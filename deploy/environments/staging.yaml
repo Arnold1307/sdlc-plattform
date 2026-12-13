@@ -3,7 +3,7 @@
 # Das ist ausdrücklich kein Produktionsnachweis (WS-22 Risiko).
 name: staging
 zieladresse: "http://localhost:8081"      # lokaler Compose-Stack, SpecLab-Einstiegspunkt
-health_url: "http://localhost:8081/actuator/health"
+health_url: "http://localhost:8081/actuator/health/readiness"
 freigabe_erforderlich: false
 freigabe_gate: null
 freigabe_variable: null

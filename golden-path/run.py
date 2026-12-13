@@ -163,9 +163,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"trace_id={trace_id}")
 
     checks = [
-        ("health.speclab", f"{speclab}/actuator/health", f"{speclab}"),
-        ("health.actor", f"{actor}/actuator/health", f"{actor}"),
-        ("health.company-brain", f"{company_brain}/actuator/health", f"{company_brain}"),
+        ("health.speclab", f"{speclab}/actuator/health/readiness", f"{speclab}"),
+        ("health.actor", f"{actor}/actuator/health/readiness", f"{actor}"),
+        ("health.company-brain", f"{company_brain}/actuator/health/readiness", f"{company_brain}"),
     ]
     only_actor = (args.import_demo or args.steps_3_5) and not args.check_trace
     only_wiki = (
