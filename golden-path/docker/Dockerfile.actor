@@ -16,5 +16,5 @@ RUN apk add --no-cache wget
 COPY --from=build /app/actor.jar app.jar
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=5s --retries=3 --start-period=30s \
-  CMD wget -qO- http://localhost:8080/actuator/health || exit 1
+  CMD wget -qO- http://localhost:8080/actuator/health/readiness || exit 1
 ENTRYPOINT ["java", "-XX:+TieredCompilation", "-XX:TieredStopAtLevel=1", "-jar", "app.jar"]
