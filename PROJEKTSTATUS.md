@@ -1,6 +1,16 @@
 # Projektstatus SDLC-Workspace
 
-## Aktueller Stand 12.12.2026 (Portfolio-Bereinigung)
+## Aktueller Stand 14.12.2026 (CI grün, Branches bereinigt, nachweis veröffentlicht)
+
+- **Branches & PRs bereinigt (13./14.12.2026):** Alle SDLC- und Portfolio-Repos synchron auf `main`, Dependabot-Updates gemergt, `drive-to-company` PR #11 gemäß Java-25-LTS-Regel geschlossen; `blog` von ungenutztem `data-init` bereinigt und Freeze-Regel auf `nachweis` (3 bezahlte Piloten) umgestellt.
+- **`SpecLab` (`5dbacb0`):** `feat/ws25-teil-a-approved-by` gemergt, `de.sdlc:sdlc-contracts:2.2.0` nach `backend/libs/maven-repo` vendoriert; GitHub Actions CI (`49233446840`) komplett grün (`backend` 779 Tests, `maven-security`, `frontend` 238 Tests, `e2e`, `docker`).
+- **`ACTOR` (`9a8de2f`):** `POST /api/v1/tasks` ordnet `sprintId` zu und prüft Teammitgliedschaft (`TeamSecurity.canAccessSprint`); GitHub Actions CI (`49233271974`) komplett grün (Frontend, Backend inkl. Testcontainers-ITs, Docker Build).
+- **`company-brain` (`d782f3a`):** OS-Upgrade im Runtime-Dockerfile schließt `CVE-2026-136270` (`glibc`); GitHub Actions CI (`49233304947`) komplett grün (`image-scan` 0 HIGH/CRITICAL).
+- **`nachweis` (`Arnold1307/nachweis`, privat, `2ec8575`):** Eigenständiges Python-CLI & Composite GitHub Action für Lückenbericht und `sdlc-evidence/v1`-Release-Nachweis; GitHub Actions CI (`49233734069`) grün (`test` 42/42 + Demo, `action-smoke`).
+- **ADR-005 (10 Phasenprojekte):** Weiterhin zurückgestellt.
+- **Offen in CI:** `sdlc-plattform` `golden-path.yml` braucht ein feingranulares Read-Only-PAT im Repo-Secret `GH_MULTI_REPO_TOKEN`.
+
+## Stand 12.12.2026 (Portfolio-Bereinigung)
 
 - **Pontix und `pons` entfernt (ADR-002, revidiert):** `pons` war ein Duplikat von Pontix (gleicher Commit `b42a964`, Remotes `Arnold1307/pons` und `Arnold1307/veritas`). Beide lokalen Klone und ihre drei Orca-Worktrees sind gelöscht. Sicherung unter `C:\Develop\_archiv`: `pontix-20261212.bundle` und `pons-20261212.bundle` (alle Branches, inkl. des ungepushten Commits `6448cce` auf `fix/sdlc-contracts-proposal`), Arbeitskopien als `.tar.gz` (mit lokaler `.env`) und der unkommittierte Pontix-Diff. **Offen:** beide GitHub-Repos archivieren.
 - **SpecLab:** `PontixFactorySpecValidator`, die Properties, der Test und die Variablen `SPECLAB_PONTIX_VALIDATOR_*` (in `application.yml`, `.env.example`, `docker-compose.yml`) sind entfernt; `FactorySpecValidatorConfig` liefert nur noch die lokale Strukturprüfung.

@@ -516,3 +516,21 @@ projekte:
     slo: ""
     runbook: ""
     dashboard: ""
+
+  nachweis:
+    name: "nachweis"
+    ordner: "nachweis"
+    rolle_in_kette: "klammer"
+    stack:
+      - "Python 3.11+"
+    # Eigenstaendiger Release-Nachweis (sdlc-evidence/v1) und Lueckenbericht als CLI / GitHub Action / GitLab-Job.
+    repo_remote: "https://github.com/Arnold1307/nachweis.git"
+    vertraege:
+      - "sdlc-evidence/v1"
+    produziert_ereignisse: []
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "aktiv"
+    slo: ""
+    runbook: ""
+    dashboard: ""
