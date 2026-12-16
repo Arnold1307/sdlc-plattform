@@ -64,28 +64,42 @@ Eine Abweichung ist ein Fehler, sofern sie hier nicht steht.
 
 - **Sekundärtext:** company-mcp und ACTOR nutzen `#5B6778` für sekundären Text (entspricht `--color-text-subtle`), statt `--color-text-muted` (`#475569`). Beide erfüllen 4,5:1.
 - **Rahmen:** `tokens.css` definiert Rahmen als Transparenz (`rgba(15, 23, 42, 0.10)`). Die Projekte nutzen feste Farbe `#E2E8F0` (sichtbar gleich auf `#F5F7FA`).
-- **Agenten-Spaltenfarben in ACTOR:** Violett, Blau, Türkis, Gelb, Grün, Orange, Rot, Pink. Das sind Datenfarben zur Unterscheidung der Spalten und kein Teil der Markenpalette.
+- **Datenfarben in ACTOR:** Agenten-, Mitglieder-, Scope- und Diagrammfarben stehen zentral in `ACTOR/frontend/src/renderer/src/shared/dataPalette.ts` (`DATA`). Komponenten importieren daraus statt Hex-Werte zu schreiben. Der Guard `design-tokens.test.ts` erlaubt Hex-Werte nur in dieser Datei.
 - **Weiß auf farbigen Flächen:** Balken mit Text (Gantt-Balken), Avatare und Akzent-Buttons nutzen Weiß als Textfarbe. Das gilt bewusst für Flächen mit kräftiger Farbe.
-- **Overlays:** `bg-black/…` für Modale und `rgba` im Status-Badge über Video (ai-learning).
+- **Overlays mit Alpha:** `bg-black/…` für Modale, `rgba`/8-stellige Hex-Werte (`#ffffff20`) für Trennlinien und Flächen auf dunklem Grund (company-brain Assistenten-Panel), `rgba` im Status-Badge über Video (ai-learning). Die Guards erfassen nur 3- und 6-stellige Hex-Werte.
 - **Syntax-Highlighting:** ai-learning `lesetext.component.ts` hat feste Farben für Code-Token. Der Guard in ai-learning erlaubt das.
-- **Login-Karte company-mcp:** Im Dunkelmodus wie im Hellmodus eine dunkle Fläche, nur über die Token-Werte gesteuert. Ein eigener Dunkelblock war fehlerhaft und wurde entfernt.
+- **Persona-Fallback in SpecLab:** Die Farbe wird per `var(--muted-foreground)` gesetzt, wenn eine Persona keine Farbe hat.
+- **Login-Karte company-mcp:** Die Karte folgt nur den Token-Werten: hell im Hellmodus, dunkel im Dunkelmodus. Ein eigener Dunkelblock, der die Karte umdrehte, war fehlerhaft und wurde entfernt.
 
 ## Übernahme in den Projekten
 
 | Projekt | Stand |
 |---|---|
 | ai-learning | Token-Werte hell, dunkle Overlays ersetzt. Build und 418 Unit-Tests grün. Guard `e2e/design-tokens.spec.ts` (keine Hex-Werte außer `lesetext`). |
-| SpecLab | Token-Werte hell mit dunklem Gegenstück, IBM Plex lokal (`@fontsource`). Lint, 238 Tests, Build grün. |
-| company-brain | Token-Werte hell, IBM Plex lokal. Nicht genutzte `@fontsource-variable`-Pakete entfernt. Literale in `index.css` auf Tokens. Build und 102 Tests grün. |
+| SpecLab | Token-Werte hell mit dunklem Gegenstück, IBM Plex lokal (`@fontsource`). Lint, Build, 239 Tests (inkl. Guard) grün. |
+| company-brain | Token-Werte hell, IBM Plex lokal. Nicht genutzte `@fontsource-variable`-Pakete entfernt. Literale in `index.css` auf Tokens (Assistenten-Panel über `--on-deep-*`). Build und 103 Tests (inkl. Guard) grün. |
 | company-mcp | `--tpr-*` hell und dunkel, IBM Plex lokal. Verweise auf nicht definierte Variablen auf Tokens umgestellt. Login-Dunkelblock entfernt. Lint, Tests und Build (ohne Cache) grün. Login und Dashboard im Browser geprüft. |
-| ACTOR | `@theme` hell, IBM Plex lokal. Dunkle Tailwind-Klassen (`slate`, Dunkel-Tönungen) auf helle Stufen. Build und 55 Tests grün. Login-Seite im Browser geprüft; die Seiten nach dem Login noch nicht. |
-| Pipeline-Bericht | Farben umgestellt, IBM Plex in `web/fonts/`, Schriftpfade geprüft. Nicht im Browser geprüft. |
+| ACTOR | `@theme` hell, IBM Plex lokal. Dunkle Tailwind-Klassen (`slate`, Dunkel-Tönungen) auf helle Stufen. Datenfarben in `shared/dataPalette.ts`. Dunkle Icon-Hintergründe in `DocDetail` auf helle Tönungen. Build, tsc und 57 Tests (inkl. Guard) grün. Login-Seite im Browser geprüft; die Seiten nach dem Login noch nicht. |
+| Pipeline-Bericht | Farben umgestellt, IBM Plex in `web/fonts/`. Startseite und Beispielbericht im Browser geprüft; Schriften laden lokal. |
 | Plattform-Site | Hell- und Dunkelvariante umgestellt, Kettenfarben dokumentiert, IBM Plex in `assets/fonts/` und `docs/assets/fonts/`. `build.py` läuft durch. |
+
+## Guards
+
+Jedes Frontend prüft automatisch, dass keine harten Hex-Farben in Komponenten stehen:
+
+| Projekt | Guard | Erlaubt |
+|---|---|---|
+| ai-learning | `e2e/design-tokens.spec.ts` (Playwright) | `lesetext.component.ts` (Code-Highlighting) |
+| SpecLab | `src/design-tokens.test.ts` (Vitest) | `index.css` (Tokens) |
+| company-brain | `src/design-tokens.test.ts` (Vitest) | `index.css`, `shared/tokens.css` |
+| company-mcp | `apps/admin/src/design-tokens.spec.ts` (Jest) | `styles.scss` (Tokens) |
+| ACTOR | `src/renderer/src/design-tokens.test.ts` (Vitest) | `shared/dataPalette.ts` (Datenfarben); zusätzlich kein `slate-*` |
+
+Der Guard wurde mit einem absichtlichen Verstoß geprüft und schlägt an. Eine neue Ausnahme braucht einen Eintrag in der Liste oben und in "Bewusste Abweichungen".
 
 ## Offen
 
-- **Sichtprüfung:** Nach dem Login in ACTOR, in company-brain und in den übrigen company-mcp-Seiten fehlt eine Browser-Prüfung. Pipeline-Bericht ebenfalls.
-- **Guards:** Außer ai-learning gibt es keinen automatischen Test, der Hex-Werte in Komponenten findet. Vorlage: `ai-learning/frontend/e2e/design-tokens.spec.ts`.
+- **Sichtprüfung:** Nach dem Login in ACTOR und company-brain fehlt eine Browser-Prüfung. Dafür braucht es Zugangsdaten für die lokale Instanz. Die Konten in den Seed-Dateien sind nur als Hashes hinterlegt.
 - **Namensangleichung:** Die Projekte haben unterschiedliche Variablennamen. Eine Vereinheitlichung wäre ein eigener Umbau und ist nicht geplant.
 
 ## Änderungen
