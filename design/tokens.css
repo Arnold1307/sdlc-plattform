@@ -1,0 +1,93 @@
+/* ── SDLC Corporate Design: gemeinsame Design-Tokens ───────────────────────────
+ * Eine Quelle für alle Frontends (siehe CORPORATE-DESIGN.md). Jedes Projekt
+ * übernimmt diese Werte in seine eigene Theme-Datei; Komponenten verwenden nur
+ * die Variablen, nie harte Hex-Werte.
+ * Basis: Markenblau und Typografie aus ai-learning (E62), hell gestaltet.
+ * ────────────────────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+
+  /* Marke und Aktionen */
+  --color-primary:       #0C5CAB;   /* Buttons, aktive Zustände, Fortschritt */
+  --color-primary-hover: #0A4E91;   /* Hover auf Primärflächen */
+  --color-primary-rgb:   12, 92, 171;
+  --color-primary-soft:  rgba(12, 92, 171, 0.10);
+  --color-accent-text:   #0C5CAB;   /* Links, Fokus, Akzenttext */
+  --color-on-primary:    #FFFFFF;   /* Text auf Primärflächen */
+  --color-deep:          #0B2545;   /* dunkle Flächen (z. B. Assistenten-Panel) */
+  --color-on-deep:       #E6EEF7;
+
+  /* Status: Fläche (Hintergrund/Markierung) und Text (lesbar auf Weiß) */
+  --color-success:       #10B981;
+  --color-success-text:  #047857;
+  --color-success-soft:  rgba(16, 185, 129, 0.14);
+  --color-on-success:    #04110C;   /* Text auf Erfolgsflächen */
+  --color-warning:       #F59E0B;
+  --color-warning-text:  #92400E;
+  --color-warning-soft:  rgba(245, 158, 11, 0.16);
+  --color-danger:        #EF4444;
+  --color-danger-text:   #B91C1C;
+  --color-danger-soft:   rgba(239, 68, 68, 0.12);
+
+  /* Flächen */
+  --color-surface:       #F5F7FA;   /* Seitenhintergrund */
+  --color-surface-1:     #FFFFFF;   /* Karten, Dialoge, Eingabefelder */
+  --color-surface-2:     #EEF2F7;   /* Sekundäre Flächen, Hover */
+  --color-surface-3:     #E2E8F0;   /* Fortschrittsspuren, aktive Flächen */
+
+  /* Linien */
+  --color-border:        rgba(15, 23, 42, 0.10);
+  --color-border-strong: rgba(15, 23, 42, 0.22);
+  --color-border-focus:  rgba(12, 92, 171, 0.60);
+
+  /* Text */
+  --color-text:          #0F172A;
+  --color-text-muted:    #475569;
+  --color-text-subtle:   #5B6778;   /* erfüllt 4,5:1 auf Seitenhintergrund */
+
+  /* Typografie: IBM Plex, überall gleich */
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --text-xs:   0.75rem;   /* 12px */
+  --text-sm:   0.875rem;  /* 14px */
+  --text-base: 1rem;      /* 16px */
+  --text-lg:   1.25rem;   /* 20px */
+  --text-xl:   1.5rem;    /* 24px */
+  --text-2xl:  2rem;      /* 32px */
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Abstände: 8-pt-Raster */
+  --sp-1: 8px;
+  --sp-2: 16px;
+  --sp-3: 24px;
+  --sp-4: 32px;
+  --sp-6: 48px;
+  --sp-8: 64px;
+
+  /* Schatten (hell) */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.12);
+
+  /* Bewegung */
+  --ease-fast:   0.12s ease;
+  --ease-normal: 0.2s ease;
+}
+
+/* Fokus für Tastaturnutzung, überall gleich */
+:focus-visible {
+  outline: 3px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

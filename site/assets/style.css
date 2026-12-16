@@ -2,25 +2,32 @@
    Ein Prüfprotokoll, kein Werbeprospekt: Papier, Tinte, ein Stempelblau.
    Die Kettenfarben tragen Information (welche Aufgabe ein Projekt hat). */
 
+/* Corporate Design: Farben und Schrift aus sdlc-plattform/design/tokens.css.
+   Die fünf Kettenfarben sind eine dokumentierte Erweiterung (siehe CORPORATE-DESIGN.md). */
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 600; font-display: swap; src: url(fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 700; font-display: swap; src: url(fonts/ibm-plex-sans-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2'); }
+
 :root {
-  --paper: #f6f7f5;
-  --paper-2: #eceee9;
-  --ink: #17202a;
-  --muted: #56616d;
-  --rule: #d2d7db;
-  --stamp: #2853a1;
-  --stamp-ink: #ffffff;
-  --code-bg: #e7eaec;
+  --paper: #F5F7FA;
+  --paper-2: #EEF2F7;
+  --ink: #0F172A;
+  --muted: #475569;
+  --rule: #E2E8F0;
+  --stamp: #0C5CAB;
+  --stamp-ink: #FFFFFF;
+  --code-bg: #EEF2F7;
 
-  --chain-liefer: #2853a1;
-  --chain-wissen: #13736a;
-  --chain-regeln: #7a4790;
-  --chain-lernen: #93650f;
-  --chain-klammer: #4c5865;
+  --chain-liefer: #0C5CAB;
+  --chain-wissen: #047857;
+  --chain-regeln: #6B4BA0;
+  --chain-lernen: #92400E;
+  --chain-klammer: #475569;
 
-  --serif: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", P052, Georgia, serif;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  --serif: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
 
   --measure: 68ch;
   --wide: 1120px;
@@ -29,20 +36,20 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #12171c;
-    --paper-2: #1a2027;
-    --ink: #e6e9ec;
-    --muted: #9aa5b0;
-    --rule: #2d3640;
-    --stamp: #8db0f0;
-    --stamp-ink: #0e1420;
-    --code-bg: #212932;
+    --paper: #0B1220;
+    --paper-2: #111B2E;
+    --ink: #E6EEF7;
+    --muted: #A8B5C6;
+    --rule: #24324A;
+    --stamp: #6AA9F5;
+    --stamp-ink: #0B1220;
+    --code-bg: #15233A;
 
-    --chain-liefer: #8db0f0;
-    --chain-wissen: #5fc2b4;
-    --chain-regeln: #c49ad6;
-    --chain-lernen: #d9ad5c;
-    --chain-klammer: #a7b2bd;
+    --chain-liefer: #6AA9F5;
+    --chain-wissen: #34D399;
+    --chain-regeln: #C4A1E8;
+    --chain-lernen: #FBBF24;
+    --chain-klammer: #A8B5C6;
     color-scheme: dark;
   }
 }
