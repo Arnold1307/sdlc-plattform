@@ -23,7 +23,23 @@ OUT_DIR = ROOT / "out"
 
 
 def _env(name: str, default: str) -> str:
-    return os.environ.get(name, default).rstrip("/")
+    value = os.environ.get(name)
+    if value is None:
+        workspace = ROOT.parent.parent
+        env_files = (ROOT / ".env", workspace / ".env.local", workspace / ".env")
+        for env_file in env_files:
+            if not env_file.is_file():
+                continue
+            for line in env_file.read_text(encoding="utf-8").splitlines():
+                if not line.strip() or line.lstrip().startswith("#"):
+                    continue
+                key, separator, configured_value = line.partition("=")
+                if separator and key.strip() == name:
+                    value = configured_value.strip().strip("\"'")
+                    break
+            if value is not None:
+                break
+    return (value if value is not None else default).rstrip("/")
 
 
 def _trace_id() -> str:
@@ -150,6 +166,7 @@ def main(argv: list[str] | None = None) -> int:
         args.steps_1_2 = args.steps_3_5 = args.steps_6_7 = args.steps_8 = True
 
     speclab = _env("SPECLAB_URL", "http://localhost:8081")
+    speclab_health = _env("SPECLAB_HEALTH_URL", "http://localhost:8085")
     actor = _env("ACTOR_URL", "http://localhost:8082")
     company_brain = _env("COMPANY_BRAIN_URL", "http://localhost:8083")
     tempo = _env("TEMPO_URL", "http://localhost:3200")
@@ -167,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"trace_id={trace_id}")
 
     checks = [
-        ("health.speclab", f"{speclab}/actuator/health/readiness", f"{speclab}"),
+        ("health.speclab", f"{speclab_health}/actuator/health/readiness", f"{speclab}"),
         ("health.actor", f"{actor}/actuator/health/readiness", f"{actor}"),
         ("health.company-brain", f"{company_brain}/actuator/health/readiness", f"{company_brain}"),
     ]

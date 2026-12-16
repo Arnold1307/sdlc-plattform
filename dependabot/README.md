@@ -1,8 +1,7 @@
 # Dependabot-Vorlage (WS-12 T7, A-6)
 
-`dependabot.yml` ist die zentrale Vorlage für alle Repos. Sie wird **nicht** automatisch oder im
-Rahmen dieses Repos in die anderen Repos kopiert. Die Übernahme je Repo ist ein eigener Schritt,
-der erst nach Freigabe durch den Nutzer erfolgt.
+`dependabot.yml` bleibt die zentrale Vorlage. Repo-spezifische Konfigurationen wurden auf Basis
+der vorhandenen Manifeste und Dockerfiles für alle Code-Repositories angelegt.
 
 ## Inhalt der Vorlage
 
@@ -11,18 +10,14 @@ der erst nach Freigabe durch den Nutzer erfolgt.
 - Gruppierung: je Ökosystem eine Gruppe mit `patterns: ["*"]`, also höchstens ein Sammel-PR pro Ökosystem und Lauf.
 - `directory` ist eine Platzhalterangabe (`/frontend`, `/backend`). Sie muss je Repo passen.
 
-## Übernahme je Repo
+## Abgedeckte Repositories
 
-1. Im Ziel-Repo die Datei `.github/dependabot.yml` anlegen. Kopie des Inhalts, kein Symlink.
-2. Nicht vorkommende Ökosysteme entfernen. Pro Ökosystem prüfen, wo die Manifestdatei liegt
-   (`package.json`, `pom.xml`, `requirements.txt` oder `pyproject.toml`, `.github/workflows/`),
-   und `directory` darauf setzen.
-3. Monorepo mit mehreren Ökosystem-Pfaden: je Pfad einen eigenen Eintrag mit eigener Gruppe
-   (Gruppennamen müssen eindeutig sein).
-4. Committen und pushen, sobald die Freigabe für das Repo vorliegt.
-5. Prüfen: In den Repo-Einstellungen sind Dependabot-Versionsupdates aktiv. Konfigurationsfehler
-   zeigt Dependabot im Repo an (Insights > Dependency graph > Dependabot). Der erste Lauf
-   erscheint als PR.
+`ACTOR`, `ai-learning`, `company-brain`, `company-mcp`, `nachweis`, `Pipeline`, `SpecLab`,
+`sdlc-contracts` und `sdlc-plattform`. Die Pfade in jeder Datei entsprechen den lokalen
+Manifests; Docker-Einträge zeigen auf Verzeichnisse mit Dockerfiles.
+
+Dependabot muss in den Repo-Einstellungen für Versionsupdates aktiviert sein. Konfigurationsfehler
+und der erste Lauf sind unter Insights > Dependency graph > Dependabot sichtbar.
 
 ## Vorgaben für die Übernahme
 
@@ -34,5 +29,6 @@ der erst nach Freigabe durch den Nutzer erfolgt.
 
 ## Offen
 
-- Repo-spezifische Pfade und Ökosysteme sind nicht erfasst; die Übernahme je Repo steht aus.
 - Ob die Wahl Dependabot oder Renovate endgültig ist, ist nicht entschieden.
+- Die GitHub-Einstellungen zur Aktivierung der Dependabot-Versionsupdates wurden nicht automatisch
+  geändert.

@@ -107,6 +107,8 @@ jobs:
 
       - name: Golden Path Lauf
         working-directory: repo/sdlc-plattform/golden-path
+        env:
+          SPECLAB_HEALTH_URL: http://localhost:8081
         run: |
           python run.py --steps-1-2 --steps-3-5 --steps-6-7 --steps-8 --check-trace
 

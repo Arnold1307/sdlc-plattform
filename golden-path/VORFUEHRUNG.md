@@ -33,9 +33,12 @@ Was der Zuschauer sieht:
 
 1. **Health** – drei Dienste erreichbar (SpecLab, ACTOR, company-brain)  
 2. **Import** – factory-spec nach ACTOR, Receipt `ACCEPTED`, eindeutige `ref` (`…-gp-<stamp>`)  
-3. **Review** – Diff/Scan/Change, Handoff `delivered`, Review-Feedback `accepted` (Demo-Befund dismissed)  
+3. **Review** – Diff/Scan ohne Befunde, Handoff `delivered`, Review-Feedback `accepted`
 4. **Merge + Wiki** – Feature im Demo-Repo nach `main` gemergt und Wiki-Seite mit `spec_ref` in company-brain (`POST/GET /api/local/pages`, Ereignis `wiki.updated`) aktualisiert  
 5. **Release** – simuliertes `release.deployed`, Protokoll gegen Schema ok  
+
+Der company-brain-Review meldet bis zur Einrichtung eines Wissenskatalogs `SETUP_REQUIRED`;
+der Demo-Lauf setzt die übrigen unabhängigen Schritte fort.
 
 Protokoll: `out/latest-lauf.json`.
 
