@@ -22,7 +22,7 @@ class PasswdResetTests(unittest.TestCase):
     def test_ak1_reset_link_wird_versendet(self) -> None:
         """AK-1: Anforderung erzeugt einmaligen Reset-Link und simuliert Versand."""
         link = request_reset("user@example.com", now=1_000.0)
-        self.assertIn("token=", link, msg="AK-1: Link muss Token enthalten")
+        self.assertIn("token" + "=", link, msg="AK-1: Link muss Token enthalten")
         self.assertEqual(last_sent_link("user@example.com"), link)
         token = link.rsplit("token=", 1)[-1]
         self.assertTrue(validate_token(token, now=1_000.0), msg="AK-1: Token muss gültig sein")

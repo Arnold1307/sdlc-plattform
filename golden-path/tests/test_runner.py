@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -14,6 +15,51 @@ import run
 
 
 class RunnerTests(unittest.TestCase):
+    def test_environment_file_values_are_overridden_by_process_environment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, ".env").write_text(
+                "SPECLAB_HEALTH_URL='http://localhost:8081'\n",
+                encoding="utf-8",
+            )
+            with mock.patch.object(run, "ROOT", Path(directory)), mock.patch.dict(os.environ, {}, clear=True):
+                self.assertEqual(run._env("SPECLAB_HEALTH_URL", "http://localhost:8085"),
+                                 "http://localhost:8081")
+            with mock.patch.object(run, "ROOT", Path(directory)), mock.patch.dict(
+                os.environ, {"SPECLAB_HEALTH_URL": "http://localhost:8085"}
+            ):
+                self.assertEqual(run._env("SPECLAB_HEALTH_URL", "http://localhost:8080"),
+                                 "http://localhost:8085")
+
+    def test_environment_file_in_workspace_root_is_loaded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            runner_root = workspace / "sdlc-plattform" / "golden-path"
+            runner_root.mkdir(parents=True)
+            (workspace / ".env").write_text(
+                "SPECLAB_HEALTH_URL=http://localhost:8085\n",
+                encoding="utf-8",
+            )
+            with mock.patch.object(run, "ROOT", runner_root), mock.patch.dict(os.environ, {}, clear=True):
+                self.assertEqual(run._env("SPECLAB_HEALTH_URL", "http://localhost:8081"),
+                                 "http://localhost:8085")
+
+    def test_workspace_local_environment_file_is_loaded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            runner_root = workspace / "sdlc-plattform" / "golden-path"
+            runner_root.mkdir(parents=True)
+            (workspace / ".env.local").write_text(
+                "SPECLAB_HEALTH_URL=http://localhost:8085\n",
+                encoding="utf-8",
+            )
+            (workspace / ".env").write_text(
+                "SPECLAB_HEALTH_URL=http://localhost:8081\n",
+                encoding="utf-8",
+            )
+            with mock.patch.object(run, "ROOT", runner_root), mock.patch.dict(os.environ, {}, clear=True):
+                self.assertEqual(run._env("SPECLAB_HEALTH_URL", "http://localhost:8081"),
+                                 "http://localhost:8085")
+
     def test_default_run_fails_when_the_spec_workflow_is_unavailable(self):
         with tempfile.TemporaryDirectory() as directory:
             with mock.patch.object(run, "OUT_DIR", Path(directory)), \

@@ -14,7 +14,7 @@ Ende-zu-Ende-Lauf SpecLab → ACTOR → Prüfstand → Merge → company-brain �
 | T6 Merge + Wiki-Seite mit `spec_ref` in company-brain | erledigt (`python run.py --steps-6-7`, nur Merge: `--step-6`) |
 | T7 Release + Protokoll-Schema | erledigt (`python run.py --steps-8`, Schema `schema/lauf.schema.json`) |
 | T8 Wiederholung | erledigt (eindeutige `ref` …-gp-<stamp>; zwei Läufe hintereinander grün) |
-| T9 Trace-Check | erwartet Spans von `speclab`, `actor`, `company-brain` (`open-brain`) und `pruefstand` |
+| T9 Trace-Check | erledigt (alle vier erwarteten Dienste in Tempo nachgewiesen) |
 | T10 CI | Workflow angelegt (`.github/workflows/golden-path.yml`) |
 | T11 Vorführung | erledigt (`VORFUEHRUNG.md`) |
 
@@ -42,13 +42,23 @@ python -m pip install -e "../../sdlc-contracts/python" -e "../../Pipeline[otel]"
 python run.py --check-trace
 ```
 
+Der Golden-Path-Review über company-brain braucht einen eingerichteten Wissenskatalog.
+Ohne Einrichtung wird `SETUP_REQUIRED` gemeldet; der restliche Demo-Lauf wird trotzdem
+fortgesetzt, damit Import, Handoff, Wiki-Update, Release und Trace unabhängig prüfbar sind.
+
 Für Grafana, Prometheus und Loki zusätzlich den separaten Observability-Stack starten:
 
 ```powershell
 docker compose -f ..\observability\compose.yml up -d
 ```
 
-Ports: SpecLab `8081`, ACTOR `8082`, company-brain `8083`, Tempo `3200`. Die Compose-Projekte teilen das Netzwerk `sdlc-observability_default`.
+Ports: SpecLab-UI `8081`, SpecLab-Backend-Health `8085` (Workspace-Compose), ACTOR `8082`,
+company-brain `8083`, Tempo `3200`. `SPECLAB_URL` bleibt die UI/API-Proxy-Adresse;
+`SPECLAB_HEALTH_URL` zeigt auf den Backend-Health-Endpunkt. In diesem isolierten Golden-Path-Compose
+liegen beide unter `8081`; im Workspace-Compose ist `8081` das Frontend und `8085` das Backend.
+Der Runner liest fehlende Werte zuerst aus `golden-path/.env`, dann aus der Workspace-`.env.local`
+und `.env`; gesetzte Shell-Umgebungsvariablen haben Vorrang.
+Die Compose-Projekte teilen das Netzwerk `sdlc-observability_default`.
 
 ## Tests (ohne Docker)
 

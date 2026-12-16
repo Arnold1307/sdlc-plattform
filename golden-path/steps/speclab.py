@@ -138,8 +138,8 @@ def create_approve_export(
     status, wi = client.request("GET", f"/api/work-items/{key}")
     feature_id = wi["id"]
 
-    # Freigaben mit Demo-Konten; Export-Token braucht DEV/QA (tom)
-    for user in ("tom", "paul"):
+    # Gate 1 verlangt Reviewer und PO; den Export-Token stellt DEV separat aus.
+    for user in ("rita", "paul"):
         voter = SpeclabClient(speclab_url)
         voter.login(user, demo_password)
         voter.request(
