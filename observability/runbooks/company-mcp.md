@@ -46,6 +46,18 @@ Burn-Rate 6 über 6 Stunden und 30 Minuten. Keine Sofortmaßnahme nötig, aber i
 
 Nur Dashboard, keine Benachrichtigung. Bei Bedarf im Dashboard beobachten.
 
+### Ereignis-Feed-Konsument abgerufen seit über 15 Minuten nicht (`SDLC_event_feed_consumer_stalled`, warning)
+
+Der Alarm ist pro aktiver Konsumenten-Token-ID. Ein neu angelegter Feed-Token löst ihn aus,
+wenn er nach 15 Minuten noch keinen erfolgreichen Abruf hatte. Der Rückstand ist die
+höchste Mandanten-Sequenz minus dem zuletzt zurückgegebenen Feed-Cursor; bei gefilterten
+Feeds ist dies eine Sequenzdistanz, nicht unbedingt die Anzahl passender Ereignisse.
+
+1. `sdlc_event_feed_backlog_events{consumer_id="..."}` im Prometheus prüfen.
+2. Tokenstatus und Scopes beim Mandantenverantwortlichen prüfen; ein fehlender oder widerrufener Token erscheint nicht mehr als aktive Metrik.
+3. Konsumentenlogs und zuletzt dauerhaft gespeicherten Cursor prüfen. Bei Bedarf mit `after=0` idempotent neu aufbauen.
+4. Nach erfolgreichem Abruf den Alarmzustand und den Rückstand erneut prüfen.
+
 ## Dienst-spezifische Hinweise
 
 - Host-Port 8080, eigenes Compose im Repo `company-mcp` (`docker-compose.yml`, Dienst `backend`, Datenbank `postgres`).

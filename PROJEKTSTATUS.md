@@ -1,5 +1,15 @@
 # Projektstatus SDLC-Workspace
 
+## Arbeitsstand 18.12.2026 (lokal, Änderungen nicht committet)
+
+- **WS-24 company-mcp Feed:** Cursorbasierter, mandantengebundener `GET /api/v1/events`-Endpunkt, tenant-scoped Lesescopes, persistente Poller-Metriken und zentrale Alarmregel; getestete Java-/Python-Beispiele ergänzt.
+- **Nachweis:** Gezielte Feed-/Token-Tests: 32 grün. `company-mcp/backend mvn -B verify`: 610 Tests, 0 Fehlschläge, 0 Fehler, 2 übersprungen; `BUILD SUCCESS`. Separate Messung mit 1 Mio. Ereignissen/`limit=500`: p95 4,67 ms im lokalen PostgreSQL-16-Testcontainer, keine Produktionsmessung.
+- **Contracts:** Java-Client 3 Tests, Python-Client 4 Tests, bestehendes Java-Paket 59 Tests, Python-Paket 252 Tests und Schema-Fixtures 104 Tests grün; neuer Client-Testjob in der lokalen CI-Konfiguration.
+- **Lodestar M1 (Teilstand):** Ideenbündelung, versioniertes RICE, G0 mit getrennten PO-/Portfolio-Rollen, SHA-256-Audit-Kette und persistente Outbox lokal ergänzt. `mvn -B verify`: 10 PostgreSQL-Testcontainer-Integrationstests grün. Outbox-Zustellung/Receipt, WSJF, Dubletten und produktive Portcullis-Anbindung bleiben offen.
+- **Dokumentation:** Feed-Konsumentenleitfaden, Metrikvertrag, Alarm-Runbook und Event-Flow-Abgleich aktualisiert; `sdlc-contracts`-Vertragsversion bleibt 2.2.0.
+- **Worktree:** lokale Änderungen in `ACTOR`, `company-mcp`, `Lodestar`, `Portcullis`, `sdlc-contracts` und `sdlc-plattform`; keine Commits oder Pushes. GitHub-CI-Läufe wurden am 18.12. nicht live abgefragt.
+- **Offen:** Live-Scrape und Alertmanager-Zustellung; GitHub-CI wurde nicht live abgefragt. Produktive Performance ist nicht nachgewiesen. Lodestar ist erst teilweise umgesetzt; Keystone, Foundry, Crucible, Aegis, Slipway, Sentinel, Phoenix, Tidemark und Portcullis bleiben überwiegend Entwürfe.
+
 ## Aktueller Stand 14.12.2026 (CI grün, Branches bereinigt, nachweis veröffentlicht)
 
 - **Branches & PRs bereinigt (13./14.12.2026):** Alle SDLC- und Portfolio-Repos synchron auf `main`, Dependabot-Updates gemergt, `drive-to-company` PR #11 gemäß Java-25-LTS-Regel geschlossen; `blog` von ungenutztem `data-init` bereinigt und Freeze-Regel auf `nachweis` (3 bezahlte Piloten) umgestellt.

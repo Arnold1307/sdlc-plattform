@@ -1,6 +1,6 @@
 # Die durchgehende SDLC-Kette
 
-Stand: 12.12.2026 · Status: **Entwurf zur Freigabe** · Entscheidung: [ADR-005](../adr/ADR-005-phasenprojekte.md) · Übersicht: [PROJEKTUEBERSICHT.md](../PROJEKTUEBERSICHT.md)
+Stand: 18.12.2026 · Status: **Entwurf zur Freigabe** · Entscheidung: [ADR-005](../adr/ADR-005-phasenprojekte.md) · Übersicht: [PROJEKTUEBERSICHT.md](../PROJEKTUEBERSICHT.md)
 
 Dieses Dokument legt fest, wie eine Anforderung von der Idee bis zum Betrieb und zurück durch die Projekte läuft: welche Kennung sie trägt, welches Projekt an welcher Stelle führt, welches Ereignis eine Übergabe belegt und welches Gate wer entscheidet. Die zehn Phasenprojekte vom 12.12.2026 (Lodestar, Keystone, Foundry, Crucible, Aegis, Slipway, Sentinel, Phoenix, Tidemark, Portcullis) schließen die Lücken aus Abschnitt 4 der Projektübersicht. Ihre Specs verweisen auf dieses Dokument und dürfen ihm nicht widersprechen.
 
@@ -107,15 +107,15 @@ Jede Kennung hat genau einen Erzeuger. Alle anderen Projekte übernehmen sie unv
 
 ### 6.1 Zustellregel
 
-company-mcp **speichert** Ereignisse, verteilt sie aber heute nicht weiter. Damit nicht jedes Projekt mit jedem eine Punkt-zu-Punkt-Verbindung braucht, gilt:
+company-mcp **speichert** Ereignisse und bietet lokal einen mandantengebundenen Feed. WS-24 ist noch nicht committet/gepusht; Metriken, Sentinel-Alarm und Lastnachweis fehlen. Damit nicht jedes Projekt mit jedem eine Punkt-zu-Punkt-Verbindung braucht, gilt:
 
 | Art | Beispiel | Weg |
 |---|---|---|
 | **Übergabe mit Annahmepflicht** (der Empfänger übernimmt Verantwortung) | `idea.accepted` → SpecLab, `factory-spec/v1` → ACTOR, Maßnahme → ACTOR | Direkt per HTTP mit Outbox beim Absender und `sdlc-receipt/v1` vom Empfänger |
-| **Beobachtung** (der Empfänger reagiert, übernimmt aber nichts) | `release.deployed` → Sentinel, `incident.closed` → Lodestar, alles → Tidemark | Absender schreibt nur an company-mcp. Empfänger holen ab über den **Ereignis-Feed** `GET /api/v1/events?types=…&after=<cursor>` (neu in company-mcp, paginiert, mandantengebunden, App-Rolle `events.read`) |
+| **Beobachtung** (der Empfänger reagiert, übernimmt aber nichts) | `release.deployed` → Sentinel, `incident.closed` → Lodestar, alles → Tidemark | Absender schreibt nur an company-mcp. Empfänger holen ab über `GET /api/v1/events?types=…&after=<cursor>` (lokal implementiert, paginiert, mandantengebunden). `events.read` verlangt einen Ereignistypfilter; `events.read.all` erlaubt alle Typen. Bis Portcullis M1 werden die Scopes tenant-scoped Dienst-Tokens zugewiesen. |
 | **Gate-Abfrage zum Zeitpunkt einer Entscheidung** | Slipway fragt Aegis, Crucible, SpecLab, Sentinel | Synchroner API-Aufruf beim Eigentümer der Information; das Ergebnis wird im Ereignis der Entscheidung mitgeschrieben |
 
-Der Feed ist eine Lesestelle, kein Message-Broker. Ein Broker (z. B. NATS, Kafka) wird erst eingeführt, wenn die Latenz des Abrufs (Ziel: unter 60 s) nicht reicht.
+Der Feed ist eine Lesestelle, kein Message-Broker. Ein Broker (z. B. NATS, Kafka) wird erst eingeführt, wenn die Latenz des Abrufs (Ziel: unter 60 s) nicht reicht. Vor produktiver Nutzung sind der 15-Minuten-Inaktivitätsalarm und der Lastnachweis p95 < 300 ms bei 1 Mio. Ereignissen zu erbringen.
 
 ### 6.2 Neue Ereignistypen
 

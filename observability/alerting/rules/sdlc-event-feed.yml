@@ -1,0 +1,12 @@
+groups:
+  - name: sdlc-event-feed
+    rules:
+      - alert: SDLC_event_feed_consumer_stalled
+        expr: time() - sdlc_event_feed_last_poll_timestamp_seconds > 900
+        labels:
+          service: company-mcp
+          severity: warning
+          kind: consumer_lag
+        annotations:
+          summary: "Ereignis-Feed-Konsument {{ $labels.consumer_id }} ruft seit mehr als 15 Minuten nicht ab"
+          description: "Prüfe Token, Konsumentenstatus und Rückstand. Runbook: observability/runbooks/company-mcp.md"
