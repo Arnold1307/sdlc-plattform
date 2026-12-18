@@ -1,5 +1,9 @@
 # WS-23: Betrieb – Service-Ziele, Alarmierung und Bereitschaft
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 > **Überführt (12.12.2026, ADR-005):** Diese Spec ist in das Projekt Sentinel aufgegangen; dort liegen README und Specs (`../../Sentinel/specs/`). Diese Fassung bleibt als Herkunft erhalten. Kette: `docs/sdlc-kette.md`.
 
 Status: Entwurf · Phase 3 · Abhängigkeiten: WS-02 (Observability), WS-10 (Rückkanal), WS-22 (Auslieferung)

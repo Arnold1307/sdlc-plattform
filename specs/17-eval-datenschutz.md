@@ -1,5 +1,9 @@
 # WS-17: Freigabe der Eval-Exporte
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Entwurf · Phase 1 als Entscheidung, Phase 3 als Nutzung · Abhängigkeiten: keine · Blockiert die contextchat-Zeile in WS-11
 
 ## Problem

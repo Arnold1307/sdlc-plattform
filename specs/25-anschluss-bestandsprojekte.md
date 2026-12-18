@@ -1,5 +1,9 @@
 # WS-25: Anschluss der Bestandsprojekte an die Kette
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Entwurf · 12.12.2026 · Phase 2 · Grundlage: ADR-005, `docs/sdlc-kette.md` (Abschnitte 6.3 und 7), Lückenprüfung `PROJEKTUEBERSICHT.md` 6.3 · Abhängigkeiten: WS-24 (Ereignis-Feed), sdlc-contracts 2.2.0
 
 ## Problem

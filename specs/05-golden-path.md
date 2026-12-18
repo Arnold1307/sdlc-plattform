@@ -1,5 +1,9 @@
 # WS-05: Golden Path Ende-zu-Ende
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Entwurf · Phase 2 · Abhängigkeiten: WS-01 (Verträge, Empfangsbestätigung), WS-02 (Trace); WS-03 und WS-04 optional (ohne sie: Alias-Test-Antworten direkt im Dienst, Service-Tokens)
 
 ## Problem

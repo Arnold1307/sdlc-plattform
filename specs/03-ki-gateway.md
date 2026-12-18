@@ -1,5 +1,9 @@
 # WS-03: KI-Gateway in company-mcp
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Entwurf · Phase 1 · Abhängigkeiten: WS-02 (Trace-Kontext), WS-04 (Dienst-Anmeldung; bis dahin Service-Token)
 
 ## Problem

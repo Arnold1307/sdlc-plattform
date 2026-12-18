@@ -1,5 +1,9 @@
 # Gemeinsames Rollen-, Status- und Ereignismodell
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: **Vorschlag zur fachlichen Freigabe** · Stand: 13.11.2026
 
 ## Ziel

@@ -1,5 +1,9 @@
 # Entwurf: Dienstidentitäten pro Absender
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](overview.svg)
+
 Stand: 2026-11-13 · Status: Entwurf, kein Code · Bezug: `specs/04-einheitliche-anmeldung.md` (WS-04), `PROJEKTUEBERSICHT.md` 7.2
 
 ---

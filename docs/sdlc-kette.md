@@ -1,5 +1,9 @@
 # Die durchgehende SDLC-Kette
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](overview.svg)
+
 Stand: 18.12.2026 · Status: **Entwurf zur Freigabe** · Entscheidung: [ADR-005](../adr/ADR-005-phasenprojekte.md) · Übersicht: [PROJEKTUEBERSICHT.md](../PROJEKTUEBERSICHT.md)
 
 Dieses Dokument legt fest, wie eine Anforderung von der Idee bis zum Betrieb und zurück durch die Projekte läuft: welche Kennung sie trägt, welches Projekt an welcher Stelle führt, welches Ereignis eine Übergabe belegt und welches Gate wer entscheidet. Die zehn Phasenprojekte vom 12.12.2026 (Lodestar, Keystone, Foundry, Crucible, Aegis, Slipway, Sentinel, Phoenix, Tidemark, Portcullis) schließen die Lücken aus Abschnitt 4 der Projektübersicht. Ihre Specs verweisen auf dieses Dokument und dürfen ihm nicht widersprechen.

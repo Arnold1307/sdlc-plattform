@@ -1,5 +1,9 @@
 # Entscheidungsvorlage: offene Punkte der SDLC-Kette
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](overview.svg)
+
 ## 1. Kopf
 
 **Stand:** 13.11.2026

@@ -1,5 +1,9 @@
 # WS-15: Ticket-Plan im Vertrag
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Entwurf · Phase 1 · Abhängigkeiten: WS-01 (abgeschlossen) · Blockiert einen ehrlichen Golden Path (WS-05)
 
 ## Problem

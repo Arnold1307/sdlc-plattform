@@ -1,5 +1,9 @@
 # WS-13: Frontend-Vereinheitlichung
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Entwurf · Phase 3 · Abhängigkeiten: WS-08 (ADR-004), WS-04 (SSO)
 
 ## Problem

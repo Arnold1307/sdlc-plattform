@@ -1,5 +1,9 @@
 # WS-16: Herkunft importierter Skills
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Entwurf · Phase 1, vor der Skill-Migration aus WS-08 · Abhängigkeiten: keine · Entscheidung E1 bleibt gültig
 
 ## Problem

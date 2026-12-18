@@ -1,5 +1,9 @@
 # WS-18: Schnitt und Reihenfolge
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: **Angenommen** 10.11.2026 · Abhängigkeiten: keine · Ersetzt keine Spec 01–17, sondern die Reihenfolge, in der sie starten
 
 ## Problem

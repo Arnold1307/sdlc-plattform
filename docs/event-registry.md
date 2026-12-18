@@ -1,5 +1,9 @@
 # Ereignisregister der SDLC-Kette
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](overview.svg)
+
 Stand: 2026-12-12 (Phasenprojekte nach ADR-005 als „geplant“ ergänzt, `incident.closed` korrigiert). Ein Eintrag je Ereignistyp (`event_type` im Umschlag `sdlc-event/v1`).
 Pfade sind relativ zum Workspace `C:\Develop\SDLC`. Geprüft mit `python scripts/event-registry-check.py` (Tests: `scripts/tests/test_event_registry.py`).
 

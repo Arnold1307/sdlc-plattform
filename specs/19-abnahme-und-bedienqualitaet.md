@@ -1,5 +1,9 @@
 # WS-19: Abnahmefähigkeit und Bedienqualität
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: **Entwurf zur fachlichen Freigabe** · Stand: 12.11.2026 · Grundlage: [Prüfbericht](../docs/reviews/2026-11-12-produkt-technologie-ux.md).
 
 Ergänzt WS-02/03/05/06/09/11/12/13; ersetzt deren Anforderungen nicht. WS-18 bestimmt weiterhin den Produktschnitt. Diese Spec priorisiert Qualitätslücken und definiert deren gemeinsame Abnahme; sie erklärt keine bestehende Funktion nachträglich für freigegeben.

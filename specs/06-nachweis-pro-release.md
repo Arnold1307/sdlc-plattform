@@ -1,5 +1,9 @@
 # WS-06: Nachweis pro Release (USP)
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Entwurf · Phase 2 · Abhängigkeiten: WS-01, WS-02, WS-03 (Ledger), WS-05 (Ereignisse aus dem Ablauf) · Entscheidung E4 (Ort: company-mcp)
 
 ## Problem

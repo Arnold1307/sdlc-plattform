@@ -1,5 +1,9 @@
 # WS-20: Architektur- und Design-Stufe
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 > **Überführt (12.12.2026, ADR-005):** Diese Spec ist in das Projekt Keystone aufgegangen; dort liegen README und Specs (`../../Keystone/specs/`). Diese Fassung bleibt als Herkunft erhalten. Kette: `docs/sdlc-kette.md`.
 
 Status: Entwurf · Phase 2 · Abhängigkeiten: WS-01 (Vertrag), WS-05 (Golden Path), WS-06 (Nachweis) · Führend: SpecLab (ADR-002 bleibt unverändert)
