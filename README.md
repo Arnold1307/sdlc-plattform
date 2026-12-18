@@ -1,5 +1,9 @@
 # SDLC-Plattform: Specs und Aufgaben
 
+**Lokale Testdaten:** Dieses Repo ist ein Spezifikations- und Workflow-Repository
+ohne interaktive Produktanmeldung. Es gibt keine Testkonten oder Login-Seite;
+lokale Pruefungen laufen ueber die vorhandenen Skripte und CI-Fixtures.
+
 ![SDLC-Kette und Plattformaufgaben](docs/overview.svg)
 
 **Einstieg:** [Einführung](INTRODUCTION.md) · [Architekturbild](docs/overview.svg) · [aktueller Projektstatus](PROJEKTSTATUS.md) · [SDLC-Kette](docs/sdlc-kette.md)
