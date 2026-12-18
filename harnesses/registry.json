@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "harnesses": [
+    {
+      "id": "pruefstand",
+      "name": "Prüfstand",
+      "description": "Prüft Änderungen auf Sicherheit, Qualität und Übereinstimmung mit Spezifikationen.",
+      "category": "Codequalität",
+      "runner": "GitHub Composite Action",
+      "sourceUrl": "https://github.com/Arnold1307/Pipeline",
+      "capabilities": [
+        "CODE_REVIEW",
+        "SECURITY_SCAN",
+        "SPEC_COVERAGE",
+        "CI_GATE"
+      ],
+      "languages": [
+        "Python",
+        "Java",
+        "TypeScript"
+      ],
+      "artifacts": [
+        "SARIF-Bericht",
+        "JSON-Prüfbericht",
+        "Änderungsdokumentation"
+      ],
+      "limitations": [
+        "Ergebnisse hängen von den bereitgestellten Spezifikationen und Konfigurationen ab."
+      ]
+    },
+    {
+      "id": "golden-path",
+      "name": "Golden Path",
+      "description": "Führt einen nachvollziehbaren Ende-zu-Ende-Ablauf über SpecLab, ACTOR, Prüfstand und company-brain aus.",
+      "category": "Ende zu Ende",
+      "runner": "Python-Runner und Docker Compose",
+      "sourceUrl": "https://github.com/Arnold1307/sdlc-plattform/tree/main/golden-path",
+      "capabilities": [
+        "E2E",
+        "MERGE_HANDOFF",
+        "RELEASE_EVIDENCE",
+        "TRACE_VALIDATION"
+      ],
+      "languages": [
+        "Java",
+        "Python"
+      ],
+      "artifacts": [
+        "Laufprotokoll",
+        "Trace-ID",
+        "Release-Nachweis"
+      ],
+      "limitations": [
+        "Benötigt mehrere laufende SDLC-Dienste und vorbereitete Demo-Zugangsdaten.",
+        "Der company-brain-Review benötigt einen eingerichteten Wissenskatalog."
+      ]
+    }
+  ]
+}

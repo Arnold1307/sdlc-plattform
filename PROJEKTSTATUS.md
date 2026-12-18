@@ -1,13 +1,13 @@
 # Projektstatus SDLC-Workspace
 
-## Arbeitsstand 18.12.2026 (lokal, Änderungen nicht committet)
+## Arbeitsstand 18.12.2026 (lokal, Laufzeit-Abnahme offen)
 
 - **WS-24 company-mcp Feed:** Cursorbasierter, mandantengebundener `GET /api/v1/events`-Endpunkt, tenant-scoped Lesescopes, persistente Poller-Metriken und zentrale Alarmregel; getestete Java-/Python-Beispiele ergänzt.
 - **Nachweis:** Gezielte Feed-/Token-Tests: 32 grün. `company-mcp/backend mvn -B verify`: 610 Tests, 0 Fehlschläge, 0 Fehler, 2 übersprungen; `BUILD SUCCESS`. Separate Messung mit 1 Mio. Ereignissen/`limit=500`: p95 4,67 ms im lokalen PostgreSQL-16-Testcontainer, keine Produktionsmessung.
 - **Contracts:** Java-Client 3 Tests, Python-Client 4 Tests, bestehendes Java-Paket 59 Tests, Python-Paket 252 Tests und Schema-Fixtures 104 Tests grün; neuer Client-Testjob in der lokalen CI-Konfiguration.
-- **Lodestar/SpecLab-Integration (lokal):** SpecLab bietet `POST /api/integrations/lodestar/events` mit idempotentem Inbox-Ledger, projektgebundenem Scope `idea:import` und PO-Prüfung; `idea.accepted` legt Work Item plus DRAFT-Spec transaktional an, `idea.rejected` wird quittiert. SpecLab-Integrationstests: 5 grün. Lodestar-Outbox `mvn -B verify`: 12 PostgreSQL-Integrationstests plus 6 Receipt-/Transporttests grün. Produktive Ende-zu-Ende-Zustellung, gemeinsame Payload-Verträge, WSJF und Portcullis-Anbindung bleiben offen.
+- **Lodestar/SpecLab-Integration (lokal):** SpecLab bietet `POST /api/integrations/lodestar/events` mit idempotentem Inbox-Ledger, projektgebundenem Scope `idea:import` und PO-Prüfung; `idea.accepted` legt Work Item plus DRAFT-Spec transaktional an, `idea.rejected` wird quittiert. SpecLab-Integrationstests: 5 grün. Lodestar erzeugt die Payload-Felder gemäß Vertrag; 13 Integrationstests grün. Vorläufige Payload-Schemas/Fixtures liegen in `sdlc-contracts` (`036bfe5`); versionierte Snapshots werden in beiden Consumer-CIs geprüft. Live-Ende-zu-Ende-Zustellung bleibt mangels `LODESTAR_HANDOFF_URL` offen; WSJF und Portcullis-Anbindung ebenfalls.
 - **Dokumentation:** Feed-Konsumentenleitfaden, Metrikvertrag, Alarm-Runbook und Event-Flow-Abgleich aktualisiert; `sdlc-contracts`-Vertragsversion bleibt 2.2.0.
-- **Worktree:** lokale Änderungen in `ACTOR`, `company-mcp`, `Lodestar`, `Portcullis`, `SpecLab`, `sdlc-contracts` und `sdlc-plattform`; keine Commits oder Pushes. GitHub-CI-Läufe wurden am 18.12. nicht live abgefragt.
+- **Worktree:** Die vorherigen Lodestar-, SpecLab-, Contracts- und Statusänderungen sind lokal committed; neue CI-Snapshots/-Prüfungen in Lodestar und SpecLab sind uncommittet. `sdlc-plattform/harnesses/` bleibt ungetrackt und unangetastet. Nichts wurde gepusht; GitHub-CI-Läufe wurden am 18.12. nicht live abgefragt.
 - **Offen:** Live-Scrape und Alertmanager-Zustellung; GitHub-CI wurde nicht live abgefragt. Produktive Performance ist nicht nachgewiesen. Lodestar ist erst teilweise umgesetzt; Keystone, Foundry, Crucible, Aegis, Slipway, Sentinel, Phoenix, Tidemark und Portcullis bleiben überwiegend Entwürfe.
 
 ## Aktueller Stand 14.12.2026 (CI grün, Branches bereinigt, nachweis veröffentlicht)
