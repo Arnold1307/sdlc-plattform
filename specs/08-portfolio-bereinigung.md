@@ -1,5 +1,9 @@
 # WS-08: Portfolio-Bereinigung und Produktgrenzen
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Phase 1 Entscheidungen angenommen (ADR-001…004, 10.11.2026; ADR-001 und ADR-003 revidiert 16.11.2026, ADR-002 revidiert 12.12.2026) · Phase 3 Umsetzung laufend · Abhängigkeiten: keine
 
 ## Problem

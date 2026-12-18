@@ -1,5 +1,11 @@
 # SDLC-Plattform: Specs und Aufgaben
 
+![SDLC-Kette und Plattformaufgaben](docs/overview.svg)
+
+**Einstieg:** [Einführung](INTRODUCTION.md) · [Architekturbild](docs/overview.svg) · [aktueller Projektstatus](PROJEKTSTATUS.md) · [SDLC-Kette](docs/sdlc-kette.md)
+
+> Die folgende Arbeitsbereichstabelle ist ein historischer Arbeitsstand. Für neuere lokale Befunde und offene Abnahmen gilt der datierte [Projektstatus](PROJEKTSTATUS.md); Zielbilder sind keine Zusage eines produktiven Betriebs.
+
 Stand: 13.11.2026. Dieser Ordner enthält die Specs (was und warum) und Aufgabenlisten (wie, in welcher Reihenfolge) für alle Arbeitsbereiche aus der Portfolio-Analyse. Er ersetzt keine Projekt-Doku, sondern beschreibt die Arbeit **über** die Repos hinweg.
 
 ## Zielbild

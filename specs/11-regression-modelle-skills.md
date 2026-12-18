@@ -1,5 +1,9 @@
 # WS-11: Regression für Modelle und Skills
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Entwurf · Phase 3 · Abhängigkeiten: WS-03 (Gateway, Ereignis `model.changed`), WS-08 (KANON als Skill-Quelle)
 
 ## Ausgangslage

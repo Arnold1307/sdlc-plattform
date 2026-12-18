@@ -1,5 +1,9 @@
 # WS-21: Testausführung, Testumgebungen und Testdaten
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 > **Überführt (12.12.2026, ADR-005):** Diese Spec ist in das Projekt Crucible aufgegangen; dort liegen README und Specs (`../../Crucible/specs/`). Diese Fassung bleibt als Herkunft erhalten. Kette: `docs/sdlc-kette.md`.
 
 Status: Entwurf · Phase 2 · Abhängigkeiten: WS-05 (Golden Path), WS-06 (Nachweis), WS-09 (Spec-Abdeckung), WS-12 (CI)

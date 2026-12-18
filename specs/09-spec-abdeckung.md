@@ -1,5 +1,9 @@
 # WS-09: Spec-Abdeckung im Prüfstand
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Entwurf · Phase 2 · Abhängigkeiten: WS-01 (`critical` im Markdown-Format)
 
 ## Ausgangslage

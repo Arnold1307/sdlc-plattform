@@ -1,5 +1,9 @@
 # Rollback-Probe
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](overview.svg)
+
 WS-22 T7 (A-6). Pflicht pro Quartal und vor dem ersten Produktiv-Release, immer in `staging`.
 Ein Protokoll je Probe; neueste Probe oben. Solange die Zielplattform offen ist, ist `staging` der lokale Compose-Stack und die Probe kein Produktionsnachweis.
 

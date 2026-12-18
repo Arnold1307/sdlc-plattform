@@ -1,5 +1,9 @@
 # WS-14: Prüfstand-Replay bekannter Fehler
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Entwurf · Phase 2 · Abhängigkeiten: keine (WS-02 T7 verbessert die Spur, ist keine Voraussetzung) · Verbesserungsplan Punkt 1
 
 ## Problem

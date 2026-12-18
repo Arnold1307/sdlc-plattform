@@ -1,5 +1,9 @@
 # WS-02: Trace-ID und Observability
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Entwurf · Phase 1 · Abhängigkeiten: WS-01 (Ereignis-Umschlag mit `trace_id`)
 
 ## Problem

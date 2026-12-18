@@ -1,5 +1,9 @@
 # WS-10: Rückkanal aus dem Betrieb
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 > **Überführt (12.12.2026, ADR-005):** Diese Spec ist in das Projekt Phoenix (Quelle; der Empfänger in company-mcp ist gebaut) aufgegangen; dort liegen README und Specs (`../../Phoenix/specs/`). Diese Fassung bleibt als Herkunft erhalten. Kette: `docs/sdlc-kette.md`.
 
 Status: Entwurf · Phase 3 · Abhängigkeiten: WS-01 (Ereignisse), WS-08 (ADR-001: KANON als Skill-Quelle)

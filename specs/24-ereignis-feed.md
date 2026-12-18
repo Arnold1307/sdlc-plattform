@@ -1,5 +1,9 @@
 # WS-24: Ereignis-Feed in company-mcp
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Entwurf · Phase 2 · Abhängigkeiten: WS-06 (Ereignisspeicher), WS-04/Portcullis (App-Rollen) · Führend: company-mcp · Grundlage: `docs/sdlc-kette.md` Abschnitt 6.1
 
 ## Problem

@@ -1,5 +1,9 @@
 # WS-01: Gemeinsames Vertragspaket `sdlc-contracts`
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](../docs/overview.svg)
+
 Status: Entwurf · Phase 1 · Abhängigkeiten: keine
 
 ## Problem
