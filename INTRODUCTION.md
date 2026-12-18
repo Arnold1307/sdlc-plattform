@@ -23,3 +23,9 @@ Pläne nicht mit aktueller Abnahme gleichsetzen.
 [Projektstatus](PROJEKTSTATUS.md) · [Produktkarte](PRODUKTKARTE.md) ·
 [SDLC-Kette](docs/sdlc-kette.md) · [Golden Path](golden-path/README.md) ·
 [ADR-Register](adr/REGISTER.md)
+
+## Lokale Testdaten
+
+Dieses Repository ist Dokumentation und Workflow-Skripte, keine interaktive
+Produktanwendung. Testkonten und Login-Screenshots sind nicht anwendbar;
+Details zu lokalen Prüfungen: [docs/local-demo.md](docs/local-demo.md).
