@@ -3,7 +3,7 @@
 > **Arbeitsstand 18.12.2026 (lokale Prüfung, nicht live gegen GitHub abgeglichen):**
 > - Die lokale Bestandsaufnahme fand uncommittete Änderungen in `ACTOR`, `company-mcp`, `Lodestar`, `Portcullis`, `sdlc-contracts` und `sdlc-plattform`; es wurde nichts committet oder gepusht. Die CI-Angaben darunter sind der letzte dokumentierte Stand vom 16.12., keine am 18.12. neu abgefragten GitHub-Runs.
 > - **WS-24 Ereignis-Feed:** Cursor, Filter, tenant-scoped Lesescopes, persistente Poller-Metriken, Alertregel und getestete Java-/Python-Clients sind lokal umgesetzt. Gezielte Backend-Tests: 32 grün; 1-Mio.-Testcontainer-Messung: p95 4,67 ms (`limit=500`), kein Produktionsnachweis. Live-Scrape und Alertmanager-Zustellung offen. Details: `tasks/24-ereignis-feed.md`.
-> - **Lodestar M1 (Teilstand):** Intake, Meldungsbündelung, RICE, G0, SHA-256-Audit und persistente Outbox sind lokal implementiert; 10 PostgreSQL-Testcontainer-Integrationstests decken die APIs ab. Die Outbox ist noch nicht an SpecLab angebunden; UI und produktive Portcullis-Integration fehlen.
+> - **Lodestar/SpecLab-Integration (lokal):** SpecLab empfängt `idea.accepted`/`idea.rejected` unter `/api/integrations/lodestar/events`; dedupliziert über Event-ID und Idea-Referenz, erstellt Work Item plus DRAFT-Spec atomar und verlangt `idea:import` plus PO-Projektzugriff. SpecLab-Integrationstests: 5 grün. Produktive Zustellung/Secrets, gemeinsamer Payload-Vertrag, UI und Portcullis fehlen.
 > - **Verträge:** die geprüften Laufzeitpins und CI-Checkouts von ACTOR, SpecLab, company-mcp, ai-learning und Pipeline verwenden `sdlc-contracts` 2.2.0; company-brain prüft gegen Kopien aus 2.2.0. Der letzte fehlende Pin von ai-learning wurde laut dessen Changelog am 16.12. angehoben.
 > - **Portcullis:** Spezifikation um `events.read` (mit Typfilter) und `events.read.all` (ungefiltert, Tidemark/Auditor) ergänzt. Die Übergangsscopes in company-mcp sind keine OIDC-/Föderationsimplementierung; Portcullis bleibt Entwurf.
 
@@ -384,11 +384,11 @@ Wichtig: Der Quellstand `sdlc-contracts 2.0.0` einschließlich Commit `9bf158a` 
 
 ## 4 SDLC-Abdeckung: Was ist da, was fehlt
 
-Stand 18.12.2026. „Führend“ ist das Projekt, das die Phase besitzt. Lodestar hat einen lokalen Teilstand von M1; die übrigen neuen Phasenprojekte sind weiterhin **Entwurf** (README und Specs, ADR-005 vorgeschlagen). „Heute“ beschreibt den tatsächlich vorhandenen Code oder die vorhandenen Dateien, unabhängig vom Zielprojekt. Die WS-24-Zeile berücksichtigt den lokalen, noch nicht gepushten Stand.
+Stand 18.12.2026. „Führend“ ist das Projekt, das die Phase besitzt. Lodestar hat einen lokalen Teilstand von M1; die übrigen neuen Phasenprojekte sind weiterhin **Entwurf** (README und Specs, ADR-005 vorgeschlagen). „Heute“ beschreibt den tatsächlich vorhandenen Code oder die vorhandenen Dateien, unabhängig vom Zielprojekt. Die WS-24- und Lodestar/SpecLab-Zeilen berücksichtigen lokale, noch nicht gepushte Stände.
 
 | # | Phase | Führend (Ziel) | Heute vorhanden | Abdeckung | Nächster Schritt |
 |---|---|---|---|---|---|
-| 0 | Idee, Bedarf, Priorisierung | **Lodestar** *(Entwurf)* | Intake, Ideenbündelung, RICE, G0, Hash-Audit und persistente Outbox lokal; noch keine SpecLab-Zustellung | **teilweise** (Backend-Kern lokal, noch nicht betriebs-/schnittstellenintegriert) | Outbox mit Retry/Receipt und SpecLab-Vertrag; danach Dubletten, WSJF und UI |
+| 0 | Idee, Bedarf, Priorisierung | **Lodestar** *(Entwurf)* | Intake, Ideenbündelung, RICE, G0, Hash-Audit, retryfähiger Outbox-Sender; SpecLab-Empfänger mit idempotentem Inbox-Ledger lokal | **teilweise** (Backend und Empfänger lokal; produktive Übergabe nicht konfiguriert) | Gemeinsamer Payload-Vertrag; danach Dubletten, WSJF, UI und produktive Portcullis-Anbindung |
 | 1 | Anforderung und Spec | SpecLab | Gates 1–3, `factory-spec/v1`, Audit | **gut** | Kriterien-IDs über Versionen (WS-19 T11); Felder `idea_ref`, `design_relevant`, `design_ref` |
 | 2 | Architektur und Design | **Keystone** *(Entwurf)* | `adr/` + `scripts/adr-register.py` nur für die Plattform; ACTOR-Architect exportiert ADRs nach `docs/adrs/` | **fehlt** (Specs vorhanden, ex WS-20) | Keystone M1: Dossier-Vorlage, `keystone check`, `threats.yaml`; ACTOR-Pfad angleichen |
 | 3 | Umsetzung | ACTOR | Agenten-Pipeline, VCS, Review-Feedback | gut | Gateway-Umstellung (WS-03); Commit-Trailer `Spec-Ref`/`Task-Ref` |
