@@ -80,6 +80,7 @@ Keine Prompt-Inhalte, Spec-Texte oder personenbezogenen Daten in Span-Attributen
 | `slo/<dienst>.yaml` | Service-Ziele je Golden-Path-Dienst (Vorschlag, nicht vereinbart) |
 | `scripts/slo-rules.py` | erzeugt `alerting/rules/slo-<dienst>.yml` (Burn-Rate schnell und langsam, Erreichbarkeit, Fehlerquote) |
 | `alertmanager/alertmanager.yml` | Weiterleitung nach Schwere an authentifizierten company-mcp-Incident-Webhook |
+| `alerting/rules/sdlc-event-feed.yml` | Alarm je aktivem Feed-Konsumenten-Token, wenn seit mehr als 15 Minuten kein erfolgreicher Abruf erfolgt |
 | `compose.alerting.yml` | Overlay: Alertmanager, Prometheus mit Regeln, Grafana-Dashboards |
 | `dashboards/sdlc-slo-<dienst>.json` | Grafana-Standard-Dashboard je Dienst (RED, Service-Ziel, Fehlerbudget, Deploy-Annotation) |
 | `runbooks/` | `RUNBOOK-TEMPLATE.md` und je Dienst eine Seite (Besitzer als Platzhalter) |

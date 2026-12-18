@@ -1,12 +1,19 @@
 # Projektübersicht SDLC-Workspace
 
+> **Arbeitsstand 18.12.2026 (lokale Prüfung, nicht live gegen GitHub abgeglichen):**
+> - Die lokale Bestandsaufnahme fand uncommittete Änderungen in `ACTOR`, `company-mcp`, `Lodestar`, `Portcullis`, `sdlc-contracts` und `sdlc-plattform`; es wurde nichts committet oder gepusht. Die CI-Angaben darunter sind der letzte dokumentierte Stand vom 16.12., keine am 18.12. neu abgefragten GitHub-Runs.
+> - **WS-24 Ereignis-Feed:** Cursor, Filter, tenant-scoped Lesescopes, persistente Poller-Metriken, Alertregel und getestete Java-/Python-Clients sind lokal umgesetzt. Gezielte Backend-Tests: 32 grün; 1-Mio.-Testcontainer-Messung: p95 4,67 ms (`limit=500`), kein Produktionsnachweis. Live-Scrape und Alertmanager-Zustellung offen. Details: `tasks/24-ereignis-feed.md`.
+> - **Lodestar M1 (Teilstand):** Intake, Meldungsbündelung, RICE, G0, SHA-256-Audit und persistente Outbox sind lokal implementiert; 10 PostgreSQL-Testcontainer-Integrationstests decken die APIs ab. Die Outbox ist noch nicht an SpecLab angebunden; UI und produktive Portcullis-Integration fehlen.
+> - **Verträge:** die geprüften Laufzeitpins und CI-Checkouts von ACTOR, SpecLab, company-mcp, ai-learning und Pipeline verwenden `sdlc-contracts` 2.2.0; company-brain prüft gegen Kopien aus 2.2.0. Der letzte fehlende Pin von ai-learning wurde laut dessen Changelog am 16.12. angehoben.
+> - **Portcullis:** Spezifikation um `events.read` (mit Typfilter) und `events.read.all` (ungefiltert, Tidemark/Auditor) ergänzt. Die Übergangsscopes in company-mcp sind keine OIDC-/Föderationsimplementierung; Portcullis bleibt Entwurf.
+
 > **Statushinweis 16.12.2026 (führend, Abgleich aller 19 SDLC-Repos):**
-> - **Git-Stand:** Alle 19 Repos unter `C:\Develop\SDLC` stehen auf `main`, haben keine lokalen Änderungen (Stand vor dieser Aktualisierung) und stimmen mit GitHub überein. Keine offenen Pull Requests. Seit dem 14.12. gab es keine neuen Commits.
+> - **Git-Stand (historischer Snapshot):** Alle 19 Repos unter `C:\Develop\SDLC` standen bei dieser Prüfung auf `main`, hatten keine lokalen Änderungen und stimmten mit GitHub überein. Das ist nicht der aktuelle lokale Stand; siehe Arbeitsstand 18.12. oben.
 > - **Bestand:** 9 aktive Projekte mit Code (neu im Katalog unten: `nachweis`) und 10 Phasenprojekte, die nur README und Specs enthalten (ADR-005, zurückgestellt).
 > - **CI grün auf dem aktuellen Commit:** ACTOR `9c7df4e`, SpecLab `3989933`, company-brain `d782f3a` (Workflow `CI`), nachweis `4be8508`, sdlc-contracts `f705dbc`.
 > - **CI rot:** `golden-path` in sdlc-plattform (`87b4bd0`), weil das Secret `GH_MULTI_REPO_TOKEN` fehlt. `Mutation` in company-brain (`d782f3a`, 14.12.), weil `SourceTableTest` im PIT-Lauf mit zwei Tests schon ohne Mutation fehlschlägt.
 > - **CI ohne Beleg für den aktuellen Commit:** company-mcp (letzter grüner Lauf `0a50592`, nicht `98f60c7`), ai-learning (kein Lauf auf `main`, letzter grüner PR-Lauf 11.12.) und Prüfstand (auf `main` nur Dependabot-Läufe).
-> - **Vertragsversionen uneinheitlich:** SpecLab, ACTOR und company-mcp nutzen `sdlc-contracts` 2.2.0, company-brain prüft gegen Vertragskopien aus 2.2.0. ai-learning steht noch auf 2.1.0, die Prüfstand-CI auf 2.0.0.
+> - **Vertragsversionen (historischer Snapshot):** Diese Prüfung hielt ai-learning noch auf 2.1.0 und die Prüfstand-CI auf 2.0.0 fest. Die Pins wurden seither auf 2.2.0 angehoben; siehe Arbeitsstand 18.12.
 > - **Pontix:** `pons` ist auf GitHub archiviert, `veritas` leitet dorthin weiter. Der Punkt ist erledigt. Die lokale Sicherung `C:\Develop\_archiv` existiert nicht mehr.
 > - **Nicht neu ausgeführt:** Testsuiten. Die Testzahlen unten tragen das Datum ihrer letzten Messung.
 
@@ -239,7 +246,7 @@ Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprec
 
 | Projekt | Ordner | Phase / Rolle in der Kette | Für sich allein nutzbar als | Geplanter Stack | Löst ab |
 |---|---|---|---|---|---|
-| **Lodestar** | `Lodestar` | 0 · Idee, Bedarf, Priorisierung (Gate G0), Folgeideen aus Incidents | Intake mit Dublettenerkennung, RICE/WSJF, Entscheidungsprotokoll | Spring Boot 4.1, Modulith, React 19, PostgreSQL 17 + pgvector | Lücke nach Entfernung von Pontix; revidiert 7.3 |
+| **Lodestar** | `Lodestar` | 0 · Idee, Bedarf, Priorisierung (Gate G0), Folgeideen aus Incidents | Intake, Ideenbündelung, RICE, G0, Audit und persistente Outbox (lokaler Teilstand) | Spring Boot 4.2, Modulith, React 19, PostgreSQL 17 + pgvector | Lücke nach Entfernung von Pontix; revidiert 7.3 |
 | **Keystone** | `Keystone` | 2 · Architektur, Design-Dossier, ADRs (MADR), Bedrohungsmodell `threats.yaml`, Gate G1a | CLI `keystone check/register/publish/scaffold`, ADR-Portal, Fitness-Function-Vorlagen | Python, Structurizr DSL, GitHub Action, statisches Portal | WS-20, `scripts/adr-register.py` |
 | **Foundry** | `Foundry` | 5 · Build und CI, ein Artefakt je Commit, CycloneDX-SBOM, SLSA-L3-Provenance | CLI `foundry run/doctor/lint-ci/release`, wiederverwendbare Workflows | Python, GitHub Actions (reusable), GitLab-Vorlage | WS-12 (CI-Teil), `pruefstand-sbom` |
 | **Crucible** | `Crucible` | 6 · Teststufen, flüchtige Umgebungen, synthetische Testdaten, Kriterien-Belege, Flaky-Quarantäne | CLI + Ergebnisdienst mit `/criteria`- und `/gates`-API | Python, FastAPI, PostgreSQL | WS-21, `test-stages.yml`, Absender `test.completed` |
@@ -359,7 +366,7 @@ flowchart LR
 | Phoenix → company-mcp | Abschluss an vorhandenes `POST /api/v1/incidents/closed` | Übergabe mit Receipt | **Empfänger gebaut**, Quelle Entwurf |
 | Phoenix → ACTOR | Maßnahmen aus der Nachbetrachtung | Übergabe mit Receipt | Entwurf |
 | Aegis → ACTOR | Rotationsaufgabe bei geleaktem Geheimnis (Besitzer aus Portcullis-Inventar) | Übergabe mit Receipt | Entwurf |
-| company-mcp → Lodestar, Sentinel, Phoenix, Tidemark, Aegis | Beobachtungen | Feed `GET /api/v1/events` (WS-24) | **Spec neu, nicht gebaut** |
+| company-mcp → Lodestar, Sentinel, Phoenix, Tidemark, Aegis | Beobachtungen | Feed `GET /api/v1/events` (WS-24) | **lokal umgesetzt, noch nicht gepusht** |
 
 ### 3.3 Die Verträge als Rückgrat
 
@@ -371,17 +378,17 @@ flowchart LR
 | `sdlc-evidence/v1` (neu, 13.11.) | Nachweis pro Release mit Lücken und Hash-Kette | company-mcp | Auditor, CLI `sdlc-evidence verify` |
 | Observability-Muster | Spans, Metriken, Logs | alle Java-Dienste | Collector → Tempo/Prometheus/Loki |
 
-Wichtig: Der Quellstand `sdlc-contracts 2.0.0` einschließlich Commit `9bf158a` ist auf `main` gepusht. Der Tag `v2.0.0` ist seit 23.11. auf GitHub, ebenso `v1.0.0`. Stand 16.12. geprüft: Aktuell ist der Tag `v2.2.0`. SpecLab, ACTOR und company-mcp nutzen `2.2.0`, ai-learning `2.1.0`; der Prüfstand verlangt `>=2.0,<3` und checkt in der CI `2.0.0` aus.
+Wichtig: Der Quellstand `sdlc-contracts 2.0.0` einschließlich Commit `9bf158a` ist auf `main` gepusht. Der Tag `v2.0.0` ist seit 23.11. auf GitHub, ebenso `v1.0.0`. Der aktuelle geprüfte Tag ist `v2.2.0`. Laufzeitpins und CI-Checkouts von SpecLab, ACTOR, company-mcp, ai-learning und Prüfstand stehen auf `2.2.0`; company-brain nutzt Vertragskopien aus `2.2.0`. Die Bibliothek `Pipeline` deklariert weiterhin den kompatiblen Bereich `>=2.0,<3`.
 
 ---
 
 ## 4 SDLC-Abdeckung: Was ist da, was fehlt
 
-Stand 12.12.2026. „Führend“ ist das Projekt, das die Phase besitzt. Neue Phasenprojekte sind **Entwurf** (nur README und Specs, ADR-005 vorgeschlagen). „Heute“ beschreibt den tatsächlich vorhandenen Code oder die vorhandenen Dateien, unabhängig vom Zielprojekt.
+Stand 18.12.2026. „Führend“ ist das Projekt, das die Phase besitzt. Lodestar hat einen lokalen Teilstand von M1; die übrigen neuen Phasenprojekte sind weiterhin **Entwurf** (README und Specs, ADR-005 vorgeschlagen). „Heute“ beschreibt den tatsächlich vorhandenen Code oder die vorhandenen Dateien, unabhängig vom Zielprojekt. Die WS-24-Zeile berücksichtigt den lokalen, noch nicht gepushten Stand.
 
 | # | Phase | Führend (Ziel) | Heute vorhanden | Abdeckung | Nächster Schritt |
 |---|---|---|---|---|---|
-| 0 | Idee, Bedarf, Priorisierung | **Lodestar** *(Entwurf)* | ACTOR-Backlog je Projekt; SpecLab-Features; seit Entfernung von Pontix keine Intake-Stelle | **fehlt** (Specs vorhanden) | Lodestar M1: Intake, Dubletten, G0; SpecLab nimmt `idea_ref` an |
+| 0 | Idee, Bedarf, Priorisierung | **Lodestar** *(Entwurf)* | Intake, Ideenbündelung, RICE, G0, Hash-Audit und persistente Outbox lokal; noch keine SpecLab-Zustellung | **teilweise** (Backend-Kern lokal, noch nicht betriebs-/schnittstellenintegriert) | Outbox mit Retry/Receipt und SpecLab-Vertrag; danach Dubletten, WSJF und UI |
 | 1 | Anforderung und Spec | SpecLab | Gates 1–3, `factory-spec/v1`, Audit | **gut** | Kriterien-IDs über Versionen (WS-19 T11); Felder `idea_ref`, `design_relevant`, `design_ref` |
 | 2 | Architektur und Design | **Keystone** *(Entwurf)* | `adr/` + `scripts/adr-register.py` nur für die Plattform; ACTOR-Architect exportiert ADRs nach `docs/adrs/` | **fehlt** (Specs vorhanden, ex WS-20) | Keystone M1: Dossier-Vorlage, `keystone check`, `threats.yaml`; ACTOR-Pfad angleichen |
 | 3 | Umsetzung | ACTOR | Agenten-Pipeline, VCS, Review-Feedback | gut | Gateway-Umstellung (WS-03); Commit-Trailer `Spec-Ref`/`Task-Ref` |
@@ -395,7 +402,7 @@ Stand 12.12.2026. „Führend“ ist das Projekt, das die Phase besitzt. Neue Ph
 | 11 | Incident und Lernen | **Phoenix** *(Entwurf)* | **Rückkanal in company-mcp gebaut:** `POST /api/v1/incidents/closed`, Regelvorschlag, Spec-Kandidaten, Weiterleitung ai-learning/SpecLab; keine Incident-Führung, keine Quelle | **Empfänger da, Quelle fehlt** (Specs vorhanden, ex WS-10) | Phoenix M1: Incident-Lebenszyklus, Zeitleiste; M3: Übergabe an den vorhandenen Empfänger |
 | 12 | Wirkung messen | **Tidemark** *(Entwurf)* | company-mcp `GET /api/v1/metrics/dora` (3 DORA-Kennzahlen, getestet) | **teilweise** (Specs vorhanden, ex WS-07) | WS-24 Feed; Tidemark M1 mit Gleichstandstest, danach DORA-Endpunkt abkündigen |
 | Q | Identität und Zugang | **Portcullis** *(Entwurf)* | geteilte Dienst-Tokens, `docs/dienstidentitaeten.md`, `ServiceTokenGuard` | **geplant** (Specs vorhanden, ex WS-04) | Portcullis M1: Rollenkatalog, mock-oauth2 lokal, CI-Föderation; Entra-Mandant nötig |
-| Q | Ereignisverteilung | company-mcp | Speicher ja (mit Doppelten-Erkennung), Weitergabe nein; Outbox in SpecLab, ACTOR und company-brain, Spool im Prüfstand, Schematests bei den Sendern (WS-25 Teil A, 13.12.) | **teilweise** (Senden ja, Feed fehlt) | **WS-24 Ereignis-Feed** |
+| Q | Ereignisverteilung | company-mcp | Speicher und Receipt vorhanden; WS-24 Feed lokal mit mandantenspezifischem Cursor, Filtern und Lesescopes; Outbox in SpecLab, ACTOR und company-brain, Spool im Prüfstand | **teilweise** (Feed lokal, Betrieb/Performance nicht nachgewiesen) | WS-24: Metriken/Alarm, Beispielclients, Lasttest, CI und Push |
 | Q | KI-Governance | company-mcp Gateway, Modell-Registry | Regressionsläufe, Budget, Ledger | **gut (inkl. WS-11)** | WS-17 Datenschutzbeschluss |
 | Q | Wissen | company-brain | Wiki, Drift, Chat, `/mcp`, Review, docgen, Uploads | **gut** | ADRs, Nachbetrachtungen und Runbooks indexieren (`postmortem.published`, `design.approved`) |
 
@@ -469,7 +476,7 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 - **Im Verbund:** Onboarding aus freigegebenen Specs; Lerneinheit-Entwürfe aus Incidents (WS-10).
 - **Erledigt 23.11.:** Spring Boot 4.1.2, Spring AI 2.0.2, Jackson 3 (`497aa66`, auf `main` über `e21d133`; Entscheidung E61).
 - **Stand 16.12.:** Java 25 und Spring Boot 4.2.0, Migrationen bis V46.
-- **Offen:** Umstieg auf `sdlc-contracts` 2.2.0 (aktuell 2.1.0); CI-Lauf auf `main`.
+- **Erledigt 16.12.:** Umstieg auf `sdlc-contracts` 2.2.0 in Maven-Profil, CI, Release und Doku (siehe `ai-learning/CHANGELOG.md`). Ein aktueller GitHub-CI-Lauf auf `main` wurde am 18.12. nicht live abgefragt.
 
 ### nachweis
 - **Allein:** Python-CLI und GitHub Action. `gaps` meldet Änderungen ohne Anforderung, Freigabe oder Testbeleg, `release` baut den Nachweis, `verify` prüft ihn, `affected` findet betroffene Releases zu einer Schwachstelle.
@@ -562,7 +569,7 @@ Nach dem Anlegen der Phasenprojekte wurden alle bestehenden Repos gegen das Kett
 
 | # | Befund | Folge | Wo festgehalten |
 |---|---|---|---|
-| L-1 | company-mcp speichert Ereignisse, gibt sie aber nicht weiter. Ohne Lesestelle bräuchten die Phasenprojekte Punkt-zu-Punkt-Verbindungen. | Neuer **WS-24 Ereignis-Feed** `GET /api/v1/events` mit Cursor, App-Rolle `events.read`; Schritt 0 der Einführung | `specs/24-ereignis-feed.md`, Kette 6.1 und 8 |
+| L-1 | company-mcp speicherte Ereignisse, hatte aber noch keinen gemeinsamen Feed. Ohne Lesestelle bräuchten Phasenprojekte Punkt-zu-Punkt-Verbindungen. | WS-24 `GET /api/v1/events` mit Cursor und `events.read`; lokal umgesetzt, noch nicht produktionsabgenommen. | `specs/24-ereignis-feed.md`, `tasks/24-ereignis-feed.md`, Kette 6.1 und 8 |
 | L-2 | Der WS-10-Empfänger ist in company-mcp **schon gebaut** (`POST /api/v1/incidents/closed`, `IncidentFeedbackService`, `SpecCandidateResolver`, `confirm-spec`). Das Ereignisregister führte `incident.closed` als „ohne Empfänger-Code“. | Phoenix wird nur **Quelle** und baut den Rückkanal nicht nach; Register korrigiert (Status Entwurf, Empfänger benannt) | Phoenix 01–04, `docs/event-registry.md` |
 | L-3 | company-mcp hat bereits `GET /api/v1/metrics/dora` (drei Kennzahlen, getestet). | Tidemark übernimmt die Definitionen, Gleichstandstest (Tidemark A-12), danach Abkündigung | Tidemark 01, 02, 04 |
 | L-4 | ACTOR `AdrExportService` schreibt ADRs nach `docs/adrs/` ohne Produkt-ID und ohne PR. | Angleichung an Keystone: `docs/adr/ADR-<NNN>-<titel>.md`, MADR, als PR | Keystone 03, Kette 7 |

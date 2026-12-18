@@ -38,6 +38,8 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 | 24 | Ereignis-Feed in company-mcp | [Spec](specs/24-ereignis-feed.md) | [Aufgaben](tasks/24-ereignis-feed.md) | Entwurf 12.12.2026; Voraussetzung der Phasenprojekte | 06, 04 |
 | 25 | Anschluss der Bestandsprojekte (Outbox, richtige Freigebende, Senderprüfung, Vertrag 2.2.0) | [Spec](specs/25-anschluss-bestandsprojekte.md) | [Aufgaben](tasks/25-anschluss-bestandsprojekte.md) | Entwurf 12.12.2026; Teil A vor den Phasenprojekten | 01, 06, 24 |
 
+**Harness Hub:** Der versionierte Katalog liegt unter [harnesses/](harnesses/README.md). ACTOR vergleicht dokumentierte Fähigkeiten, zeigt die GitHub-Actions-Historie lesend an und schlägt Profiländerungen als Pull Request vor; Runner-Code bleibt in den jeweiligen Projekten.
+
 **Übersichten zu Skripten und Workflows:** [scripts/README.md](scripts/README.md) (Skripte, Aufruf, Tests) · [.github/workflows/README.md](.github/workflows/README.md) (Workflows und Gates) · [observability/README.md](observability/README.md) (Stack, Alerting, Prober).
 
 **Übersichtsseite:** [site/README.md](site/README.md): statische Website, die alle acht Projekte erklärt (früher eigenes Repo `sdlc-overview`, seit 12.12.2026 hier). Bauen mit `python site/build.py`.
