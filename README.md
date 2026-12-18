@@ -3,6 +3,7 @@
 **Lokale Testdaten:** Dieses Repo ist ein Spezifikations- und Workflow-Repository
 ohne interaktive Produktanmeldung. Es gibt keine Testkonten oder Login-Seite;
 lokale Pruefungen laufen ueber die vorhandenen Skripte und CI-Fixtures.
+[Details](docs/local-demo.md).
 
 ![SDLC-Kette und Plattformaufgaben](docs/overview.svg)
 
