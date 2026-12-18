@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SDLC Harness Registry",
+  "type": "object",
+  "required": ["schemaVersion", "harnesses"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "harnesses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "category",
+          "runner",
+          "sourceUrl",
+          "capabilities",
+          "languages",
+          "artifacts",
+          "limitations"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "runner": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "sourceUrl": { "type": "string", "format": "uri" },
+          "capabilities": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "CODE_REVIEW",
+                "SECURITY_SCAN",
+                "SPEC_COVERAGE",
+                "CI_GATE",
+                "E2E",
+                "MERGE_HANDOFF",
+                "RELEASE_EVIDENCE",
+                "TRACE_VALIDATION"
+              ]
+            }
+          },
+          "languages": { "$ref": "#/$defs/textList" },
+          "artifacts": { "$ref": "#/$defs/textList" },
+          "limitations": { "$ref": "#/$defs/textList" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "textList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+    }
+  }
+}
