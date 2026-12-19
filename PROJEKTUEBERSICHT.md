@@ -68,7 +68,7 @@
 > - Abschnitt 4 (SDLC-Abdeckung) ist auf diesen Stand gebracht. Word-Fassung neu erzeugt.
 
 > **Statushinweis 12.12.2026 (führend, Portfolio-Bereinigung):**
-> - **Pontix entfernt (ADR-002 revidiert):** Der Jira-Sidecar Pontix und sein Duplikat `pons` (gleiche Historie, Remotes `Arnold1307/veritas` und `Arnold1307/pons`) sind aus dem Portfolio entfernt. ACTOR ist das einzige Umsetzungssystem, Reviews laufen nur über den Prüfstand. Die lokalen Klone und ihre Orca-Worktrees sind gelöscht; Sicherung als Git-Bundle und Arbeitskopie unter `C:\Develop\_archiv`. Offen: beide GitHub-Repos archivieren.
+> - **Pontix entfernt (ADR-002 revidiert):** Der Jira-Sidecar Pontix und sein Duplikat `pons` (gleiche Historie, Remotes `Arnold1307/veritas` und `Arnold1307/pons`) sind aus dem Portfolio entfernt. ACTOR ist das einzige Umsetzungssystem, Reviews laufen nur über den Prüfstand. Die lokalen Klone und ihre Git-Worktrees sind gelöscht; Sicherung als Git-Bundle und Arbeitskopie unter `C:\Develop\_archiv`. Offen: beide GitHub-Repos archivieren.
 > - **SpecLab:** Der optionale Pontix-Validator (`PontixFactorySpecValidator`, `SPECLAB_PONTIX_VALIDATOR_*`) ist entfernt; der Export wird nur noch lokal gegen `factory-spec/v1` geprüft.
 > - **Übersichtsseite:** Das frühere Einzel-Repo `sdlc-overview` (lokal, ohne Remote) liegt jetzt unter `sdlc-plattform/site/`.
 > - **Skills (ADR-001 revidiert):** Die Dokumentation folgt dem Stand seit 16.11.: KANON und company-skill-path sind in company-mcp aufgegangen; company-mcp ist die einzige Skill-Plattform.
