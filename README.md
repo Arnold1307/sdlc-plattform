@@ -55,7 +55,7 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 
 **Übersichtsseite:** [site/README.md](site/README.md): statische Website, die alle acht Projekte erklärt (früher eigenes Repo `sdlc-overview`, seit 12.12.2026 hier). Bauen mit `python site/build.py`.
 
-**Aktueller Umsetzungs- und Nachweisstand:** [PROJEKTSTATUS.md](PROJEKTSTATUS.md) ist die führende Statusübersicht; der [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md) hält die nächsten überprüfbaren Schritte fest. Tabellen mit älteren Stichtagen in der Portfolio-Übersicht sind historische Snapshots, keine aktuellen Abnahmen.
+**Aktueller Umsetzungs- und Nachweisstand:** [PROJEKTSTATUS.md](PROJEKTSTATUS.md) ist die führende Statusübersicht; [Status-Governance](docs/status-governance.md) definiert die Belegregeln. Der [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md) hält die nächsten überprüfbaren Schritte fest. Tabellen mit älteren Stichtagen in der Portfolio-Übersicht sind historische Snapshots, keine aktuellen Abnahmen.
 
 **Projektübersicht, Stand 12.12.2026:** [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md) – alle Projekte, Zusammenhänge, SDLC-Abdeckung, Lücken und Verbesserungen.
 

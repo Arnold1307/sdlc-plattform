@@ -173,6 +173,24 @@ jobs:
           push: true
           tags: ${{ inputs.image }}:${{ inputs.version }}
 
+      - name: Release-Kennung ermitteln
+        id: release
+        shell: bash
+        env:
+          IMAGE_NAME: ${{ inputs.image }}
+        run: |
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version muss dem Format v<major>.<minor>.<patch> entsprechen."
+            exit 1
+          fi
+          SERVICE_NAME="${IMAGE_NAME##*/}"
+          if [[ ! "$SERVICE_NAME" =~ ^[a-z0-9][a-z0-9._-]*$ ]]; then
+            echo "::error::Image-Name ergibt keine gültige service-Kennung: ${SERVICE_NAME}"
+            exit 1
+          fi
+          echo "service=${SERVICE_NAME}" >> "$GITHUB_OUTPUT"
+          echo "release_id=${SERVICE_NAME}@${VERSION#v}" >> "$GITHUB_OUTPUT"
+
       - name: cosign installieren
         uses: sigstore/cosign-installer@v3
 
@@ -297,6 +315,8 @@ jobs:
           COMMIT_TO: ${{ github.sha }}
           IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
           MERGED_TASKS: ${{ inputs.merged-tasks }}
+          SERVICE_NAME: ${{ steps.release.outputs.service }}
+          RELEASE_ID: ${{ steps.release.outputs.release_id }}
         run: |
           if [ -z "${EVENTS_URL:-}" ]; then
             echo "::notice::COMPANY_MCP_EVENTS_URL nicht gesetzt: release.deployed wird nicht gesendet."
@@ -323,7 +343,8 @@ jobs:
             --arg trace_id "$(tr -d '-' < /proc/sys/kernel/random/uuid)" \
             --arg occurred_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --arg instance "${GITHUB_REPOSITORY}#${GITHUB_RUN_ID}" \
-            --arg release_id "$VERSION" \
+            --arg release_id "$RELEASE_ID" \
+            --arg service "$SERVICE_NAME" \
             --arg environment "$ENVIRONMENT" \
             --arg from "$COMMIT_FROM" \
             --arg to "$COMMIT_TO" \
@@ -337,6 +358,7 @@ jobs:
               source: {system: "github-actions", instance: $instance},
               payload: {
                 release_id: $release_id,
+                service: $service,
                 environment: $environment,
                 commit_range: {from: $from, to: $to},
                 image_digest: $image_digest,
@@ -387,6 +409,8 @@ jobs:
           SERVICE_TOKEN: ${{ secrets.COMPANY_MCP_SERVICE_TOKEN }}
           TENANT_ID: ${{ vars.COMPANY_MCP_TENANT_ID }}
           PREVIOUS_VERSION: ${{ inputs.previous-version }}
+          SERVICE_NAME: ${{ steps.release.outputs.service }}
+          RELEASE_ID: ${{ steps.release.outputs.release_id }}
         run: |
           if [ -z "${EVENTS_URL:-}" ]; then
             echo "::notice::COMPANY_MCP_EVENTS_URL nicht gesetzt: release.rolled_back wird nicht gesendet."
@@ -401,7 +425,8 @@ jobs:
             --arg trace_id "$(tr -d '-' < /proc/sys/kernel/random/uuid)" \
             --arg occurred_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --arg instance "${GITHUB_REPOSITORY}#${GITHUB_RUN_ID}" \
-            --arg release_id "$VERSION" \
+            --arg release_id "$RELEASE_ID" \
+            --arg service "$SERVICE_NAME" \
             --arg environment "$ENVIRONMENT" \
             --arg from_version "$VERSION" \
             --arg to_version "$PREVIOUS_VERSION" '
@@ -413,6 +438,7 @@ jobs:
               source: {system: "github-actions", instance: $instance},
               payload: {
                 release_id: $release_id,
+                service: $service,
                 environment: $environment,
                 from_version: $from_version,
                 to_version: $to_version,
