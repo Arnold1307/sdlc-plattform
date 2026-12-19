@@ -4,7 +4,7 @@
 
 [README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](overview.svg)
 
-Stand: 18.12.2026 · Status: **Entwurf zur Freigabe** · Entscheidung: [ADR-005](../adr/ADR-005-phasenprojekte.md) · Übersicht: [PROJEKTUEBERSICHT.md](../PROJEKTUEBERSICHT.md)
+Stand: 19.12.2026 · Status: **Entwurf zur Freigabe** · Entscheidung: [ADR-005](../adr/ADR-005-phasenprojekte.md) · Übersicht: [PROJEKTUEBERSICHT.md](../PROJEKTUEBERSICHT.md)
 
 Dieses Dokument legt fest, wie eine Anforderung von der Idee bis zum Betrieb und zurück durch die Projekte läuft: welche Kennung sie trägt, welches Projekt an welcher Stelle führt, welches Ereignis eine Übergabe belegt und welches Gate wer entscheidet. Die zehn Phasenprojekte vom 12.12.2026 (Lodestar, Keystone, Foundry, Crucible, Aegis, Slipway, Sentinel, Phoenix, Tidemark, Portcullis) schließen die Lücken aus Abschnitt 4 der Projektübersicht. Ihre Specs verweisen auf dieses Dokument und dürfen ihm nicht widersprechen.
 
@@ -87,7 +87,7 @@ Jede Kennung hat genau einen Erzeuger. Alle anderen Projekte übernehmen sie unv
 | `artifact_digest` | `sha256:<64 hex>` | Foundry | Build, Scan, Release, Deploy. **Die zentrale Artefaktkennung.** |
 | `test_run_id` | UUID | Crucible | `test.completed` |
 | `exception_id` | `EXC-<produkt>-<nr>` (OpenVEX-Eintrag) | Aegis | `security.gate_evaluated`, Nachweis |
-| `release_id` | `<dienst>@<semver>`, z. B. `shop-backend@1.4.0` | Slipway | `release.*`, Nachweis. **Übergang:** Fixtures und Nachweis-API nutzen heute nur `v1.4.0`; das ist bei mehreren Diensten mehrdeutig und `release.deployed` hat kein Dienstfeld. company-mcp nimmt beide Formen an; die Form ohne Dienst gilt als veraltet und wird mit sdlc-contracts 3.0.0 abgelehnt. In URLs wird `@` als `%40` kodiert. |
+| `release_id` | `<dienst>@<semver>`, z. B. `shop-backend@1.4.0` | Slipway/Deploy-Workflow | `release.*`, Nachweis. Neue Deploy-Ereignisse enthalten zusätzlich `service`. Version-only IDs bleiben während der Migration schema-valid; ihre Ablehnung erfordert eine spätere Major-Version. In URLs wird `@` als `%40` kodiert. |
 | `deployment_id` | UUID | Slipway | `release.deployed`, Sentinel-Markierung |
 | `slo_id` | `<dienst>/<ziel>` | Sentinel | Alarme, Fehlerbudget |
 | `incident_id` | `INC-<jahr>-<nr>` | Phoenix | `incident.*`, Rückkanal |
@@ -111,7 +111,7 @@ Jede Kennung hat genau einen Erzeuger. Alle anderen Projekte übernehmen sie unv
 
 ### 6.1 Zustellregel
 
-company-mcp **speichert** Ereignisse und bietet lokal einen mandantengebundenen Feed. WS-24 ist noch nicht committet/gepusht; Metriken, Sentinel-Alarm und Lastnachweis fehlen. Damit nicht jedes Projekt mit jedem eine Punkt-zu-Punkt-Verbindung braucht, gilt:
+company-mcp **speichert** Ereignisse und bietet einen mandantengebundenen Feed mit Cursor, Scopes, Metriken und Alarmregel. Der lokale PostgreSQL-Testcontainer-Benchmark meldet p95 4,67 ms bei 1 Mio. Ereignissen und `limit=500`; das ist kein Produktionsnachweis. Live-Scrape, Alertmanager-Zustellung und produktionsnahe Lastmessung bleiben offen. Damit nicht jedes Projekt mit jedem eine Punkt-zu-Punkt-Verbindung braucht, gilt:
 
 | Art | Beispiel | Weg |
 |---|---|---|
@@ -146,7 +146,7 @@ Bestehende Typen stehen in [`event-registry.md`](event-registry.md). Neu vorgesc
 | `postmortem.published` | Phoenix | company-brain, ai-learning | `incident_id`, Link, Lehren, Maßnahmen |
 | `access.review_completed` | Portcullis | company-mcp | Anwendung, Zeitraum, entzogene Rechte |
 
-### 6.3 Vertragsänderungen (sdlc-contracts 2.2.0, additiv)
+### 6.3 Vertragsstand und Konformitätslücken
 
 Geprüft gegen den Stand `sdlc-contracts` 2.1.0 am 12.12.2026. Alle 20 Payload-Schemas sind geschlossen (`additionalProperties: false`). Jedes neue Feld braucht deshalb eine Schemaänderung, bevor ein Sender es nutzt. Eine Minor-Version reicht, solange nur optionale Felder und neue Typen hinzukommen.
 
@@ -163,7 +163,7 @@ Geprüft gegen den Stand `sdlc-contracts` 2.1.0 am 12.12.2026. Alle 20 Payload-S
 | `sdlc-evidence/v1` | Lückencodes `DESIGN_NOT_APPROVED`, `PROVENANCE_MISSING`, `SECURITY_GATE_FAILED`, `EXCEPTION_EXPIRED`, `DEPLOYED_WITHOUT_GATE3` | neue Gates |
 | Werte | Umgebungen `dev`/`staging`/`production` (nicht `prod`); Schwere `P1`–`P4`; Teststatus je Test `passed`/`failed`/`skipped`/`flaky` | vorhandene Enums gelten, Phasenprojekte bilden intern ab |
 
-**Senderprüfung (neu, für alle Sender).** Heute validiert niemand Payloads gegen die Schemas. SpecLab sendet Felder, die das Schema verbietet, und company-mcp wertet Felder aus, die kein Sender setzt. Regel: Jeder Sender hat einen Unit-Test, der das erzeugte Ereignis gegen Umschlag- und Payload-Schema aus dem gepinnten `sdlc-contracts`-Paket prüft. company-mcp protokolliert Schemaverstöße beim Empfang als Metrik (`sdlc_event_schema_violations_total{type,source}`). Abgelehnt wird erst ab 3.0.0, damit laufende Sender nicht brechen.
+**Senderprüfung (teilweise umgesetzt).** ACTOR, SpecLab, Pipeline, company-brain und company-mcp haben senderbezogene Tests oder Fixture-Prüfungen; Lodestar und SpecLab prüfen versionierte Contract-Snapshots. Die zentrale Contracts-CI validiert Fixtures gegen Umschlag- und Payload-Schemas. Das ist keine vollständige, gemeinsame Sender-CI und belegt keine Laufzeitzustellung. Für neue Sender bleibt ein CI-Test des tatsächlich erzeugten Payloads gegen den gepinnten Umschlag- und Payload-Vertrag Pflicht. Die Snapshot-Dateien in Lodestar und SpecLab können mit `sdlc-contracts/tools/sync_event_snapshots.py` gemeinsam abgeglichen werden. Payload-Verstöße werden beim Empfang nicht pauschal abgelehnt; inkompatible Ablehnung braucht eine Major-Version.
 
 ## 7 Was sich in bestehenden Projekten ändert
 
@@ -180,7 +180,7 @@ Geprüft gegen den Stand `sdlc-contracts` 2.1.0 am 12.12.2026. Alle 20 Payload-S
 
 ## 8 Reihenfolge der Einführung
 
-0. **WS-25 Teil A und WS-24:** Erst Ereignisse zuverlässig und richtig machen (Outbox in allen Sendern, richtige freigebende Person in `spec.approved`, Senderprüfung gegen Schemas, Vertrag 2.2.0), dann den Ereignis-Feed in company-mcp bauen. Beides ist klein, aber blockierend: Ohne verlässliche Ereignisse messen Tidemark und Nachweis Zufall.
+0. **Event-Verlässlichkeit und Feed-Abnahme:** Die company-mcp-Feed-Implementierung ist lokal vorhanden. Vor produktiver Nutzung sind Laufzeitabnahme und produktionsnahe Lastmessung offen. Sender müssen je nach Zustellweg transaktionale Outbox, Retry-Verhalten und Schema-Konformität nachweisen; eine einzelne gemeinsame Outbox-Integration ist noch nicht vorhanden.
 1. **Portcullis M1 und Foundry M1:** Ohne Dienstidentitäten und lokal laufende Pipeline kann keines der anderen Projekte belastbar senden.
 2. **Crucible M1, Aegis M1:** übernehmen die vorhandenen Workflows aus sdlc-plattform und machen sie lauffähig.
 3. **Slipway M1:** echter `staging`-Deploy per Digest; damit wird `release.deployed` echt (Blocker seit 13.11.).

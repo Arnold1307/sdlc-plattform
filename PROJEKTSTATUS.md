@@ -1,5 +1,15 @@
 # Projektstatus SDLC-Workspace
 
+## Arbeitsstand 19.12.2026 (lokale Änderungen, nicht gepusht)
+
+- **Transaktionale Outbox-API (`sdlc-contracts`):** `JdbcOutboxStore.enqueue(Connection, entry)` schreibt über die Transaktion des Senders; Aufrufer behalten die Verbindungshoheit. Commit-, Rollback- und Autocommit-Schutztests bestehen. `java-outbox` ist lokal auf 0.3.0 angehoben, nicht veröffentlicht.
+- **Event-Verträge und IDs:** Neue Release-Events verwenden `service@semver` und `service`; version-only IDs bleiben während der Migration schema-valid. `task.handoff` verwendet nun `task_ref`. Der Deploy-Workflow prüft Service-/Versionsformat und erzeugt die dienstbezogene ID.
+- **Snapshot-Synchronisierung:** `tools/sync_event_snapshots.py` aktualisierte Lodestar- und SpecLab-Snapshots auf den vorhandenen Contracts-Commit. `--check --source-commit <SHA>` ist grün; beide Verbraucheränderungen sind lokal und uncommitted.
+- **Feed-Gate:** Der Service-Filter sucht nun rückwärtskompatibel in `source.system` oder `payload.service`; Integrationsprüfung `EventStoreIntegrationTest` 23/23. In `sdlc-contracts/docs/feed-konsument.md` sind Funktion/Mandantentrennung, Produktionslast, Live-Alarm und Konsumentenbetrieb als Go/No-go-Gates festgelegt. Live-Scrape und produktionsnahe Lastmessung bleiben offen, daher keine Produktionsfreigabe.
+- **Governance:** Statusbelegregeln stehen in `docs/status-governance.md`; Event-Flow und Register unterscheiden lokale Implementierung, CI und Produktionsnachweis. Der Testcontainer-Benchmark bleibt ein lokaler Messwert.
+- **Verifikation:** Contracts Python-Tests 385/385; `java-outbox` Maven-Tests 22/22; Plattform-Skripttests 67/67; Event-Registry-Tests 14/14; company-mcp `EventStoreIntegrationTest` 23/23; Snapshot-Synchronisierung, Workflow-Prüfung und `git diff --check` erfolgreich. GitHub-CI und Produktionszustand wurden nicht abgefragt.
+- **Worktree:** Änderungen liegen lokal in `sdlc-contracts`, `sdlc-plattform`, `company-mcp`, `Lodestar` und `SpecLab`. Keine Commits oder Pushes für diesen Arbeitsstand.
+
 ## Arbeitsstand 18.12.2026 (lokal, Laufzeit-Abnahme offen)
 
 - **WS-24 company-mcp Feed:** Cursorbasierter, mandantengebundener `GET /api/v1/events`-Endpunkt, tenant-scoped Lesescopes, persistente Poller-Metriken und zentrale Alarmregel; getestete Java-/Python-Beispiele ergänzt.
