@@ -38,6 +38,7 @@
   /* Linien */
   --color-border:        rgba(15, 23, 42, 0.10);
   --color-border-strong: rgba(15, 23, 42, 0.22);
+  --color-field-border:  #7C899B;   /* Eingabefelder: mindestens 3:1 auf Weiß */
   --color-border-focus:  rgba(12, 92, 171, 0.60);
 
   /* Text */

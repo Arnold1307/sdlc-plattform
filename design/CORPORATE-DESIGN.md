@@ -35,6 +35,7 @@ Kontrast: Fließtext erreicht mindestens 4,5:1 auf der Seitenfläche. Text auf S
 ## Form
 
 - Radius: `--radius-md` (8 px) für Felder und Buttons, `--radius-lg` (12 px) für Karten und Dialoge.
+- Felder: `--color-field-border` (`#7C899B`, mindestens 3:1 Kontrast auf Weiß), 44 px Mindesthöhe und IBM Plex Sans.
 - Abstände im 8-pt-Raster (`--sp-1` = 8 px).
 - Schatten: `--shadow-sm`, `--shadow-md`, `--shadow-lg`, jeweils hell.
 
@@ -42,7 +43,7 @@ Kontrast: Fließtext erreicht mindestens 4,5:1 auf der Seitenfläche. Text auf S
 
 - Sichtbarer Fokusring überall: 3 px, Farbe `--color-border-focus`.
 - Bewegung respektiert `prefers-reduced-motion`.
-- Mindestziel für Klick- und Tippflächen: 40 px.
+- Fokusring: 3 px mit 2 px Abstand. Klick- und Tippflächen mindestens 40 px; Formulareingaben mindestens 44 px.
 
 ## Namen je Projekt
 
@@ -75,12 +76,12 @@ Eine Abweichung ist ein Fehler, sofern sie hier nicht steht.
 
 | Projekt | Stand |
 |---|---|
-| ai-learning | Token-Werte hell, dunkle Overlays ersetzt. Build und 418 Unit-Tests grün. Guard `e2e/design-tokens.spec.ts` (keine Hex-Werte außer `lesetext`). |
-| SpecLab | Token-Werte hell mit dunklem Gegenstück, IBM Plex lokal (`@fontsource`). Lint, Build, 239 Tests (inkl. Guard) grün. |
-| company-brain | Token-Werte hell, IBM Plex lokal. Nicht genutzte `@fontsource-variable`-Pakete entfernt. Literale in `index.css` auf Tokens (Assistenten-Panel über `--on-deep-*`). Build und 103 Tests (inkl. Guard) grün. |
-| company-mcp | `--tpr-*` hell und dunkel, IBM Plex lokal. Verweise auf nicht definierte Variablen auf Tokens umgestellt. Login-Dunkelblock entfernt. Lint, Tests und Build (ohne Cache) grün. Login und Dashboard im Browser geprüft. |
-| ACTOR | `@theme` hell, IBM Plex lokal. Dunkle Tailwind-Klassen (`slate`, Dunkel-Tönungen) auf helle Stufen. Datenfarben in `shared/dataPalette.ts`. Dunkle Icon-Hintergründe in `DocDetail` auf helle Tönungen. Build, tsc und 57 Tests (inkl. Guard) grün. Login-Seite im Browser geprüft; die Seiten nach dem Login noch nicht. |
-| Pipeline-Bericht | Farben umgestellt, IBM Plex in `web/fonts/`. Startseite und Beispielbericht im Browser geprüft; Schriften laden lokal. |
+| ai-learning | Token-Werte hell, dunkle Overlays ersetzt. Formulareingaben mit kontrastreicher Feldkante, einheitlicher Höhe und Fokuszustand. Build und 421 Unit-Tests grün. Guard `e2e/design-tokens.spec.ts` (keine Hex-Werte außer `lesetext`). |
+| SpecLab | Token-Werte hell mit dunklem Gegenstück, IBM Plex lokal (`@fontsource`). Formulareingaben und Selects an Feldhöhe, Kontrast und Fokus angepasst. Build, Kontrastprüfung, 239 Tests (inkl. Guard) grün. |
+| company-brain | Token-Werte hell, IBM Plex lokal. Nicht genutzte `@fontsource-variable`-Pakete entfernt. Literale in `index.css` auf Tokens (Assistenten-Panel über `--on-deep-*`). Eingabefeld-Rahmen auf den gemeinsamen Kontrastwert angehoben. Build und 111 Tests (inkl. Guard) grün. |
+| company-mcp | `--tpr-*` hell und dunkel, IBM Plex lokal. Formularfelder erhalten kontrastreiche Ränder, einheitliche Mindesthöhe und Fokuszustände. Build erfolgreich. |
+| ACTOR | `@theme` hell, IBM Plex lokal. Formularfelder und Scrollbars auf die hellen Corporate-Tokens abgestimmt; Fokuszustand vereinheitlicht. Build und 68 Tests (inkl. Guard) grün. |
+| Pipeline-Bericht | Farben umgestellt, IBM Plex in `web/fonts/`. Interaktive Filter und Feedbackfelder an Höhe, Feldkontrast und Fokusstil angepasst. |
 | Plattform-Site | Hell- und Dunkelvariante umgestellt, Kettenfarben dokumentiert, IBM Plex in `assets/fonts/` und `docs/assets/fonts/`. `build.py` läuft durch. |
 
 ## Guards
