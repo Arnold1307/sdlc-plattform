@@ -1,5 +1,7 @@
 # SDLC-Plattform: lokale Prüfungen
 
+Dokumentationslandkarte und Änderungsablauf: [Engineering-Leitfaden](engineering-guide.md).
+
 Dieses Repository ist ein Spezifikations-, Dokumentations- und
 Workflow-Skriptrepository, keine interaktive Produktanwendung. Es gibt keine
 Produkt-Testkonten, Login-Seite oder authentifizierten UI-Screenshots.
