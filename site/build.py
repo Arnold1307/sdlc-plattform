@@ -35,6 +35,12 @@ def esc(text: str) -> str:
 def check_content() -> None:
     """Bricht ab, wenn Verweise ins Leere zeigen."""
     errors = []
+    expected_help = {"index", *BY_SLUG}
+    for key in expected_help:
+        if key not in C.PAGE_HELP or not all(C.PAGE_HELP[key]):
+            errors.append(f"Seitenhilfe fehlt oder ist unvollständig für {key!r}")
+    for key in C.PAGE_HELP.keys() - expected_help:
+        errors.append(f"Seitenhilfe verweist auf unbekannte Seite {key!r}")
     for step in C.ROUTE:
         for key in ("slug", "alt"):
             if key in step and step[key] not in BY_SLUG:
@@ -55,8 +61,9 @@ def check_content() -> None:
 
 # ---------------------------------------------------------------- Bausteine
 
-def page(title: str, description: str, body: str, depth: int) -> str:
+def page(title: str, description: str, body: str, depth: int, help_key: str) -> str:
     up = "../" * depth
+    help_title, help_text = C.PAGE_HELP[help_key]
     return f"""<!doctype html>
 <html lang="de">
 <head>
@@ -71,11 +78,20 @@ def page(title: str, description: str, body: str, depth: int) -> str:
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <header class="masthead">
   <a class="brand" href="{up}index.html">{esc(C.SITE['title'])}</a>
-  <nav aria-label="Hauptnavigation">
-    <a href="{up}index.html#weg">Der Weg</a>
-    <a href="{up}index.html#projekte">Projekte</a>
-    <a href="{up}index.html#begriffe">Begriffe</a>
-  </nav>
+  <div class="masthead-actions">
+    <nav aria-label="Hauptnavigation">
+      <a href="{up}index.html#weg">Der Weg</a>
+      <a href="{up}index.html#projekte">Projekte</a>
+      <a href="{up}index.html#begriffe">Begriffe</a>
+    </nav>
+    <details class="page-help">
+      <summary aria-label="{esc(help_title)} öffnen oder schließen" aria-controls="seitenhilfe">?</summary>
+      <div class="page-help-panel" id="seitenhilfe" aria-labelledby="seitenhilfe-titel">
+        <h2 id="seitenhilfe-titel">{esc(help_title)}</h2>
+        <p>{t(help_text)}</p>
+      </div>
+    </details>
+  </div>
 </header>
 <main id="inhalt">
 {body}
@@ -207,6 +223,7 @@ def build_index() -> str:
         "Überblick über acht Open-Source-Projekte für nachvollziehbare, KI-gestützte Softwareentwicklung.",
         body,
         depth=0,
+        help_key="index",
     )
 
 
@@ -317,7 +334,13 @@ def build_project(p: dict) -> str:
   </nav>
 </article>
 """
-    return page(f"{p['name']}: {C.SITE['title']}", p["tagline"], body, depth=1)
+    return page(
+        f"{p['name']}: {C.SITE['title']}",
+        p["tagline"],
+        body,
+        depth=1,
+        help_key=p["slug"],
+    )
 
 
 # ---------------------------------------------------------------- Ausgabe

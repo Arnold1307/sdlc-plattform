@@ -7,7 +7,7 @@ lokale Pruefungen laufen ueber die vorhandenen Skripte und CI-Fixtures.
 
 ![SDLC-Kette und Plattformaufgaben](docs/overview.svg)
 
-**Einstieg:** [Einführung](INTRODUCTION.md) · [Architekturbild](docs/overview.svg) · [aktueller Projektstatus](PROJEKTSTATUS.md) · [SDLC-Kette](docs/sdlc-kette.md)
+**Einstieg:** [Einführung](INTRODUCTION.md) · [Architekturbild](docs/overview.svg) · [aktueller Projektstatus](PROJEKTSTATUS.md) · [SDLC-Kette](docs/sdlc-kette.md) · [Eigenständige Anwendungsprofile](docs/runtime-profile-matrix.md) · [UI-Design-Prüfung](docs/ui-design-audit.md)
 
 > Die folgende Arbeitsbereichstabelle ist ein historischer Arbeitsstand. Für neuere lokale Befunde und offene Abnahmen gilt der datierte [Projektstatus](PROJEKTSTATUS.md); Zielbilder sind keine Zusage eines produktiven Betriebs.
 
