@@ -29,3 +29,9 @@ Pläne nicht mit aktueller Abnahme gleichsetzen.
 Dieses Repository ist Dokumentation und Workflow-Skripte, keine interaktive
 Produktanwendung. Testkonten und Login-Screenshots sind nicht anwendbar;
 Details zu lokalen Prüfungen: [docs/local-demo.md](docs/local-demo.md).
+
+## Engineering-Leitfaden und Agenten
+
+- [Engineering- und Spezifikationsleitfaden](docs/engineering-guide.md)
+- [Agent-Anweisungen](AGENTS.md)
+- [Skills](.agents/skills/) und [Agents](.agents/agents/)

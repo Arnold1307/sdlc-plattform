@@ -97,3 +97,9 @@ Phase 3 (Ausbau)
 - **Specs** beschreiben Problem, Ziel, Anforderungen (`A-n`), Akzeptanzkriterien (`AK-n`, Gegeben/Wenn/Dann), Nicht-Ziele und Risiken.
 - **Aufgaben** sind so geschnitten, dass jede eine eigene Prüfung und einen eigenen Commit hat. WS-01 ist als ausführbarer TDD-Plan ausgearbeitet, weil es als Erstes läuft und alle anderen davon abhängen. Für die übrigen Arbeitsbereiche gilt: **Vor dem Start wird die Aufgabenliste mit dem Skill `superpowers:writing-plans` zu einem TDD-Plan verfeinert**, weil Dateipfade und Signaturen erst nach den vorherigen Arbeitsbereichen feststehen.
 - Befunde aus dem Code, auf denen die Specs aufbauen, stehen im Abschnitt „Ausgangslage“ jeder Spec.
+
+## Engineering-Leitfaden und Agenten
+
+- [Engineering- und Spezifikationsleitfaden](docs/engineering-guide.md)
+- [Agent-Anweisungen](AGENTS.md)
+- [Skills](.agents/skills/) und [Agents](.agents/agents/)
