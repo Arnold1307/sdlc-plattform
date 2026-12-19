@@ -17,6 +17,64 @@ SITE = {
     "author": "Arnold Krieger",
 }
 
+PAGE_HELP = {
+    "index": (
+        "Hilfe zur Übersicht",
+        "Folge oben den fünf Stationen, um den Weg einer Anforderung kennenzulernen. "
+        "Darunter findest du die Projekte nach Aufgabe geordnet und ein Beispiel vom Anfang bis zum Ende. "
+        "Die Begriffe am Seitenende erklären Fachwörter. Ein Status beschreibt den dokumentierten Stand, "
+        "nicht automatisch einen produktiven Betrieb.",
+    ),
+    "speclab": (
+        "Hilfe zu SpecLab",
+        "SpecLab hilft dabei, einen Wunsch zu klären, bevor jemand ihn umsetzt. "
+        "Lies zuerst, für wen das Werkzeug gedacht ist und welches Problem es löst. "
+        "Die Abschnitte darunter zeigen seine Fähigkeiten, Übergaben und Grenzen.",
+    ),
+    "actor": (
+        "Hilfe zu ACTOR",
+        "ACTOR hilft einem Entwicklungsteam, Aufgaben und KI-Agenten in einem Ablauf zu koordinieren. "
+        "Die Seite erklärt, wie eine freigegebene Spezifikation ins Board kommt und wie daraus geprüfter Code wird. "
+        "Achte besonders auf die beschriebenen menschlichen Freigaben.",
+    ),
+    "pruefstand": (
+        "Hilfe zu Prüfstand",
+        "Prüfstand untersucht Code-Änderungen und meldet belegte Risiken, statt den Code selbst zu verändern. "
+        "Hier kannst du nachlesen, was geprüft wird und wann eine KI-Prüfung überhaupt erlaubt ist. "
+        "Die Seite beschreibt ein Prüfwerkzeug, keine grafische Anwendung.",
+    ),
+    "company-brain": (
+        "Hilfe zu company-brain",
+        "company-brain hält Projektwissen fest und hilft, Abweichungen zwischen Dokumentation und Code zu finden. "
+        "Die Abschnitte erklären, welche Informationen es aufnimmt und wie es Wissen an andere Werkzeuge weitergibt. "
+        "Der angezeigte Status ist lokal geprüft und keine allgemeine Betriebszusage.",
+    ),
+    "company-mcp": (
+        "Hilfe zu company-mcp",
+        "company-mcp stellt geprüfte Regeln und KI-Funktionen bereit und sammelt Ereignisse für einen Nachweis. "
+        "Nutze die Abschnitte zu Fähigkeiten und Übergaben, um zu sehen, wo es in der Kette hilft. "
+        "Die Seite unterscheidet den lokalen Stand von einer produktiven Freigabe.",
+    ),
+    "ai-learning": (
+        "Hilfe zu ai-learning",
+        "ai-learning macht aus Texten und freigegebenen Spezifikationen kurze Lerneinheiten. "
+        "Die Seite zeigt, welche Lernformate entstehen und was Lernende damit tun können. "
+        "Einige Medien benötigen externe KI-Dienste; die Grenzen stehen am Seitenende.",
+    ),
+    "sdlc-contracts": (
+        "Hilfe zu sdlc-contracts",
+        "sdlc-contracts legt gemeinsame Datenformate fest, damit die Werkzeuge Informationen zuverlässig austauschen. "
+        "Hier findest du die Formate, Bibliotheken und Prüfwerkzeuge, die andere Projekte verwenden. "
+        "Das Paket ist eine technische Grundlage, keine eigenständige Nutzeranwendung.",
+    ),
+    "sdlc-plattform": (
+        "Hilfe zu sdlc-plattform",
+        "sdlc-plattform beschreibt den Gesamtplan und enthält lokale Prüfwerkzeuge für den Ablauf zwischen Projekten. "
+        "Diese Detailseite stellt vor allem Specs, Entscheidungen und den Golden Path vor. "
+        "Sie ist keine interaktive Produktanwendung; die Übersichtsseite selbst ist statisch.",
+    ),
+}
+
 # Die vier Ketten plus Klammer. Farben stehen in assets/style.css (--chain-<id>).
 CHAINS = [
     {
