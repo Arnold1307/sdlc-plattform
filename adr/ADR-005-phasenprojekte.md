@@ -4,7 +4,7 @@ Status: Zurückgestellt · 13.12.2026 · Spec: [`docs/sdlc-kette.md`](../docs/sd
 
 ## Nachtrag 13.12.2026: zurückgestellt
 
-Die zehn Phasenprojekte werden nicht gebaut. Für CI, Security, SLOs und Incidents gibt es fertige Werkzeuge, und für keinen der zehn Bausteine ist ein Nutzer belegt. Gebaut wird stattdessen ein einzelnes Werkzeug für den Release-Nachweis (lokales Repo `nachweis`), das vorhandene Werkzeuge ausliest. Die Specs bleiben als Ideensammlung liegen. Wiederaufnahme nur einzeln und mit einem belegten Bedarf.
+Die zehn Phasenprojekte werden nicht gebaut. Für CI, Security, SLOs und Incidents gibt es fertige Werkzeuge, und für keinen der zehn Bausteine ist ein Nutzer belegt. Gebaut wird stattdessen ein einzelnes Werkzeug für den Release-Nachweis (lokales Repo `ReleaseProof`), das vorhandene Werkzeuge ausliest. Die Specs bleiben als Ideensammlung liegen. Wiederaufnahme nur einzeln und mit einem belegten Bedarf.
 
 ## Kontext
 

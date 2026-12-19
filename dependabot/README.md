@@ -12,7 +12,7 @@ der vorhandenen Manifeste und Dockerfiles für alle Code-Repositories angelegt.
 
 ## Abgedeckte Repositories
 
-`ACTOR`, `ai-learning`, `company-brain`, `company-mcp`, `nachweis`, `Pipeline`, `SpecLab`,
+`ACTOR`, `ai-learning`, `company-brain`, `company-mcp`, `ReleaseProof`, `Pipeline`, `SpecLab`,
 `sdlc-contracts` und `sdlc-plattform`. Die Pfade in jeder Datei entsprechen den lokalen
 Manifests; Docker-Einträge zeigen auf Verzeichnisse mit Dockerfiles.
 

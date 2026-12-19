@@ -9,7 +9,7 @@ Repo-Links stehen nur hier (Feld "repo"). Werden Repos umbenannt, reicht eine Ä
 SITE = {
     "title": "SDLC-Werkzeugkette",
     "lead": (
-        "Acht Open-Source-Projekte, die zusammen eine Frage beantworten: "
+        "Neun Open-Source-Projekte, die zusammen eine Frage beantworten: "
         "Wie lässt sich Software, an der KI mitschreibt, so bauen, dass man jede Änderung "
         "bis zur ursprünglichen Anforderung zurückverfolgen kann?"
     ),
@@ -66,6 +66,12 @@ PAGE_HELP = {
         "sdlc-contracts legt gemeinsame Datenformate fest, damit die Werkzeuge Informationen zuverlässig austauschen. "
         "Hier findest du die Formate, Bibliotheken und Prüfwerkzeuge, die andere Projekte verwenden. "
         "Das Paket ist eine technische Grundlage, keine eigenständige Nutzeranwendung.",
+    ),
+    "releaseproof": (
+        "Hilfe zu ReleaseProof",
+        "ReleaseProof erstellt eigenständige Release-Belege und Lückenberichte aus vorhandenen Repository-Daten. "
+        "Die Seite erklärt, welche Quellen und Freigaben einfließen und was Signaturen tatsächlich belegen. "
+        "Ein Bericht ist kein Qualitäts- oder Sicherheitsurteil.",
     ),
     "sdlc-plattform": (
         "Hilfe zu sdlc-plattform",
@@ -412,6 +418,7 @@ PROJECTS = [
             ("speclab", "Format und Parser für die Spec."),
             ("actor", "Parser für Import und Ereignisse."),
             ("pruefstand", "Python-Parser für den Spec-Abgleich."),
+            ("releaseproof", "Erzeugt Release-Belege im Format `sdlc-evidence/v1`."),
             ("company-mcp", "Schemas für Ereignisse und Nachweise."),
             ("ai-learning", "Parser für den Spec-Import."),
         ],
@@ -425,6 +432,40 @@ PROJECTS = [
     },
     # ------------------------------------------------------------------ sdlc-plattform
     {
+        "slug": "releaseproof",
+        "name": "ReleaseProof",
+        "folder": "ReleaseProof",
+        "repo": "https://github.com/Arnold1307/ReleaseProof",
+        "chain": "klammer",
+        "tagline": "Belegt, wie ein Release entstanden ist – mit nachvollziehbarer Herkunft und klaren Grenzen.",
+        "intro": "ReleaseProof ist ein Python-CLI, eine GitHub Action und ein GitLab-Job. Es liest vorhandene Anforderungen, Änderungen, Reviews, Testbelege, KI-Herkunft, Kosten und optionale SBOMs aus und erstellt daraus Lückenberichte oder Release-Pakete.",
+        "problem": "Release-Informationen liegen oft verteilt in Git, Specs, Reviews und CI. ReleaseProof verbindet diese Quellen, ohne eine neue Plattform oder einen zusätzlichen Dienst vorauszusetzen.",
+        "audience": ["Release-Manager", "Entwicklungsteams ohne zentrale Release-Plattform", "Auditoren, die Release-Belege prüfen"],
+        "example": "Ein Team startet `releaseproof gaps` im Repository. Der Bericht weist fehlende Anforderungen oder Freigaben als Lücken aus. Für ein Release erstellt `releaseproof release` ein versioniertes Paket, dessen Integrität offline geprüft werden kann.",
+        "capabilities": [
+            ("Lückenbericht", "`gaps` markiert fehlende Anforderungen, Freigaben oder Testbelege, statt sie als erfüllt anzunehmen."),
+            ("Release-Paket", "`release` erstellt `sdlc-evidence/v1` aus den verfügbaren Quellen."),
+            ("Offline-Prüfung", "`verify` prüft Hashes, Verkettung und optional die SSH-Signatur."),
+            ("Schwachstellenbezug", "`affected` findet gespeicherte Releases, die eine betroffene SBOM-Komponente enthalten."),
+            ("KI-Herkunft und Kosten", "Optionale Quellen ergänzen Herkunftsangaben und gemessene Token-Kosten; Kosten sind keine Qualitätsbewertung."),
+            ("GitHub Action und GitLab-CI", "Das Werkzeug läuft im bestehenden CI des Ziel-Repositories, ohne einen eigenen Dienst zu benötigen."),
+        ],
+        "inputs": [
+            ("sdlc-contracts", "Release-Schema `sdlc-evidence/v1` und Spec-Format `factory-spec/v1`."),
+        ],
+        "outputs": [
+            ("sdlc-contracts", "Release-Belege im Format `sdlc-evidence/v1`."),
+        ],
+        "stack": ["Python 3.11+", "Git", "SQLite für Release-Verkettung", "GitHub Action und GitLab-CI"],
+        "architecture": "Ein kleines Python-Paket liest lokale Git-Historie und optionale Forge-/CI-Daten. Das CLI und die CI-Integrationen schreiben maschinenlesbare Belege; SQLite hält die Kette zwischen Läufen. Das Signaturnamespace `nachweis` bleibt für die Verifikation älterer Bundles stabil.",
+        "quickstart": "python -m pip install .\nreleaseproof gaps --repo . --since 2026-12-01 --out out",
+        "quickstart_note": "Voraussetzungen: Python 3.11 oder neuer und Git. Forge-Abfragen brauchen den passenden Token. Ohne Signatur belegt ein Paket Integrität, nicht Herkunft.",
+        "status": "prototyp",
+        "status_text": "Früher Prototyp mit grüner lokaler Testsuite und synthetischer Demo; noch kein externer Pilot.",
+        "limits": ["Fehlende KI-Herkunft bleibt unbekannt.", "Kosten aus lokalen Claude-Code-Protokollen sind Listenpreise, keine Abrechnung.", "Ein signiertes Paket belegt Herkunft nur relativ zu einem vertrauten Schlüssel."],
+    },
+    # ------------------------------------------------------------------ sdlc-plattform
+    {
         "slug": "sdlc-plattform",
         "name": "sdlc-plattform",
         "folder": "sdlc-plattform",
@@ -432,7 +473,7 @@ PROJECTS = [
         "chain": "klammer",
         "tagline": "Der Plan über allem und der Beweis, dass die Kette von Anfang bis Ende funktioniert.",
         "intro": "sdlc-plattform enthält keine eigene Anwendung, sondern das, was zwischen den Projekten liegt: Specs für 23 Arbeitsbereiche, Architekturentscheidungen, einen Ende-zu-Ende-Lauf durch alle Werkzeuge (den Golden Path) und einen lokalen Stack, mit dem man Spuren, Metriken und Logs aller Dienste sieht.",
-        "problem": "Acht einzelne Projekte ergeben noch keine Werkzeugkette. Jemand muss festhalten, wer wofür zuständig ist, in welcher Reihenfolge gebaut wird, und regelmäßig beweisen, dass eine Spec wirklich von SpecLab bis zum Nachweis durchläuft. Genau das leistet dieses Repo.",
+        "problem": "Neun einzelne Projekte ergeben noch keine Werkzeugkette. Jemand muss festhalten, wer wofür zuständig ist, in welcher Reihenfolge gebaut wird, und regelmäßig beweisen, dass eine Spec wirklich von SpecLab bis zum Nachweis durchläuft. Genau das leistet dieses Repo.",
         "audience": ["Alle, die das Gesamtbild verstehen wollen", "Architektur und Plattform-Team", "Betrieb und Bereitschaft"],
         "example": "Der Golden Path startet SpecLab, ACTOR und company-brain in Containern und spielt die Stornierungs-Spec durch: Freigabe, Import, Diff, Prüfung, Review-Rückkanal, Merge, Wiki-Seite, Release. Im Tracing-Dashboard sieht man den Weg als eine zusammenhängende Spur über alle Dienste.",
         "capabilities": [

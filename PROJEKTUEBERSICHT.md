@@ -9,20 +9,20 @@
 
 > **Statushinweis 16.12.2026 (führend, Abgleich aller 19 SDLC-Repos):**
 > - **Git-Stand (historischer Snapshot):** Alle 19 Repos unter `C:\Develop\SDLC` standen bei dieser Prüfung auf `main`, hatten keine lokalen Änderungen und stimmten mit GitHub überein. Das ist nicht der aktuelle lokale Stand; siehe Arbeitsstand 18.12. oben.
-> - **Bestand:** 9 aktive Projekte mit Code (neu im Katalog unten: `nachweis`) und 10 Phasenprojekte, die nur README und Specs enthalten (ADR-005, zurückgestellt).
-> - **CI grün auf dem aktuellen Commit:** ACTOR `9c7df4e`, SpecLab `3989933`, company-brain `d782f3a` (Workflow `CI`), nachweis `4be8508`, sdlc-contracts `f705dbc`.
+> - **Bestand:** 9 aktive Projekte mit Code (neu im Katalog unten: `ReleaseProof`) und 10 Phasenprojekte, die nur README und Specs enthalten (ADR-005, zurückgestellt).
+> - **CI grün auf dem damaligen Commit:** ACTOR `9c7df4e`, SpecLab `3989933`, company-brain `d782f3a` (Workflow `CI`), ReleaseProof `4be8508`, sdlc-contracts `f705dbc`.
 > - **CI rot:** `golden-path` in sdlc-plattform (`87b4bd0`), weil das Secret `GH_MULTI_REPO_TOKEN` fehlt. `Mutation` in company-brain (`d782f3a`, 14.12.), weil `SourceTableTest` im PIT-Lauf mit zwei Tests schon ohne Mutation fehlschlägt.
 > - **CI ohne Beleg für den aktuellen Commit:** company-mcp (letzter grüner Lauf `0a50592`, nicht `98f60c7`), ai-learning (kein Lauf auf `main`, letzter grüner PR-Lauf 11.12.) und Prüfstand (auf `main` nur Dependabot-Läufe).
 > - **Vertragsversionen (historischer Snapshot):** Diese Prüfung hielt ai-learning noch auf 2.1.0 und die Prüfstand-CI auf 2.0.0 fest. Die Pins wurden seither auf 2.2.0 angehoben; siehe Arbeitsstand 18.12.
 > - **Pontix:** `pons` ist auf GitHub archiviert, `veritas` leitet dorthin weiter. Der Punkt ist erledigt. Die lokale Sicherung `C:\Develop\_archiv` existiert nicht mehr.
 > - **Nicht neu ausgeführt:** Testsuiten. Die Testzahlen unten tragen das Datum ihrer letzten Messung.
 
-> **Statushinweis 14.12.2026 (historisch — CI grün, Branches bereinigt, `nachweis` veröffentlicht):**
-> - **Branches & PRs bereinigt (13./14.12.2026):** Alle SDLC- und Portfolio-Repos synchron auf `main`, Dependabot-Updates gemergt, `drive-to-company` PR #11 gemäß Java-25-LTS-Regel geschlossen; `blog` von ungenutztem `data-init` bereinigt und Freeze-Regel auf `nachweis` (3 bezahlte Piloten) umgestellt.
+> **Statushinweis 14.12.2026 (historisch — CI grün, Branches bereinigt, ReleaseProof veröffentlicht):**
+> - **Branches & PRs bereinigt (13./14.12.2026):** Alle SDLC- und Portfolio-Repos synchron auf `main`, Dependabot-Updates gemergt, `drive-to-company` PR #11 gemäß Java-25-LTS-Regel geschlossen; `blog` von ungenutztem `data-init` bereinigt und Freeze-Regel auf ReleaseProof (3 bezahlte Piloten) umgestellt.
 > - **`SpecLab` CI-Blocker behoben (`5dbacb0`):** `feat/ws25-teil-a-approved-by` gemergt, `de.sdlc:sdlc-contracts:2.2.0` nach `backend/libs/maven-repo` vendoriert (kein `CONTRACTS_READ_TOKEN` nötig). GitHub Actions CI (`49233446840`) komplett grün (`backend` 779 Tests, `maven-security`, `frontend` 238 Tests, `e2e`, `docker`).
 > - **`ACTOR` CI behoben (`9a8de2f`):** `POST /api/v1/tasks` ordnet `sprintId` zu und prüft Teammitgliedschaft (`TeamSecurity.canAccessSprint`). GitHub Actions CI (`49233271974`) komplett grün (Frontend, Backend inkl. Testcontainers-ITs, Docker Build).
 > - **`company-brain` CI behoben (`d782f3a`):** OS-Upgrade im Runtime-Dockerfile schließt `CVE-2026-136270` (`glibc`). GitHub Actions CI (`49233304947`) komplett grün (`image-scan` 0 HIGH/CRITICAL).
-> - **`nachweis` veröffentlicht (`Arnold1307/nachweis`, privat, `2ec8575`):** Eigenständiges Python-CLI & Composite GitHub Action für Lückenbericht und `sdlc-evidence/v1`-Release-Nachweis; GitHub Actions CI (`49233734069`) grün (`test` 42/42 + Demo, `action-smoke`).
+> - **ReleaseProof veröffentlicht (damaliger Repository-Name `nachweis`, privat, `2ec8575`):** Eigenständiges Python-CLI & Composite GitHub Action für Lückenbericht und `sdlc-evidence/v1`-Release-Nachweis; GitHub Actions CI (`49233734069`) grün (`test` 42/42 + Demo, `action-smoke`).
 > - **ADR-005 (10 Phasenprojekte):** Weiterhin zurückgestellt.
 > - **Offen in CI:** `sdlc-plattform` `golden-path.yml` braucht ein feingranulares Read-Only-PAT im Repo-Secret `GH_MULTI_REPO_TOKEN`.
 
@@ -202,7 +202,7 @@ Die Portfolio-Struktur bildet **drei Ketten und eine Klammer**:
 | **Wissens-Kette** | **company-brain** *(konsolidiert aus Alt-Wiki, company-brain, contextchat)* | Wissen aus Code (`wiki`, `docgen`) und Fachdoku (Vault) wird unter `AccessScope` lesbar für Menschen, Agenten (`POST /mcp`) und Prüfung; Abweichungen (`drift`), Merge-Request-Prüfung (`POST /api/reviews/merge-request`), Wissens-Chat (Context-Ring, Zirkel, Uploads) und Agenten in einer Plattform. |
 | **Regel- und Modell-Kette** | **company-mcp** *(konsolidiert mit `company-skill-path` und `KANON`)* | Regeln werden vorgeschlagen, als Skill freigegeben und über MCP ausgeliefert; Modelle laufen über ein Gateway mit Budget und Ledger. |
 | **Befähigung** | ai-learning | Freigegebene Specs und Incident-Lehren werden Lerneinheiten. |
-| **Klammer** | sdlc-contracts, sdlc-plattform, nachweis, Portcullis *(Entwurf)*, Tidemark *(Entwurf)* | Gemeinsame Formate und Ereignisse; Specs, Golden Path, Kettendokument, Katalog und Übersichtsseite (`site/`) für alle; Release-Nachweis ohne Plattform (nachweis); Identität und Zugang (Portcullis); Wirkungsmessung (Tidemark). Observability, Deploy und Sicherheits-Workflows wandern an Sentinel, Slipway und Aegis. |
+| **Klammer** | sdlc-contracts, sdlc-plattform, ReleaseProof, Portcullis *(Entwurf)*, Tidemark *(Entwurf)* | Gemeinsame Formate und Ereignisse; Specs, Golden Path, Kettendokument, Katalog und Übersichtsseite (`site/`) für alle; Release-Nachweis ohne Plattform (ReleaseProof); Identität und Zugang (Portcullis); Wirkungsmessung (Tidemark). Observability, Deploy und Sicherheits-Workflows wandern an Sentinel, Slipway und Aegis. |
 
 Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprechen die Projekte keine gemeinsame Sprache, ohne `sdlc-plattform` gibt es keinen geprüften Ende-zu-Ende-Lauf.
 
@@ -225,7 +225,7 @@ Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprec
 | *(archiviert)* **KANON** | — | *Aufgegangen in `company-mcp` (`governance`, `org`, `ai`): Prüfkette, Vier-Augen-Freigabe, Releases, Kill-Switch* | *(Archiviert – siehe `company-mcp`)* | Spring Boot 4.1, React 19 | archiviert (16.11.), lokal entfernt (18.11.) |
 | **company-mcp** | `company-mcp` | Auslieferung (MCP), KI-Gateway `/llm/v1`, Ledger, Budget, Ereignisspeicher, Nachweis (Builder, JSON/HTML/PDF, Revisionen) und Alertmanager-Webhook | MCP-Server mit Katalog für Tools, Prompts, Resources pro Mandant/Projekt/Person | Java 25, Spring Boot 4.2, Angular 22 | Backend 599 (13.12., 0 Fehler) |
 | **ai-learning** | `ai-learning` | Freigegebene Specs und Lehren → Lerneinheiten | Microlearning aus einer Quelle (Video, Text, Fragenbank) | Java 25, Spring Boot 4.2, Angular 22 | Backend 1302 (13.12., 20 übersprungen) |
-| **nachweis** | `nachweis` | Eigenständiger Release-Nachweis (`sdlc-evidence/v1`) und Lückenbericht: Anforderung, Freigabe, KI-Herkunft und Kosten je Release | CLI, GitHub Action und GitLab-Job für fremde Repos, ohne die übrige Plattform | Python 3.11+, ohne Laufzeitabhängigkeiten | 42 (14.12., CI grün) |
+| **ReleaseProof** | `ReleaseProof` | Eigenständiger Release-Nachweis (`sdlc-evidence/v1`) und Lückenbericht: Anforderung, Freigabe, KI-Herkunft und Kosten je Release | CLI, GitHub Action und GitLab-Job für fremde Repos, ohne die übrige Plattform | Python 3.11+, ohne Laufzeitabhängigkeiten | 43 (19.12., lokal) |
 
 **Namen der Phasenprojekte (umbenannt 12.12.2026).** Englische Bildnamen statt deutscher Arbeitstitel; die GitHub-Repos und Ordner sind umbenannt (GitHub leitet alte Adressen weiter).
 
@@ -397,7 +397,7 @@ Stand 18.12.2026. „Führend“ ist das Projekt, das die Phase besitzt. Lodesta
 | 6 | Testausführung, Testdaten, Umgebungen | **Crucible** *(Entwurf)* | `test-stages.yml`, Flaky-/PII-Skripte, Sender `test.completed` (nicht ausgeführt) | **Dateien angelegt** (Specs vorhanden, ex WS-21) | Crucible M1: vier Stufen in zwei Repos, Kriterien-Belege, Quarantäne-Datei |
 | 7 | Sicherheit und Lieferkette | **Aegis** *(Entwurf)* | `security.yml`, Dependabot-Vorlage (nicht eingebunden); Prüfstand-Lizenzprüfung | **Dateien angelegt** (Specs vorhanden, ex WS-12) | Aegis M1: `aegis scan` + Richtlinie v1 inkl. Lizenzregeln; M2 OpenVEX und Dependency-Track |
 | 8 | Auslieferung und Umgebungen | **Slipway** *(Entwurf)* | `deploy.yml`, `deploy/environments`, Release-/Rollback-Sender, Probevorlage; kein echter Deploy | **teilweise** (Specs vorhanden, ex WS-22) | Slipway M1: Umgebungsdateien mit Digest, Deploy-Richtlinie, Compose-over-SSH; erster echter `release.deployed` |
-| 9 | Release-Nachweis | company-mcp; `nachweis` für Repos ohne Plattform | Ereignisspeicher, Builder, PDF, Revisionen, Auto-Build; CLI und GitHub Action `nachweis` | **gut** | neue Lückencodes (`DESIGN_NOT_APPROVED`, `PROVENANCE_MISSING`, `SECURITY_GATE_FAILED`, `EXCEPTION_EXPIRED`, `DEPLOYED_WITHOUT_GATE3`); realer Staging-Nachweis |
+| 9 | Release-Nachweis | company-mcp; ReleaseProof für Repos ohne Plattform | Ereignisspeicher, Builder, PDF, Revisionen, Auto-Build; CLI und GitHub Action `releaseproof` | **gut** | neue Lückencodes (`DESIGN_NOT_APPROVED`, `PROVENANCE_MISSING`, `SECURITY_GATE_FAILED`, `EXCEPTION_EXPIRED`, `DEPLOYED_WITHOUT_GATE3`); realer Staging-Nachweis |
 | 10 | Betrieb, Alarmierung, Bereitschaft | **Sentinel** *(Entwurf)* | `observability/` lokal: SLOs, Burn-Rate-Regeln, Dashboards, Runbooks, Alertmanager → company-mcp | **lokal nachgewiesen** (Specs vorhanden, ex WS-23) | Sentinel M1: Übernahme `observability/`, Sloth-Format; Bereitschaftsplan, Router an Phoenix |
 | 11 | Incident und Lernen | **Phoenix** *(Entwurf)* | **Rückkanal in company-mcp gebaut:** `POST /api/v1/incidents/closed`, Regelvorschlag, Spec-Kandidaten, Weiterleitung ai-learning/SpecLab; keine Incident-Führung, keine Quelle | **Empfänger da, Quelle fehlt** (Specs vorhanden, ex WS-10) | Phoenix M1: Incident-Lebenszyklus, Zeitleiste; M3: Übergabe an den vorhandenen Empfänger |
 | 12 | Wirkung messen | **Tidemark** *(Entwurf)* | company-mcp `GET /api/v1/metrics/dora` (3 DORA-Kennzahlen, getestet) | **teilweise** (Specs vorhanden, ex WS-07) | WS-24 Feed; Tidemark M1 mit Gleichstandstest, danach DORA-Endpunkt abkündigen |
@@ -478,10 +478,10 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 - **Stand 16.12.:** Java 25 und Spring Boot 4.2.0, Migrationen bis V46.
 - **Erledigt 16.12.:** Umstieg auf `sdlc-contracts` 2.2.0 in Maven-Profil, CI, Release und Doku (siehe `ai-learning/CHANGELOG.md`). Ein aktueller GitHub-CI-Lauf auf `main` wurde am 18.12. nicht live abgefragt.
 
-### nachweis
-- **Allein:** Python-CLI und GitHub Action. `gaps` meldet Änderungen ohne Anforderung, Freigabe oder Testbeleg, `release` baut den Nachweis, `verify` prüft ihn, `affected` findet betroffene Releases zu einer Schwachstelle.
+### ReleaseProof
+- **Allein:** Python-CLI (`releaseproof`) und GitHub Action. `gaps` meldet Änderungen ohne Anforderung, Freigabe oder Testbeleg, `release` baut den Nachweis, `verify` prüft ihn, `affected` findet betroffene Releases zu einer Schwachstelle.
 - **Im Verbund:** Erzeugt `sdlc-evidence/v1` auch für Repos ohne company-mcp; liest unter anderem `factory-spec/v1` aus SpecLab. Sendet und empfängt keine Ereignisse.
-- **Stand:** Früher Prototyp (Version 0.1.0), privates Repo `Arnold1307/nachweis`, 42 Tests, CI grün (`4be8508`).
+- **Stand:** Früher Prototyp (Version 0.1.0), privates Repo `Arnold1307/ReleaseProof` (zuvor `nachweis`), 43 lokale Tests (19.12.); CI-Lauf auf dem umbenannten Repository steht noch aus.
 - **Offen:** Kein externer Pilot; Owner im Katalog nicht benannt.
 
 

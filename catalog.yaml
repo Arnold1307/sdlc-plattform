@@ -517,14 +517,14 @@ projekte:
     runbook: ""
     dashboard: ""
 
-  nachweis:
-    name: "nachweis"
-    ordner: "nachweis"
+  releaseproof:
+    name: "ReleaseProof"
+    ordner: "ReleaseProof"
     rolle_in_kette: "klammer"
     stack:
       - "Python 3.11+"
     # Eigenstaendiger Release-Nachweis (sdlc-evidence/v1) und Lueckenbericht als CLI / GitHub Action / GitLab-Job.
-    repo_remote: "https://github.com/Arnold1307/nachweis.git"
+    repo_remote: "https://github.com/Arnold1307/ReleaseProof.git"
     vertraege:
       - "sdlc-evidence/v1"
     produziert_ereignisse: []

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReleaseProof: SDLC-Werkzeugkette</title>
+<meta name="description" content="Belegt, wie ein Release entstanden ist – mit nachvollziehbarer Herkunft und klaren Grenzen.">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="masthead">
+  <a class="brand" href="../index.html">SDLC-Werkzeugkette</a>
+  <div class="masthead-actions">
+    <nav aria-label="Hauptnavigation">
+      <a href="../index.html#weg">Der Weg</a>
+      <a href="../index.html#projekte">Projekte</a>
+      <a href="../index.html#begriffe">Begriffe</a>
+    </nav>
+    <details class="page-help">
+      <summary aria-label="Hilfe zu ReleaseProof öffnen oder schließen" aria-controls="seitenhilfe">?</summary>
+      <div class="page-help-panel" id="seitenhilfe" aria-labelledby="seitenhilfe-titel">
+        <h2 id="seitenhilfe-titel">Hilfe zu ReleaseProof</h2>
+        <p>ReleaseProof erstellt eigenständige Release-Belege und Lückenberichte aus vorhandenen Repository-Daten. Die Seite erklärt, welche Quellen und Freigaben einfließen und was Signaturen tatsächlich belegen. Ein Bericht ist kein Qualitäts- oder Sicherheitsurteil.</p>
+      </div>
+    </details>
+  </div>
+</header>
+<main id="inhalt">
+
+<article class="detail chain-klammer">
+  <header class="detail-head">
+    <p class="crumbs"><a href="../index.html#projekte">Alle Projekte</a> <span aria-hidden="true">/</span> <a href="../index.html#kette-klammer">Klammer</a></p>
+    <h1>ReleaseProof</h1>
+    <p class="lead">Belegt, wie ein Release entstanden ist – mit nachvollziehbarer Herkunft und klaren Grenzen.</p>
+    <p class="head-actions">
+      <a class="button" href="https://github.com/Arnold1307/ReleaseProof">Code auf GitHub ansehen</a>
+      <span class="status status-prototyp">Technikprototyp</span>
+    </p>
+  </header>
+
+  <nav class="mini-route" aria-label="Wo das Projekt im Ablauf steht">
+    <ol class="route" aria-label="Der Weg einer Anforderung">
+    <li class="station">
+      <span class="station-no" aria-hidden="true">1</span>
+      <span class="station-step">Anforderung klären</span>
+      <a class="station-name" href="../projekte/speclab.html">SpecLab</a>
+      
+      <p class="station-text">Aus einem Wunsch wird eine geprüfte, freigegebene Spezifikation.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">2</span>
+      <span class="station-step">Umsetzen</span>
+      <a class="station-name" href="../projekte/actor.html">ACTOR</a>
+      
+      <p class="station-text">KI-Agenten und Menschen setzen die Spec in Aufgaben und Code um.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">3</span>
+      <span class="station-step">Prüfen</span>
+      <a class="station-name" href="../projekte/pruefstand.html">Prüfstand</a>
+      
+      <p class="station-text">Jede Code-Änderung wird gegen Spec, Regeln und Geheimnisse geprüft.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">4</span>
+      <span class="station-step">Wissen festhalten</span>
+      <a class="station-name" href="../projekte/company-brain.html">company-brain</a>
+      
+      <p class="station-text">Was sich geändert hat, landet im Projektwissen, mit Verweis auf die Spec.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">5</span>
+      <span class="station-step">Belegen</span>
+      <a class="station-name" href="../projekte/company-mcp.html">company-mcp</a>
+      
+      <p class="station-text">Am Ende steht ein Nachweis: welche Spec, welches Modell, welche Kosten, wer freigegeben hat.</p>
+    </li>
+  </ol>
+    <p class="support">Daneben: <a class="chip chain-lernen" href="../projekte/ai-learning.html">ai-learning</a> macht aus Specs Lerneinheiten. <a class="chip chain-klammer" href="../projekte/sdlc-contracts.html">sdlc-contracts</a> und <a class="chip chain-klammer" href="../projekte/sdlc-plattform.html">sdlc-plattform</a> halten alles zusammen.</p>
+  </nav>
+
+  <section class="layer layer-plain" aria-labelledby="einfach">
+    <h2 id="einfach">In einfachen Worten</h2>
+    <div class="plain-grid">
+      <div>
+        <h3>Was ist das?</h3>
+        <p>ReleaseProof ist ein Python-CLI, eine GitHub Action und ein GitLab-Job. Es liest vorhandene Anforderungen, Änderungen, Reviews, Testbelege, KI-Herkunft, Kosten und optionale SBOMs aus und erstellt daraus Lückenberichte oder Release-Pakete.</p>
+        <h3>Welches Problem löst es?</h3>
+        <p>Release-Informationen liegen oft verteilt in Git, Specs, Reviews und CI. ReleaseProof verbindet diese Quellen, ohne eine neue Plattform oder einen zusätzlichen Dienst vorauszusetzen.</p>
+      </div>
+      <aside>
+        <h3>Für wen?</h3>
+        <ul class="audience"><li>Release-Manager</li><li>Entwicklungsteams ohne zentrale Release-Plattform</li><li>Auditoren, die Release-Belege prüfen</li></ul>
+      </aside>
+    </div>
+    <figure class="example">
+      <figcaption>Ein Beispiel</figcaption>
+      <p>Ein Team startet <code>releaseproof gaps</code> im Repository. Der Bericht weist fehlende Anforderungen oder Freigaben als Lücken aus. Für ein Release erstellt <code>releaseproof release</code> ein versioniertes Paket, dessen Integrität offline geprüft werden kann.</p>
+    </figure>
+  </section>
+
+  <section class="layer" aria-labelledby="kann">
+    <h2 id="kann">Was es kann</h2>
+    <ul class="caps"><li><strong>Lückenbericht</strong> <code>gaps</code> markiert fehlende Anforderungen, Freigaben oder Testbelege, statt sie als erfüllt anzunehmen.</li><li><strong>Release-Paket</strong> <code>release</code> erstellt <code>sdlc-evidence/v1</code> aus den verfügbaren Quellen.</li><li><strong>Offline-Prüfung</strong> <code>verify</code> prüft Hashes, Verkettung und optional die SSH-Signatur.</li><li><strong>Schwachstellenbezug</strong> <code>affected</code> findet gespeicherte Releases, die eine betroffene SBOM-Komponente enthalten.</li><li><strong>KI-Herkunft und Kosten</strong> Optionale Quellen ergänzen Herkunftsangaben und gemessene Token-Kosten; Kosten sind keine Qualitätsbewertung.</li><li><strong>GitHub Action und GitLab-CI</strong> Das Werkzeug läuft im bestehenden CI des Ziel-Repositories, ohne einen eigenen Dienst zu benötigen.</li></ul>
+  </section>
+
+  <section class="layer" aria-labelledby="zusammen">
+    <h2 id="zusammen">Wie es mit den anderen zusammenspielt</h2>
+    <div class="io">
+      <div><h3>Bekommt von</h3><ul class="links"><li><a class="chip chain-klammer" href="sdlc-contracts.html">sdlc-contracts</a> Release-Schema <code>sdlc-evidence/v1</code> und Spec-Format <code>factory-spec/v1</code>.</li></ul></div>
+      <div><h3>Gibt weiter an</h3><ul class="links"><li><a class="chip chain-klammer" href="sdlc-contracts.html">sdlc-contracts</a> Release-Belege im Format <code>sdlc-evidence/v1</code>.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="layer layer-tech" aria-labelledby="technik">
+    <h2 id="technik">Für Entwicklerinnen und Entwickler</h2>
+    <p>Ein kleines Python-Paket liest lokale Git-Historie und optionale Forge-/CI-Daten. Das CLI und die CI-Integrationen schreiben maschinenlesbare Belege; SQLite hält die Kette zwischen Läufen. Das Signaturnamespace <code>nachweis</code> bleibt für die Verifikation älterer Bundles stabil.</p>
+    <div class="tech-grid">
+      <div>
+        <h3>Technik</h3>
+        <ul class="stack"><li>Python 3.11+</li><li>Git</li><li>SQLite für Release-Verkettung</li><li>GitHub Action und GitLab-CI</li></ul>
+      </div>
+      <div>
+        <h3>Schnellstart</h3>
+        <pre><code>python -m pip install .
+releaseproof gaps --repo . --since 2026-12-01 --out out</code></pre>
+        <p class="muted">Voraussetzungen: Python 3.11 oder neuer und Git. Forge-Abfragen brauchen den passenden Token. Ohne Signatur belegt ein Paket Integrität, nicht Herkunft.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="layer" aria-labelledby="stand">
+    <h2 id="stand">Stand und Grenzen</h2>
+    <p><span class="status status-prototyp">Technikprototyp</span> Früher Prototyp mit grüner lokaler Testsuite und synthetischer Demo; noch kein externer Pilot.</p>
+    <ul class="limits"><li>Fehlende KI-Herkunft bleibt unbekannt.</li><li>Kosten aus lokalen Claude-Code-Protokollen sind Listenpreise, keine Abrechnung.</li><li>Ein signiertes Paket belegt Herkunft nur relativ zu einem vertrauten Schlüssel.</li></ul>
+  </section>
+
+  <section class="repo-box" aria-labelledby="mitmachen">
+    <h2 id="mitmachen">Quellcode</h2>
+    <p>Der vollständige Code, die Dokumentation und die Tests liegen offen auf GitHub unter <a href="https://github.com/Arnold1307/ReleaseProof">Arnold1307/ReleaseProof</a>.</p>
+  </section>
+
+  <nav class="pager" aria-label="Weitere Projekte">
+    <a href="sdlc-contracts.html"><span>Vorheriges Projekt</span> sdlc-contracts</a>
+    <a href="sdlc-plattform.html"><span>Nächstes Projekt</span> sdlc-plattform</a>
+  </nav>
+</article>
+
+</main>
+<footer class="foot">
+  <p>Arnold Krieger. Stand Dezember 2026. Alle Projekte sind Open Source auf GitHub.</p>
+</footer>
+</body>
+</html>
