@@ -39,11 +39,25 @@ Kontrast: Fließtext erreicht mindestens 4,5:1 auf der Seitenfläche. Text auf S
 - Abstände im 8-pt-Raster (`--sp-1` = 8 px).
 - Schatten: `--shadow-sm`, `--shadow-md`, `--shadow-lg`, jeweils hell.
 
+## Seiten und Screens
+
+- **Layouts bleiben produktspezifisch:** Navigation, Seitenaufbau und Arbeitsabläufe werden nicht durch ein gemeinsames Template ersetzt. Gemeinsame Tokens und Komponenten sorgen für die visuelle Verbindung.
+- **Seitenhintergrund und Inhalt:** Seiten verwenden die Theme-Fläche; Inhalte erhalten eine klare, linksbündige Überschrift, optional eine kurze Einleitung und ausreichend Abstand zur Navigation.
+- **Hierarchie:** Eine H1 pro Hauptansicht, danach H2/H3 in Reihenfolge. Überschriften verwenden IBM Plex Sans und die gemeinsame Größenskala; Hilfstexte bleiben lesbar und kontrastreich.
+- **Flächen:** Karten, Dialoge und zusammengehörige Bereiche nutzen `--color-surface-1`, `--radius-lg` und dezente Rahmen oder Schatten. Nicht jede Inhaltsgruppe braucht eine zusätzliche Karte.
+- **Listen und Tabellen:** Zeilen sind klar getrennt, Spaltenüberschriften sichtbar und lange Inhalte auf kleinen Viewports horizontal bedienbar, ohne die gesamte Seite zu verbreitern.
+- **Responsive Verhalten:** Seitenränder und Spalten passen sich schmalen Viewports an. Navigation und Aktionen bleiben erreichbar; Inhalte verursachen keinen horizontalen Overflow auf Seitenebene.
+- **Dunkelmodus:** Bestehende Dunkelmodi bleiben erhalten. Komponenten beziehen Flächen, Text und Rahmen aus den jeweiligen Theme-Variablen, statt helle Farben fest einzutragen.
+
 ## Fokus und Barrierefreiheit
 
 - Sichtbarer Fokusring überall: 3 px, Farbe `--color-border-focus`.
 - Bewegung respektiert `prefers-reduced-motion`.
 - Fokusring: 3 px mit 2 px Abstand. Klick- und Tippflächen mindestens 40 px; Formulareingaben mindestens 44 px.
+
+## Screen-Prüfung
+
+Bei Änderungen an einer Hauptansicht mindestens einen breiten und einen schmalen Viewport prüfen. Die Prüfung umfasst Seiten-Overflow, Überschriftenhierarchie, Inhaltsabstände, Kontrast, Fokusführung und den vorhandenen Dunkelmodus. Eine Screenshot-Prüfung dokumentiert die Ansicht, ersetzt aber keine Tastatur- oder Kontrastprüfung.
 
 ## Namen je Projekt
 
@@ -74,6 +88,8 @@ Eine Abweichung ist ein Fehler, sofern sie hier nicht steht.
 
 ## Übernahme in den Projekten
 
+Alle Projekte behalten ihre vorhandene Seitenstruktur. Die folgenden Stände beschreiben die gemeinsame visuelle Basis und die projektspezifischen Prüfschritte; sie sind keine Vorgabe, Ansichten oder Arbeitsabläufe zu vereinheitlichen.
+
 | Projekt | Stand |
 |---|---|
 | ai-learning | Token-Werte hell, dunkle Overlays ersetzt. Formulareingaben mit kontrastreicher Feldkante, einheitlicher Höhe und Fokuszustand. Build und 421 Unit-Tests grün. Guard `e2e/design-tokens.spec.ts` (keine Hex-Werte außer `lesetext`). |
@@ -100,7 +116,7 @@ Der Guard wurde mit einem absichtlichen Verstoß geprüft und schlägt an. Eine 
 
 ## Offen
 
-- **Sichtprüfung:** Nach dem Login in ACTOR und company-brain fehlt eine Browser-Prüfung. Dafür braucht es Zugangsdaten für die lokale Instanz. Die Konten in den Seed-Dateien sind nur als Hashes hinterlegt.
+- **Sichtprüfung:** Die company-brain-Startansicht wurde in der lokalen Demo bei 1280 × 800 geprüft. Für ACTOR steht die authentifizierte Browser-Prüfung noch aus; die Konten in den Seed-Dateien liegen nur als Hashes vor.
 - **Namensangleichung:** Die Projekte haben unterschiedliche Variablennamen. Eine Vereinheitlichung wäre ein eigener Umbau und ist nicht geplant.
 
 ## Änderungen
