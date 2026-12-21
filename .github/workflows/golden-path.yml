@@ -24,7 +24,7 @@ jobs:
       SDLC_OTEL_ENABLED: "true"
     steps:
       - name: Checkout workspace root layout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: repo/sdlc-plattform
 
@@ -38,49 +38,49 @@ jobs:
           fi
 
       - name: Checkout SpecLab
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Arnold1307/SpecLab
           path: repo/SpecLab
           token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
 
       - name: Checkout ACTOR
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Arnold1307/ACTOR
           path: repo/ACTOR
           token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
 
       - name: Checkout company-brain
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Arnold1307/company-brain
           path: repo/company-brain
           token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
 
       - name: Checkout company-mcp
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Arnold1307/company-mcp
           path: repo/company-mcp
           token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
 
       - name: Checkout Pipeline (Pruefstand)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Arnold1307/Pruefstand
           path: repo/Pipeline
           token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
 
       - name: Checkout sdlc-contracts
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Arnold1307/sdlc-contracts
           path: repo/sdlc-contracts
           token: ${{ secrets.GH_MULTI_REPO_TOKEN || github.token }}
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -114,7 +114,7 @@ jobs:
 
       - name: Upload Laufprotokoll
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: golden-path-out
           path: repo/sdlc-plattform/golden-path/out/
