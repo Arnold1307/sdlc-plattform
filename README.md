@@ -51,7 +51,7 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 
 **Harness Hub:** Der versionierte Katalog liegt unter [harnesses/](harnesses/README.md). ACTOR vergleicht dokumentierte Fähigkeiten, zeigt die GitHub-Actions-Historie lesend an und schlägt Profiländerungen als Pull Request vor; Runner-Code bleibt in den jeweiligen Projekten.
 
-**Übersichten zu Skripten und Workflows:** [scripts/README.md](scripts/README.md) (Skripte, Aufruf, Tests) · [.github/workflows/README.md](.github/workflows/README.md) (Workflows und Gates) · [observability/README.md](observability/README.md) (Stack, Alerting, Prober).
+**Übersichten zu Skripten und Workflows:** [scripts/README.md](scripts/README.md) (Skripte, Aufruf, Tests) · [.github/workflows/README.md](.github/workflows/README.md) (Workflows und Gates) · [observability/README.md](observability/README.md) (Stack, Alerting, Prober) · [deploy/vps/README.md](deploy/vps/README.md) (VPS-Go-Live mit Caddy-Auto-TLS & Backups).
 
 **Übersichtsseite:** [site/README.md](site/README.md): statische Website, die alle acht Projekte erklärt (früher eigenes Repo `sdlc-overview`, seit 12.12.2026 hier). Bauen mit `python site/build.py`.
 

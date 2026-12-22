@@ -1,0 +1,289 @@
+# Produktiver VPS-Stack für die öffentlichen SDLC-Anwendungen hinter Caddy (Auto-TLS).
+#
+# Dienste:
+#   - SpecLab       (https://${SPECLAB_DOMAIN})
+#   - company-brain (https://${BRAIN_DOMAIN})
+#   - company-mcp   (https://${MCP_DOMAIN})
+#   - Lodestar      (https://${LODESTAR_DOMAIN})
+#
+# Sicherheit:
+#   - Nur Caddy exponiert Ports (80/443). Keine Datenbank- oder Backend-Host-Ports.
+#   - Alle Passwörter und Secrets sind Pflicht (:?).
+#   - Alle Apps laufen im Profil `prod` (Demo-Seeds aus, Swagger aus, Secure-Cookies an).
+#   - company-mcp-Frontend wird mit NG_CONFIGURATION=production (ohne Demo-Konten) gebaut.
+#
+# Start:
+#   cp .env.prod.example .env && chmod 600 .env   # Domains & Secrets eintragen
+#   docker compose -f compose.prod.yml up -d --build
+
+services:
+  # ---- Reverse Proxy & Auto-TLS ---------------------------------------------
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      speclab-frontend:
+        condition: service_started
+      brain-app:
+        condition: service_started
+      mcp-frontend:
+        condition: service_started
+      lodestar-backend:
+        condition: service_healthy
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL fuer Lets Encrypt setzen}
+      SPECLAB_DOMAIN: ${SPECLAB_DOMAIN:?SPECLAB_DOMAIN setzen}
+      BRAIN_DOMAIN: ${BRAIN_DOMAIN:?BRAIN_DOMAIN setzen}
+      MCP_DOMAIN: ${MCP_DOMAIN:?MCP_DOMAIN setzen}
+      LODESTAR_DOMAIN: ${LODESTAR_DOMAIN:?LODESTAR_DOMAIN setzen}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - edge
+
+  # ---- SpecLab --------------------------------------------------------------
+  speclab-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: speclab
+      POSTGRES_USER: speclab
+      POSTGRES_PASSWORD: ${SPECLAB_DB_PASSWORD:?SPECLAB_DB_PASSWORD setzen}
+    volumes:
+      - speclab_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U speclab -d speclab"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - speclab-net
+
+  speclab-backend:
+    image: ${SPECLAB_BACKEND_IMAGE:-sdlc-speclab-backend:prod}
+    build:
+      context: ../../../SpecLab/backend
+    restart: unless-stopped
+    depends_on:
+      speclab-db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: speclab-db
+      SPECLAB_DB_NAME: speclab
+      SPECLAB_DB_USER: speclab
+      SPECLAB_DB_PASSWORD: ${SPECLAB_DB_PASSWORD:?SPECLAB_DB_PASSWORD setzen}
+      SPECLAB_DEMO_SEED: "false"
+      SPECLAB_SECURE_COOKIES: "true"
+      SPECLAB_BOOTSTRAP_ADMIN_USERNAME: ${SPECLAB_BOOTSTRAP_ADMIN_USERNAME:-}
+      SPECLAB_BOOTSTRAP_ADMIN_PASSWORD: ${SPECLAB_BOOTSTRAP_ADMIN_PASSWORD:-}
+      COMPANY_MCP_EVENTS_URL: http://mcp-backend:8080/api/v1/events
+      COMPANY_MCP_SERVICE_TOKEN: ${COMPANY_MCP_SERVICE_TOKEN:-}
+      COMPANY_MCP_TENANT_ID: ${COMPANY_MCP_TENANT_ID:-}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/actuator/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - speclab-net
+      - mcp-net
+
+  speclab-frontend:
+    image: ${SPECLAB_FRONTEND_IMAGE:-sdlc-speclab-frontend:prod}
+    build:
+      context: ../../../SpecLab/frontend
+    restart: unless-stopped
+    depends_on:
+      speclab-backend:
+        condition: service_healthy
+    networks:
+      - speclab-net
+      - edge
+
+  # ---- company-brain (Open Brain) -------------------------------------------
+  brain-db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: openbrain
+      POSTGRES_USER: openbrain
+      POSTGRES_PASSWORD: ${BRAIN_DB_PASSWORD:?BRAIN_DB_PASSWORD setzen}
+    volumes:
+      - brain_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openbrain -d openbrain"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - brain-net
+
+  brain-app:
+    image: ${BRAIN_IMAGE:-sdlc-company-brain:prod}
+    build:
+      context: ../../../company-brain
+    restart: unless-stopped
+    depends_on:
+      brain-db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      OPEN_BRAIN_DB_URL: jdbc:postgresql://brain-db:5432/openbrain
+      OPEN_BRAIN_DB_USER: openbrain
+      DB_PASSWORD: ${BRAIN_DB_PASSWORD:?BRAIN_DB_PASSWORD setzen}
+      ENCRYPTION_KEY: ${BRAIN_ENCRYPTION_KEY:?BRAIN_ENCRYPTION_KEY setzen (Base64 von 32 Byte)}
+      PUBLIC_URL: https://${BRAIN_DOMAIN}
+      OPEN_BRAIN_DATA_DIR: /app/data
+      COMPANY_BRAIN_SERVICE_TOKEN: ${COMPANY_BRAIN_SERVICE_TOKEN:-}
+      COMPANY_MCP_EVENTS_URL: http://mcp-backend:8080/api/v1/events
+      COMPANY_MCP_SERVICE_TOKEN: ${COMPANY_MCP_SERVICE_TOKEN:-}
+      COMPANY_MCP_TENANT_ID: ${COMPANY_MCP_TENANT_ID:-}
+      OTEL_TRACES_EXPORT_ENABLED: "false"
+      OTEL_METRICS_EXPORT_ENABLED: "false"
+    volumes:
+      - brain_app_data:/app/data
+    networks:
+      - brain-net
+      - mcp-net
+      - edge
+
+  # ---- company-mcp ----------------------------------------------------------
+  mcp-db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tpr
+      POSTGRES_USER: tpr
+      POSTGRES_PASSWORD: ${MCP_DB_OWNER_PASSWORD:?MCP_DB_OWNER_PASSWORD setzen}
+    volumes:
+      - mcp_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tpr -d tpr"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - mcp-net
+
+  mcp-backend:
+    image: ${MCP_BACKEND_IMAGE:-sdlc-company-mcp-backend:prod}
+    build:
+      context: ../../../company-mcp/backend
+      additional_contexts:
+        sdlc_m2: ${SDLC_M2_DIR:-/root/.m2/repository/de/sdlc}
+    restart: unless-stopped
+    depends_on:
+      mcp-db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://mcp-db:5432/tpr
+      SPRING_DATASOURCE_USERNAME: tpr_app
+      SPRING_DATASOURCE_PASSWORD: ${MCP_DB_APP_PASSWORD:?MCP_DB_APP_PASSWORD setzen}
+      TPR_APP_PASSWORD: ${MCP_DB_APP_PASSWORD:?MCP_DB_APP_PASSWORD setzen}
+      SPRING_FLYWAY_USER: tpr
+      SPRING_FLYWAY_PASSWORD: ${MCP_DB_OWNER_PASSWORD:?MCP_DB_OWNER_PASSWORD setzen}
+      ENTRA_CLIENT_ID: ${MCP_ENTRA_CLIENT_ID:?MCP_ENTRA_CLIENT_ID setzen}
+      ENTRA_CLIENT_SECRET: ${MCP_ENTRA_CLIENT_SECRET:?MCP_ENTRA_CLIENT_SECRET setzen}
+      ENTRA_TENANT_ID: ${MCP_ENTRA_TENANT_ID:-common}
+      COMPANY_MCP_SECURE_COOKIES: "true"
+      COMPANY_MCP_SERVICE_TOKEN: ${COMPANY_MCP_SERVICE_TOKEN:?COMPANY_MCP_SERVICE_TOKEN setzen}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      MANAGEMENT_TRACING_EXPORT_OTLP_ENABLED: "false"
+      MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED: "false"
+      MANAGEMENT_LOGGING_EXPORT_OTLP_ENABLED: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 45s
+    networks:
+      - mcp-net
+
+  mcp-frontend:
+    image: ${MCP_FRONTEND_IMAGE:-sdlc-company-mcp-frontend:prod}
+    build:
+      context: ../../../company-mcp/frontend
+      args:
+        NG_CONFIGURATION: production
+    restart: unless-stopped
+    depends_on:
+      mcp-backend:
+        condition: service_healthy
+    networks:
+      - mcp-net
+      - edge
+
+  # ---- Lodestar -------------------------------------------------------------
+  lodestar-db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lodestar
+      POSTGRES_USER: lodestar
+      POSTGRES_PASSWORD: ${LODESTAR_DB_PASSWORD:?LODESTAR_DB_PASSWORD setzen}
+    volumes:
+      - lodestar_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lodestar -d lodestar"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - lodestar-net
+
+  lodestar-backend:
+    image: ${LODESTAR_IMAGE:-sdlc-lodestar:prod}
+    build:
+      context: ../../../Lodestar/backend
+    restart: unless-stopped
+    depends_on:
+      lodestar-db:
+        condition: service_healthy
+    environment:
+      # Produktiv OIDC-Issuer setzen (SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI) und Profil `prod` nutzen.
+      SPRING_PROFILES_ACTIVE: ${LODESTAR_SPRING_PROFILES:-prod}
+      LODESTAR_DB_URL: jdbc:postgresql://lodestar-db:5432/lodestar
+      LODESTAR_DB_USER: lodestar
+      LODESTAR_DB_PASSWORD: ${LODESTAR_DB_PASSWORD:?LODESTAR_DB_PASSWORD setzen}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${LODESTAR_OIDC_ISSUER_URI:-}
+      LODESTAR_HANDOFF_ENABLED: ${LODESTAR_HANDOFF_ENABLED:-false}
+      LODESTAR_HANDOFF_URL: http://speclab-backend:8080/api/integrations/lodestar/events
+      LODESTAR_HANDOFF_TOKEN: ${LODESTAR_HANDOFF_TOKEN:-}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8090/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - lodestar-net
+      - speclab-net
+      - edge
+
+volumes:
+  caddy_data:
+  caddy_config:
+  speclab_db_data:
+  brain_db_data:
+  brain_app_data:
+  mcp_db_data:
+  lodestar_db_data:
+
+networks:
+  edge:
+  speclab-net:
+  brain-net:
+  mcp-net:
+  lodestar-net:
