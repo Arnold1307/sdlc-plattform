@@ -1,5 +1,19 @@
 # Projektstatus SDLC-Workspace
 
+## Stand 22.12.2026 (Security-Härtung, Open-Source-Grundlagen, VPS-Go-Live-Stack & Public-CIs)
+
+- **Open Source & GitHub-Sicherheit:** Alle 19 SDLC-Repos tragen jetzt eine MIT-`LICENSE` (Arnold Krieger, 2026) und eine `SECURITY.md` mit privatem Meldeweg. Nach Historienprüfung (keine `.env`- oder Private-Key-Dateien in der Historie) wurden **17 Repos öffentlich geschaltet** und **GitHub Private Vulnerability Reporting (`PVR=ON`)** aktiviert (`SpecLab`, `company-brain`, `company-mcp`, `Lodestar`, `Pruefstand`, `ReleaseProof`, `sdlc-contracts`, `sdlc-plattform`, `Aegis`, `Crucible`, `Foundry`, `Keystone`, `Phoenix`, `Portcullis`, `Sentinel`, `Slipway`, `Tidemark`).
+- **Secret-Bereinigung (`ai-learning`, `ACTOR`):** Alte `.env` / `backend/.env` wurden per `git filter-repo` aus allen Branches entfernt und lokal synchronisiert; beide Repos bleiben bewusst **privat**, bis die alten Schlüssel rotiert und GitHubs gecachte `refs/pull/*` bereinigt sind. Der `sk-ant-...`-Treffer in `company-mcp` `EmbeddingConfigTest` wurde als Test-Platzhalter bestätigt.
+- **Security- & Quickstart-Härtung aller 6 Anwendungs-Repos:**
+  - **`SpecLab` (`21e80bf`, `32f2c59`):** PR #36 (Triage, Zyklen, Teilaufgaben, Roadmap, Board-Spaltennamen, V34–V38) und PR #37 (`SPECLAB_SECURE_COOKIES=true`, Pflicht-`SPECLAB_DB_PASSWORD`, `SPECLAB_DEMO_SEED=false` Opt-in, HSTS, `SECURITY.md`, `LICENSE`) in `main` gemergt; Standalone-Produktions-Overlay (`compose.prod.yml`, `Caddyfile.prod`, `scripts/backup.sh`, `docs/production-deploy.md`).
+  - **`company-mcp` (`bff8ba5`, `cb7e909`, `53c05c7`):** `Secure`/`SameSite=Lax` für Session- und CSRF-Cookie (`COMPANY_MCP_SECURE_COOKIES=true`), `application-prod.yml` (Swagger/OpenAPI in `prod` aus), HSTS in `frontend/nginx.conf`, Loopback-Compose-Ports, `.env.example`, Test-Isolation in `RunCostIntegrationTest`/`AuditApiIntegrationTest` sowie `npm audit --omit=dev` in CI.
+  - **`company-brain` (`90d26e3`, `5229072`):** `ProductionSecurityGuard` (blockt `openbrain` & fehlenden `ENCRYPTION_KEY` in `prod`) und `Referrer-Policy`/`Permissions-Policy` in `SecurityConfig`.
+  - **`Lodestar` (`ea9ee91`, `1cfc3cd`):** Pflicht-`LODESTAR_DB_PASSWORD` ohne Leer-Fallback, Loopback-Compose-Ports, `.env.example`, `LODESTAR_DEV_PASSWORD` im CI-Compose-Check.
+  - **`ai-learning` (`b500bce`):** `server_tokens off` + HSTS in `frontend/nginx.conf`, `ProductionSecurityGuard` + Pflicht-Secrets in `application-prod.yml`.
+  - **`ACTOR` (`228fd6a`, `d5a139a`, `6d53741`):** konfigurierbare CORS-Patterns (`ACTOR_CORS_ALLOWED_ORIGINS`), Sicherheitsheader, neutrale Mail-Defaults, getrackte `docker-compose.yml` mit Loopback-Ports, Non-Root-`USER actor` in `backend/Dockerfile` und `backend/.dockerignore`.
+- **Turnkey VPS-Deployment (`sdlc-plattform/deploy/vps/`, `024592d`):** `compose.prod.yml` + `Caddyfile` (Auto-Let's-Encrypt-TLS, HSTS, Edge-Block für `/actuator/*` & Swagger), `.env.prod.example`, `backup.sh`/`restore.sh` und 5-Minuten-Runbook `README.md` für `SpecLab`, `company-brain`, `company-mcp` und `Lodestar`; lokal mit `docker compose config -q`, `caddy:2-alpine caddy validate` und `bash -n` verifiziert.
+- **GitHub Actions (live nach Public-Umschaltung):** `SpecLab` (`51158990928`), `Lodestar` (`51159954828`), `Pruefstand` (`51147701403`), `ReleaseProof` (`51147708031`) und `sdlc-contracts` (`50737944130`) komplett grün; `company-mcp` (`51160151455`) Backend (614/614), Frontend und Trivy grün (Docker/E2E-Job läuft); `company-brain` (`51151278068`) läuft.
+
 ## Arbeitsstand 19.12.2026 (lokale Änderungen, nicht gepusht)
 
 - **Transaktionale Outbox-API (`sdlc-contracts`):** `JdbcOutboxStore.enqueue(Connection, entry)` schreibt über die Transaktion des Senders; Aufrufer behalten die Verbindungshoheit. Commit-, Rollback- und Autocommit-Schutztests bestehen. `java-outbox` ist lokal auf 0.3.0 angehoben, nicht veröffentlicht.
