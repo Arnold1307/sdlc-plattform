@@ -116,19 +116,17 @@
 
   <section class="layer layer-tech" aria-labelledby="technik">
     <h2 id="technik">Für Entwicklerinnen und Entwickler</h2>
-    <p>Ein Spring-Boot-Backend, aufgeteilt in fachliche Module (Spring Modulith), und ein React-Frontend. Die Anmeldung läuft über Sessions, Rollen gelten pro Projekt (PO, BA, RE, DEV, QA, VIEWER). Übergaben an andere Systeme laufen über eine Outbox mit Wiederholung und Empfangsbestätigung, damit keine freigegebene Spec verloren geht.</p>
+    <p>Ein Spring-Boot-Backend, aufgeteilt in fachliche Module (Spring Modulith), und ein React-Frontend. Die Anmeldung läuft über Sessions (HttpOnly, Secure, SameSite=Lax), Rollen gelten pro Projekt (PO, BA, RE, DEV, QA, VIEWER). Übergaben an andere Systeme laufen über eine Outbox mit Wiederholung und Empfangsbestätigung, damit keine freigegebene Spec verloren geht.</p>
     <div class="tech-grid">
       <div>
         <h3>Technik</h3>
-        <ul class="stack"><li>Java 21, Spring Boot 4.1, Spring Modulith</li><li>Spring AI mit Anthropic Claude</li><li>PostgreSQL mit Flyway</li><li>React 19, TypeScript, Vite, Tailwind</li><li>Vitest und Playwright</li><li>Docker Compose mit Nginx als einzigem Eingang</li></ul>
+        <ul class="stack"><li>Java 25, Spring Boot 4.2, Spring Modulith</li><li>Spring AI mit Anthropic Claude</li><li>PostgreSQL mit Flyway</li><li>React 19, TypeScript, Vite, Tailwind</li><li>Vitest und Playwright</li><li>Docker Compose mit Nginx (und optional Caddy Auto-TLS in compose.prod.yml)</li></ul>
       </div>
       <div>
         <h3>Schnellstart</h3>
         <pre><code>cp .env.example .env
-docker compose up -d db
-cd backend &amp;&amp; ANTHROPIC_API_KEY=sk-... ./mvnw spring-boot:run   # http://localhost:8080
-cd frontend &amp;&amp; npm install &amp;&amp; npm run dev                       # http://localhost:5173</code></pre>
-        <p class="muted">Docker Desktop muss laufen. Für echte KI-Antworten braucht das Backend einen Anthropic-API-Schlüssel.</p>
+docker compose up -d --build   # http://localhost:8081 (Produktion mit Auto-HTTPS: compose.prod.yml)</code></pre>
+        <p class="muted">Docker Desktop muss laufen. Für echte KI-Antworten braucht das Backend einen Anthropic-API-Schlüssel; Demo-Konten starten nur mit SPECLAB_DEMO_SEED=true.</p>
       </div>
     </div>
   </section>

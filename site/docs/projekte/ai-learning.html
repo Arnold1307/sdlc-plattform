@@ -120,13 +120,13 @@
     <div class="tech-grid">
       <div>
         <h3>Technik</h3>
-        <ul class="stack"><li>Java, Spring Boot 4.1, Spring AI</li><li>Angular</li><li>PostgreSQL und MinIO für Medien</li><li>ffmpeg für den Videoschnitt</li><li>Marp für Folien</li></ul>
+        <ul class="stack"><li>Java 25, Spring Boot 4.2, Spring AI</li><li>Angular</li><li>PostgreSQL und MinIO für Medien</li><li>ffmpeg für den Videoschnitt</li><li>Marp für Folien</li></ul>
       </div>
       <div>
         <h3>Schnellstart</h3>
         <pre><code>cp .env.example .env   # OPENAI_API_KEY (OpenRouter) eintragen
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
-# Frontend: http://localhost:8082</code></pre>
+docker compose up -d --build
+# Frontend: http://localhost:8082 (nur 127.0.0.1)</code></pre>
         <p class="muted">Ein OpenRouter-Schlüssel reicht für Text und Bilder. Video braucht zusätzliche Schlüssel; ohne sie entstehen Folien.</p>
       </div>
     </div>
