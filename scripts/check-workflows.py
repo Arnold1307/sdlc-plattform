@@ -121,6 +121,8 @@ def secret_problems(doc, name):
         if any(pattern.search(value) for pattern in TOKEN_FORMATS):
             problems.append(f"{name}: {where}: Klartext-Geheimnis (Token-Format)")
         elif key is not None and SECRET_KEY.search(str(key)) and not EXPRESSION.match(value):
+            if where.endswith("/permissions/id-token") and value.strip() in {"read", "write", "none"}:
+                continue
             problems.append(f"{name}: {where}: Klartext-Wert unter Schlüssel '{key}'")
     return problems
 
