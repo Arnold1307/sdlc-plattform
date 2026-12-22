@@ -1,0 +1,49 @@
+{
+    email {$ACME_EMAIL}
+}
+
+(security_headers) {
+    encode zstd gzip
+    header {
+        -Server
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    }
+}
+
+(block_internal_endpoints) {
+    @blocked_actuator {
+        path /actuator/*
+        not path /actuator/health /actuator/health/*
+    }
+    respond @blocked_actuator 404
+
+    @blocked_docs path /swagger-ui* /v3/api-docs* /api-docs*
+    respond @blocked_docs 404
+}
+
+{$SPECLAB_DOMAIN} {
+    import security_headers
+    import block_internal_endpoints
+    reverse_proxy speclab-frontend:80
+}
+
+{$BRAIN_DOMAIN} {
+    import security_headers
+    import block_internal_endpoints
+    reverse_proxy brain-app:8080
+}
+
+{$MCP_DOMAIN} {
+    import security_headers
+    import block_internal_endpoints
+    reverse_proxy mcp-frontend:80
+}
+
+{$LODESTAR_DOMAIN} {
+    import security_headers
+    import block_internal_endpoints
+    reverse_proxy lodestar-backend:8090
+}
