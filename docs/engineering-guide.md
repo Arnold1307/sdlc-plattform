@@ -27,3 +27,8 @@ Dieses Repository bündelt Zielbild, Spezifikationen, Aufgaben und Betriebs-/Int
 
 Jeder Anspruch über den aktuellen Zustand braucht einen Quellbeleg oder einen benannten Entscheidungs-/Taskstatus. Historische bzw. verworfene Optionen bleiben als solche kenntlich. Änderungsnotizen in README, Specs, ADRs und Aufgaben dürfen sich nicht widersprechen.
 
+## Git-Historie und Pull Requests
+
+Der [Leitfaden](git-historienbereinigung.md) und die lokale
+[Checkliste](../.agents/skills/git-historienbereinigung/SKILL.md) beschreiben Freigabe,
+Sicherung, Prüfung, Schutzregeln und die Grenzen von GitHub-PR-Referenzen.

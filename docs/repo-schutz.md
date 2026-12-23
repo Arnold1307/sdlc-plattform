@@ -41,4 +41,6 @@ gh api repos/Arnold1307/<repo>/rules/branches/main --jq '[.[].type]'
 
 1. **Zuerst beim Anbieter sperren und neu erzeugen.** Löschen aus Git reicht nicht: Klone, Forks und Pull-Request-Refs behalten den Wert.
 2. Nutzung des alten Schlüssels beim Anbieter prüfen.
-3. Erst danach entscheiden, ob die Historie bereinigt wird. Dafür muss das zweite Ruleset kurz ausgeschaltet werden.
+3. Erst danach entscheiden, ob die Historie bereinigt wird. Schutzregeln nur bei Bedarf und
+   ausdrücklicher Freigabe vorübergehend ändern und anschließend wiederherstellen. Der
+   [Leitfaden](git-historienbereinigung.md) beschreibt Sicherung, Prüfung und PR-Referenzen.
