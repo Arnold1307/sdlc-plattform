@@ -13,6 +13,44 @@ lokale Pruefungen laufen ueber die vorhandenen Skripte und CI-Fixtures.
 
 Stand: 13.11.2026. Dieser Ordner enthält die Specs (was und warum) und Aufgabenlisten (wie, in welcher Reihenfolge) für alle Arbeitsbereiche aus der Portfolio-Analyse. Er ersetzt keine Projekt-Doku, sondern beschreibt die Arbeit **über** die Repos hinweg.
 
+## Die Projekte auf einen Blick
+
+Die Projekte bilden zusammen den Weg von der Idee bis zur Wirkung im Betrieb. Jedes lässt sich einzeln nutzen.
+
+| Phase | Projekt | Was es tut | Form |
+|---|---|---|---|
+| 0 Idee | [Lodestar](https://github.com/Arnold1307/Lodestar) | Sammelt Ideen und Beschwerden, bündelt Doppeltes, bewertet mit RICE und begründet jede Zu- oder Absage | API, keine Oberfläche |
+| 1 Anforderung | [SpecLab](https://github.com/Arnold1307/SpecLab) | Macht aus einem Wunsch mit KI-Rückfragen eine geprüfte, freigegebene Spezifikation | Web-Anwendung |
+| 2 Architektur | [Keystone](https://github.com/Arnold1307/Keystone) | Hält Entscheidungen und Risiken neben dem Code; akzeptierte Risiken laufen ab | Kommandozeile, Action |
+| 3 Umsetzung | ACTOR | Kanban-Board, in dem KI-Agenten Aufgaben bis zum Pull Request bearbeiten | Desktop-App, privat |
+| 4 Review | [Prüfstand](https://github.com/Arnold1307/Pruefstand) | Prüft Änderungen vor dem Merge auf Geheimnisse und fehlende Tests zu Kriterien | Kommandozeile, Action |
+| 5 Build | [Foundry](https://github.com/Arnold1307/Foundry) | Derselbe Build lokal und in der CI; findet unsichere Workflows und pinnt Actions | Kommandozeile, Action |
+| 6 Test | [Crucible](https://github.com/Arnold1307/Crucible) | Zeigt, welche Akzeptanzkriterien ein stabiler Test wirklich belegt | Kommandozeile, Action |
+| 7 Sicherheit | [Aegis](https://github.com/Arnold1307/Aegis) | Fasst Scanner-Berichte zu einem Urteil zusammen; Ausnahmen laufen ab | Kommandozeile, Action |
+| 8 Auslieferung | [Slipway](https://github.com/Arnold1307/Slipway) | Liefert nur aus, was belegt ist, und rollt bei Fehlern zurück | Kommandozeile, Action |
+| 9 Nachweis | [ReleaseProof](https://github.com/Arnold1307/ReleaseProof) | Beantwortet je Release: welche Anforderung, wer hat freigegeben, welche KI | Kommandozeile, Action |
+| 10 Betrieb | [Sentinel](https://github.com/Arnold1307/Sentinel) | Macht aus Service-Zielen Alarmregeln und prüft die Bereitschaft | Kommandozeile, Action |
+| 11 Incident | [Phoenix](https://github.com/Arnold1307/Phoenix) | Führt Incidents als Dateien; schließen geht erst mit Ursache und Maßnahme | Kommandozeile, Action |
+| 12 Wirkung | [Tidemark](https://github.com/Arnold1307/Tidemark) | DORA- und KI-Kennzahlen mit ausgewiesener Unsicherheit, nie je Person | Kommandozeile, Action |
+| Querschnitt | [Portcullis](https://github.com/Arnold1307/Portcullis) | Findet Standardpasswörter und überfällige Rotationen, zeigt nie einen Wert | Kommandozeile, Action |
+| Querschnitt | [company-mcp](https://github.com/Arnold1307/company-mcp) | Zentrale Stelle für Skills, Prompts, KI-Gateway und Ereignisse | Web-Anwendung, MCP-Server |
+| Querschnitt | [company-brain](https://github.com/Arnold1307/company-brain) | Findet Widersprüche zwischen Fachdoku und Code, immer mit Zitat | Web-Anwendung |
+| Querschnitt | ai-learning | Macht aus Dokumenten Lerneinheiten mit Video, Text und Quiz | Web-Anwendung, privat |
+| Grundlage | [sdlc-contracts](https://github.com/Arnold1307/sdlc-contracts) | Gemeinsame Formate für Specs, Ereignisse und Nachweise | Schemas, Java, Python |
+| Grundlage | [sdlc-plattform](https://github.com/Arnold1307/sdlc-plattform) | Dieses Repo: Specs, Entscheidungen, Gesamtlauf und Übersicht | Dokumentation, Skripte |
+
+### Der Gesamtlauf in einem Bild
+
+![Kettenlauf in 14 Schritten von der Freigabe bis zur Kennzahl](docs/screenshots/kettenlauf.png)
+
+`python chain-demo/run.py` führt eine erfundene Änderung durch neun Werkzeuge. Die Prüfungen und Ereignisse sind echt, ausgerollt wird nichts. [Details](chain-demo/README.md)
+
+### Die Übersichtsseite
+
+![Startseite der Projektübersicht mit dem Weg in fünf Schritten](docs/screenshots/website.png)
+
+Die [Website](site/README.md) erklärt den Hauptweg für Leserinnen und Leser ohne Vorwissen.
+
 ## Zielbild
 
 > **Jede KI-Änderung im Code lässt sich bis zur freigegebenen Anforderung zurückverfolgen – mit Beleg, Modell, Kosten und dem Menschen, der freigegeben hat.**
@@ -51,9 +89,9 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 
 **Harness Hub:** Der versionierte Katalog liegt unter [harnesses/](harnesses/README.md). ACTOR vergleicht dokumentierte Fähigkeiten, zeigt die GitHub-Actions-Historie lesend an und schlägt Profiländerungen als Pull Request vor; Runner-Code bleibt in den jeweiligen Projekten.
 
-**Übersichten zu Skripten und Workflows:** [scripts/README.md](scripts/README.md) (Skripte, Aufruf, Tests) · [.github/workflows/README.md](.github/workflows/README.md) (Workflows und Gates) · [observability/README.md](observability/README.md) (Stack, Alerting, Prober) · [deploy/vps/README.md](deploy/vps/README.md) (VPS-Go-Live mit Caddy-Auto-TLS & Backups).
+**Übersichten zu Skripten und Workflows:** [scripts/README.md](scripts/README.md) (Skripte, Aufruf, Tests) · [.github/workflows/README.md](.github/workflows/README.md) (Workflows und Gates) · [observability/README.md](observability/README.md) (Stack, Alerting, Prober) · [deploy/vps/README.md](deploy/vps/README.md) (VPS-Go-Live mit Caddy-Auto-TLS & Backups) · [docs/repo-schutz.md](docs/repo-schutz.md) (Schutz von `main` und Geheimnissen).
 
-**Übersichtsseite:** [site/README.md](site/README.md): statische Website, die alle acht Projekte erklärt (früher eigenes Repo `sdlc-overview`, seit 12.12.2026 hier). Bauen mit `python site/build.py`.
+**Übersichtsseite:** [site/README.md](site/README.md): statische Website, die neun Projekte erklärt (früher eigenes Repo `sdlc-overview`, seit 12.12.2026 hier). Bauen mit `python site/build.py`.
 
 **Aktueller Umsetzungs- und Nachweisstand:** [PROJEKTSTATUS.md](PROJEKTSTATUS.md) ist die führende Statusübersicht; [Status-Governance](docs/status-governance.md) definiert die Belegregeln. Der [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md) hält die nächsten überprüfbaren Schritte fest. Tabellen mit älteren Stichtagen in der Portfolio-Übersicht sind historische Snapshots, keine aktuellen Abnahmen.
 
@@ -99,6 +137,13 @@ Phase 3 (Ausbau)
 - **Specs** beschreiben Problem, Ziel, Anforderungen (`A-n`), Akzeptanzkriterien (`AK-n`, Gegeben/Wenn/Dann), Nicht-Ziele und Risiken.
 - **Aufgaben** sind so geschnitten, dass jede eine eigene Prüfung und einen eigenen Commit hat. WS-01 ist als ausführbarer TDD-Plan ausgearbeitet, weil es als Erstes läuft und alle anderen davon abhängen. Für die übrigen Arbeitsbereiche gilt: **Vor dem Start wird die Aufgabenliste mit dem Skill `superpowers:writing-plans` zu einem TDD-Plan verfeinert**, weil Dateipfade und Signaturen erst nach den vorherigen Arbeitsbereichen feststehen.
 - Befunde aus dem Code, auf denen die Specs aufbauen, stehen im Abschnitt „Ausgangslage“ jeder Spec.
+
+## Mitwirken und Sicherheit
+
+- **`main` ist geschützt.** Nur der Inhaber `Arnold1307` kann dort pushen oder Pull Requests mergen. Force-Push und Löschen von `main` sind für alle gesperrt.
+- **Änderungen von anderen** laufen über einen eigenen Branch oder Fork und einen Pull Request. Zuständig für das Review ist laut [CODEOWNERS](.github/CODEOWNERS) der Inhaber.
+- **Keine Geheimnisse ins Repo.** `.env`-Dateien und private Schlüssel sind per `.gitignore` ausgeschlossen; Secret Scanning mit Push Protection ist eingeschaltet.
+- **Sicherheitslücken** bitte vertraulich melden: [SECURITY.md](SECURITY.md).
 
 ## Engineering-Leitfaden und Agenten
 
