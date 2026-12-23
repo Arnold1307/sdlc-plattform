@@ -1,6 +1,16 @@
 # ADR-005: Eigene Projekte für die fehlenden SDLC-Phasen
 
-Status: Zurückgestellt · 13.12.2026 · Spec: [`docs/sdlc-kette.md`](../docs/sdlc-kette.md) · Betrifft WS-04, WS-07, WS-10, WS-12, WS-20, WS-21, WS-22, WS-23
+Status: In schlanker Form umgesetzt · 22.12.2026 (vorher: zurückgestellt, 13.12.2026) · Spec: [`docs/sdlc-kette.md`](../docs/sdlc-kette.md) · Betrifft WS-04, WS-07, WS-10, WS-12, WS-20, WS-21, WS-22, WS-23
+
+## Nachtrag 22.12.2026: schlanke Werkzeuge statt Diensten
+
+Der Betreiber hat am 22.12.2026 beauftragt, dass jedes Projekt Code und einen eigenen Nutzen hat. Das löst die Zurückstellung vom 13.12. ab. Deren Begründung gilt als Regel weiter:
+
+- **Nichts nachbauen.** Prometheus, Trivy, Gitleaks, Docker Compose und Git bleiben, was sie sind. Gebaut ist nur die dünne Schicht dazwischen.
+- **Kein Server.** Neun Projekte (alle außer Lodestar) sind Kommandozeilen-Werkzeuge mit Dateien im Repo. Webanwendungen, Datenbanken und Dienste aus den Specs sind nicht gebaut, auch nicht für Phoenix, Crucible und Aegis.
+- **Am eigenen Repo nützlich.** Jedes Werkzeug muss ohne die übrigen Projekte etwas zeigen.
+
+Weiterhin gilt: Für keines der neun ist ein Nutzer außerhalb dieses Workspace belegt. Ausbau deshalb nur einzeln und mit belegtem Bedarf. Vorschlag: Werkzeuge ohne Nutzer am 31.03.2027 archivieren. **Diese Frist ist noch nicht entschieden.** Stand je Projekt: [Verbesserungsplan 2026-12](../VERBESSERUNGSPLAN-2026-12.md).
 
 ## Nachtrag 13.12.2026: zurückgestellt
 

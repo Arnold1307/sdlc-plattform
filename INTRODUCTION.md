@@ -14,7 +14,7 @@ deren Implementierungen liegen in eigenen Repositories.
 4. Für einen ausführbaren lokalen Integrationsversuch die Voraussetzungen und Schritte im [Golden Path](golden-path/README.md) lesen. Der Standard-Release ist simuliert; lokale Ergebnisse sind kein Produktionsnachweis.
 
 Der Stand ist gemischt: Integrationsbausteine und lokale Tests existieren,
-mehrere Phasenprojekte sind überwiegend Entwürfe. Historische Tabellen und
+neun Phasenprojekte sind schlanke Kommandozeilen-Werkzeuge ohne Nutzer außerhalb des Workspace. Historische Tabellen und
 Pläne nicht mit aktueller Abnahme gleichsetzen.
 
 ## Dokumentation

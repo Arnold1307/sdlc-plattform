@@ -97,7 +97,7 @@ def page(title: str, description: str, body: str, depth: int, help_key: str) -> 
 {body}
 </main>
 <footer class="foot">
-  <p>{esc(C.SITE['author'])}. Stand {esc(C.SITE['stand'])}. Alle Projekte sind Open Source auf GitHub.</p>
+  <p>{esc(C.SITE['author'])}. Stand {esc(C.SITE['stand'])}. Der Code steht unter MIT-Lizenz auf GitHub; zwei Projekte sind noch nicht öffentlich.</p>
 </footer>
 </body>
 </html>
@@ -148,6 +148,22 @@ def status_badge(p: dict) -> str:
     return f'<span class="status status-{p["status"]}">{esc(C.STATUS_LEVELS[p["status"]])}</span>'
 
 
+def repo_link(p: dict, css: str, text: str) -> str:
+    if p["slug"] in C.PRIVATE:
+        return '<span class="muted">Code noch nicht öffentlich</span>'
+    return f'<a class="{css}" href="{esc(p["repo"])}">{text}</a>'
+
+
+def tool_rows() -> str:
+    return "".join(f"""
+    <article class="project chain-klammer">
+      <h3><a href="https://github.com/Arnold1307/{esc(name)}">{esc(name)}</a></h3>
+      <p class="tagline">{esc(question)}</p>
+      <p>{esc(answer)}</p>
+      <pre><code>{esc(command)}</code></pre>
+    </article>""" for name, question, answer, command in C.TOOLS)
+
+
 def project_row(p: dict) -> str:
     return f"""
     <article class="project chain-{p['chain']}">
@@ -157,7 +173,7 @@ def project_row(p: dict) -> str:
       <p class="for-whom"><span>Für</span> {esc(', '.join(p['audience']))}</p>
       <p class="row-foot">{status_badge(p)}
         <a class="more" href="projekte/{p['slug']}.html">{esc(p['name'])} im Detail</a>
-        <a class="gh" href="{esc(p['repo'])}">Code auf GitHub</a>
+        {repo_link(p, 'gh', 'Code auf GitHub')}
       </p>
     </article>"""
 
@@ -208,9 +224,16 @@ def build_index() -> str:
 </section>
 
 <div id="projekte" class="projects">
-  <h2 class="projects-title">Die acht Projekte</h2>
+  <h2 class="projects-title">Die Projekte</h2>
   <p class="prose-intro">Geordnet nach ihrer Aufgabe. Jede Detailseite beginnt in einfachen Worten und geht danach in die Technik.</p>
   {''.join(groups)}
+  <section class="chain chain-klammer" id="werkzeuge" aria-labelledby="werkzeuge-titel">
+    <div class="chain-head">
+      <h2 id="werkzeuge-titel">Neun kleine Werkzeuge</h2>
+      <p>Jedes beantwortet eine Frage, auch ohne die übrigen Projekte. Kommandozeile und GitHub Action, kein Server. Stand: erste Version, noch ohne Einsatz in fremden Teams.</p>
+    </div>
+    {tool_rows()}
+  </section>
 </div>
 
 <section class="glossary" id="begriffe" aria-labelledby="begriffe-titel">
@@ -220,7 +243,7 @@ def build_index() -> str:
 """
     return page(
         f"{C.SITE['title']}",
-        "Überblick über acht Open-Source-Projekte für nachvollziehbare, KI-gestützte Softwareentwicklung.",
+        "Überblick über Open-Source-Projekte für nachvollziehbare, KI-gestützte Softwareentwicklung.",
         body,
         depth=0,
         help_key="index",
@@ -250,6 +273,9 @@ def build_project(p: dict) -> str:
     next_p = C.PROJECTS[(idx + 1) % len(C.PROJECTS)]
     folder_note = "" if p["folder"] == p["name"] else f' Im Ordner <code>{esc(p["folder"])}</code>.'
     repo_name = p["repo"].removeprefix("https://github.com/")
+    source = ("Dieses Repo ist noch nicht öffentlich." if p["slug"] in C.PRIVATE else
+              "Der vollständige Code, die Dokumentation und die Tests liegen offen auf GitHub unter "
+              f'<a href="{esc(p["repo"])}">{esc(repo_name)}</a>.{folder_note}')
 
     body = f"""
 <article class="detail chain-{p['chain']}">
@@ -258,7 +284,7 @@ def build_project(p: dict) -> str:
     <h1>{esc(p['name'])}</h1>
     <p class="lead">{t(p['tagline'])}</p>
     <p class="head-actions">
-      <a class="button" href="{esc(p['repo'])}">Code auf GitHub ansehen</a>
+      {repo_link(p, 'button', 'Code auf GitHub ansehen')}
       {status_badge(p)}
     </p>
   </header>
@@ -325,7 +351,7 @@ def build_project(p: dict) -> str:
 
   <section class="repo-box" aria-labelledby="mitmachen">
     <h2 id="mitmachen">Quellcode</h2>
-    <p>Der vollständige Code, die Dokumentation und die Tests liegen offen auf GitHub unter <a href="{esc(p['repo'])}">{esc(repo_name)}</a>.{folder_note}</p>
+    <p>{source}</p>
   </section>
 
   <nav class="pager" aria-label="Weitere Projekte">

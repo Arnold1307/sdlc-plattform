@@ -25,10 +25,9 @@
 #   scan-path gilt für Trivy, Semgrep, Bandit, OSV-Scanner und SBOM.
 # - Action-Herkunft: gitleaks, aquasecurity, anchore, google sind die offiziellen Organisationen der Werkzeuge.
 #   Semgrep und Bandit werden per pip aus PyPI installiert (keine Action).
-#   Festgelegte Versionen (trivy-action 0.33.1, anchore/sbom-action v0, osv-scanner-action v1.9.1,
-#   semgrep 1.100.0, bandit 1.8.3) sind offline nicht verifiziert und vor dem ersten Lauf in der CI zu prüfen.
-# - SHA-Pinning ist OFFEN: Die Commit-SHAs konnten nicht geprüft werden. Deshalb stehen hier nur Versions-Tags,
-#   keine erfundenen SHAs. Vor der Freigabe jede uses:-Referenz auf den SHA des geprüften Tags pinnen.
+#   semgrep 1.100.0 und bandit 1.8.3 sind vor dem ersten Lauf in der CI zu prüfen.
+# - Alle Actions sind auf den Commit ihres Tags gepinnt (22.12.2026 mit `foundry lint-ci --fix`, SHAs von
+#   github.com aufgelöst). Den bis dahin eingetragenen Tag trivy-action 0.33.1 gab es ohne „v“ nicht mehr.
 # - OSV-Scanner braucht Lockfiles oder Manifeste im scan-path. Ohne sie meldet er "no package sources";
 #   das ist beim ersten Lauf in einem Repo ohne Abhängigkeiten gesondert zu prüfen.
 # - Geheimnisse werden nur über Namen referenziert. GITLEAKS_LICENSE ist optional und nur für
@@ -64,12 +63,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
       - name: Gitleaks (Secrets)
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
@@ -80,10 +79,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Trivy (Abhängigkeiten)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: ${{ inputs.scan-path }}
@@ -98,10 +97,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Python einrichten
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
@@ -125,10 +124,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Python einrichten
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
@@ -141,7 +140,7 @@ jobs:
         run: bandit -r "$SCAN_PATH" -f json -o bandit.json --exit-zero
 
       - name: Bandit Bericht hochladen
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: bandit-report
           path: bandit.json
@@ -158,10 +157,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: OSV-Scanner (Abhängigkeiten)
-        uses: google/osv-scanner-action/osv-scanner-action@v1.9.1
+        uses: google/osv-scanner-action/osv-scanner-action@daa2c68f50d845057895a9c300e42478481c1d26 # v1.9.1
         with:
           scan-args: |-
             -r
@@ -175,10 +174,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: SBOM erzeugen (CycloneDX)
-        uses: anchore/sbom-action@v0
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
         with:
           path: ${{ inputs.scan-path }}
           format: cyclonedx-json
@@ -186,7 +185,7 @@ jobs:
           upload-artifact: false
 
       - name: SBOM hochladen
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sbom-cyclonedx
           path: sbom.cdx.json

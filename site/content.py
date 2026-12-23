@@ -162,6 +162,22 @@ STATUS_LEVELS = {
     "plan": "Planung und Referenz",
 }
 
+# Noch nicht öffentliche Repos: Die Seite verlinkt sie nicht, sonst landen Besucher auf 404.
+PRIVATE = {"actor", "ai-learning"}
+
+# Einzeln nutzbare Kommandozeilen-Werkzeuge: Name, Frage, Antwort, erster Befehl.
+TOOLS = [
+    ("Keystone", "Gilt dieses Risiko noch?", "Prüft Entscheidungen und Bedrohungsmodelle im Repo. Akzeptierte Risiken laufen ab.", "keystone check ."),
+    ("Foundry", "Sind unsere Workflows sicher?", "Baut lokal wie in der CI und pinnt Actions auf Commits.", "foundry lint-ci . --fix"),
+    ("Crucible", "Welches Kriterium ist wirklich getestet?", "Hält Testergebnisse gegen die Akzeptanzkriterien. Wackelige Tests zählen nicht.", "crucible evidence build/test-results --spec docs/spec.md"),
+    ("Aegis", "Dürfen wir mit diesen Funden ausliefern?", "Eine Richtlinie über alle Scanner, mit Ausnahmen, die ablaufen.", "aegis gate security-reports"),
+    ("Slipway", "Darf das in Produktion?", "Liefert nur aus, was belegt ist, und rollt bei Fehlern zurück.", "slipway check environments/production/shop.yaml --events events.jsonl"),
+    ("Sentinel", "Haben wir noch Fehlerbudget?", "Erzeugt Alarmregeln aus SLO-Dateien und stoppt Releases ohne Budget.", "sentinel lint slo/shop.yaml"),
+    ("Phoenix", "Was haben wir aus dem Ausfall gelernt?", "Führt Incidents als Dateien. Schließen geht nur mit Ursache und Maßnahme.", "phoenix list"),
+    ("Tidemark", "Werden wir besser?", "Berechnet DORA- und KI-Kennzahlen je Dienst, nie je Person.", "tidemark git . --from 2026-10-01 --to 2026-12-31"),
+    ("Portcullis", "Wo stehen noch Standardpasswörter?", "Findet benötigte Geheimnisse und überfällige Rotationen, ohne Werte zu zeigen.", "portcullis scan ."),
+]
+
 PROJECTS = [
     # ------------------------------------------------------------------ SpecLab
     {
