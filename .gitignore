@@ -16,3 +16,17 @@ observability/alertmanager/secrets/
 # Ausgefüllte Umgebungsdateien (Vorlagen: env-dev.example, env-prod.example)
 env-dev
 env-prod
+
+# Geheimnisse gehören nie ins Repo
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
