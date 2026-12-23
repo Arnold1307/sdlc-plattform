@@ -36,7 +36,10 @@ def merge_feature_to_main(workdir: Path) -> dict[str, str]:
         raise RuntimeError(f"git checkout main fehlgeschlagen: {checkout.stderr}")
 
     merge = _run(
-        ["git", "merge", "--no-ff", "-m", "Merge feature/passwd-reset (golden-path)", "feature/passwd-reset"],
+        [
+            "git", "-c", "user.name=Golden Path", "-c", "user.email=golden-path@example.invalid",
+            "merge", "--no-ff", "-m", "Merge feature/passwd-reset (golden-path)", "feature/passwd-reset",
+        ],
         cwd=workdir,
     )
     if merge.returncode != 0:
