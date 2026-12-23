@@ -202,6 +202,7 @@ def build_index() -> str:
 <section class="hero">
   <h1>Vom Wunsch zum belegten Release</h1>
   <p class="lead">{t(C.SITE['lead'])}</p>
+  <p class="hero-actions"><a href="#weg">Den Weg ansehen</a><a href="#projekte">Projekte entdecken</a></p>
 </section>
 
 <section class="weg" id="weg" aria-labelledby="weg-titel">
