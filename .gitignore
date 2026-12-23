@@ -7,6 +7,7 @@ venv/
 
 # Ausgaben lokaler Läufe (nie einchecken)
 golden-path/out/
+chain-demo/out/
 eval/replay/out/
 
 # Runtime credentials and local tenant configuration for the Alertmanager overlay

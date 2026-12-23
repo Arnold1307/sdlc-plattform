@@ -1,5 +1,7 @@
 # Projektübersicht SDLC-Workspace
 
+> **Arbeitsstand 23.12.2026 (führend, lokal, nicht committet):** Keystone, Foundry, Crucible, Aegis, Slipway, Sentinel, Phoenix, Portcullis und Tidemark haben jetzt Code (Kommandozeile, GitHub Action, Demo). Wo unten „Entwurf“, „kein Code“ oder „zurückgestellt“ steht, gilt der [Nachtrag in ADR-005](adr/ADR-005-phasenprojekte.md) und der [Verbesserungsplan 2026-12](VERBESSERUNGSPLAN-2026-12.md). Die geplanten Dienste und Oberflächen aus den Tabellen sind nicht gebaut.
+
 > **Arbeitsstand 18.12.2026 (lokale Prüfung, nicht live gegen GitHub abgeglichen):**
 > - Die vorherigen Lodestar-, SpecLab-, Contracts- und Statusänderungen sind lokal committed; neue CI-Snapshots/-Prüfungen in Lodestar und SpecLab sind uncommittet. `sdlc-plattform/harnesses/` bleibt ungetrackt und unangetastet. Nichts wurde gepusht. Die CI-Angaben darunter sind der letzte dokumentierte Stand vom 16.12., keine am 18.12. neu abgefragten GitHub-Runs.
 > - **WS-24 Ereignis-Feed:** Cursor, Filter, tenant-scoped Lesescopes, persistente Poller-Metriken, Alertregel und getestete Java-/Python-Clients sind lokal umgesetzt. Gezielte Backend-Tests: 32 grün; 1-Mio.-Testcontainer-Messung: p95 4,67 ms (`limit=500`), kein Produktionsnachweis. Live-Scrape und Alertmanager-Zustellung offen. Details: `tasks/24-ereignis-feed.md`.

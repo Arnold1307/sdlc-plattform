@@ -1,5 +1,7 @@
 # Verbesserungsplan SDLC-Workspace
 
+> Abgelöst durch [VERBESSERUNGSPLAN-2026-12.md](VERBESSERUNGSPLAN-2026-12.md). Dieser Stand bleibt als Verlauf.
+
 ## Aktualisierung 14.11.2026
 
 Die nachfolgenden Abschnitte fassen eine ältere Momentaufnahme zusammen. Für aktuelle Statusangaben gilt [PROJEKTSTATUS.md](PROJEKTSTATUS.md), für Reihenfolge und Beleggrenzen der [Plan SDLC Integrationsreife nächste Schritte](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md). Stand 14.11.: SpecLab-Outbox/HTTP-Empfänger ist lokal mit PostgreSQL belegt, echter ACTOR-Receipt fehlt; Alertmanager-Konfiguration ist syntaktisch geprüft, Secret-Mount/Zustellung fehlen; Alt-Wiki-Metriken sind statisch abgeglichen, laufender Scrape fehlt; lokales Compose-Staging ist ausgewählt, aber ohne Deploy-/Rollback-Aufruf und für GitHub-hosted Runner nicht über `localhost` erreichbar. „Code vorhanden“ ist nicht gleich „Betrieb nachgewiesen“.

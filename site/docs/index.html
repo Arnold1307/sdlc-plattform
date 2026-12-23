@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SDLC-Werkzeugkette</title>
-<meta name="description" content="Überblick über acht Open-Source-Projekte für nachvollziehbare, KI-gestützte Softwareentwicklung.">
+<meta name="description" content="Überblick über Open-Source-Projekte für nachvollziehbare, KI-gestützte Softwareentwicklung.">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 </head>
@@ -90,7 +90,7 @@
 </section>
 
 <div id="projekte" class="projects">
-  <h2 class="projects-title">Die acht Projekte</h2>
+  <h2 class="projects-title">Die Projekte</h2>
   <p class="prose-intro">Geordnet nach ihrer Aufgabe. Jede Detailseite beginnt in einfachen Worten und geht danach in die Technik.</p>
   
   <section class="chain chain-liefer" aria-labelledby="kette-liefer">
@@ -116,7 +116,7 @@
       <p class="for-whom"><span>Für</span> Entwicklungsteams ohne Jira-Pflicht, Tech Leads, die Agenten-Arbeit steuern wollen, Teams, die KI-Code nachvollziehbar einsetzen wollen</p>
       <p class="row-foot"><span class="status status-lokal">Funktionsfähig, lokal geprüft</span>
         <a class="more" href="projekte/actor.html">ACTOR im Detail</a>
-        <a class="gh" href="https://github.com/Arnold1307/ACTOR">Code auf GitHub</a>
+        <span class="muted">Code noch nicht öffentlich</span>
       </p>
     </article>
     <article class="project chain-liefer">
@@ -177,7 +177,7 @@
       <p class="for-whom"><span>Für</span> Neue Teammitglieder, Teams aus Entwicklern und Nicht-Entwicklern, Verantwortliche für Weiterbildung</p>
       <p class="row-foot"><span class="status status-lokal">Funktionsfähig, lokal geprüft</span>
         <a class="more" href="projekte/ai-learning.html">ai-learning im Detail</a>
-        <a class="gh" href="https://github.com/Arnold1307/ai-learning">Code auf GitHub</a>
+        <span class="muted">Code noch nicht öffentlich</span>
       </p>
     </article>
   </section>
@@ -218,6 +218,67 @@
       </p>
     </article>
   </section>
+  <section class="chain chain-klammer" id="werkzeuge" aria-labelledby="werkzeuge-titel">
+    <div class="chain-head">
+      <h2 id="werkzeuge-titel">Neun kleine Werkzeuge</h2>
+      <p>Jedes beantwortet eine Frage, auch ohne die übrigen Projekte. Kommandozeile und GitHub Action, kein Server. Stand: erste Version, noch ohne Einsatz in fremden Teams.</p>
+    </div>
+    
+    <article class="project chain-klammer">
+      <h3><a href="https://github.com/Arnold1307/Keystone">Keystone</a></h3>
+      <p class="tagline">Gilt dieses Risiko noch?</p>
+      <p>Prüft Entscheidungen und Bedrohungsmodelle im Repo. Akzeptierte Risiken laufen ab.</p>
+      <pre><code>keystone check .</code></pre>
+    </article>
+    <article class="project chain-klammer">
+      <h3><a href="https://github.com/Arnold1307/Foundry">Foundry</a></h3>
+      <p class="tagline">Sind unsere Workflows sicher?</p>
+      <p>Baut lokal wie in der CI und pinnt Actions auf Commits.</p>
+      <pre><code>foundry lint-ci . --fix</code></pre>
+    </article>
+    <article class="project chain-klammer">
+      <h3><a href="https://github.com/Arnold1307/Crucible">Crucible</a></h3>
+      <p class="tagline">Welches Kriterium ist wirklich getestet?</p>
+      <p>Hält Testergebnisse gegen die Akzeptanzkriterien. Wackelige Tests zählen nicht.</p>
+      <pre><code>crucible evidence build/test-results --spec docs/spec.md</code></pre>
+    </article>
+    <article class="project chain-klammer">
+      <h3><a href="https://github.com/Arnold1307/Aegis">Aegis</a></h3>
+      <p class="tagline">Dürfen wir mit diesen Funden ausliefern?</p>
+      <p>Eine Richtlinie über alle Scanner, mit Ausnahmen, die ablaufen.</p>
+      <pre><code>aegis gate security-reports</code></pre>
+    </article>
+    <article class="project chain-klammer">
+      <h3><a href="https://github.com/Arnold1307/Slipway">Slipway</a></h3>
+      <p class="tagline">Darf das in Produktion?</p>
+      <p>Liefert nur aus, was belegt ist, und rollt bei Fehlern zurück.</p>
+      <pre><code>slipway check environments/production/shop.yaml --events events.jsonl</code></pre>
+    </article>
+    <article class="project chain-klammer">
+      <h3><a href="https://github.com/Arnold1307/Sentinel">Sentinel</a></h3>
+      <p class="tagline">Haben wir noch Fehlerbudget?</p>
+      <p>Erzeugt Alarmregeln aus SLO-Dateien und stoppt Releases ohne Budget.</p>
+      <pre><code>sentinel lint slo/shop.yaml</code></pre>
+    </article>
+    <article class="project chain-klammer">
+      <h3><a href="https://github.com/Arnold1307/Phoenix">Phoenix</a></h3>
+      <p class="tagline">Was haben wir aus dem Ausfall gelernt?</p>
+      <p>Führt Incidents als Dateien. Schließen geht nur mit Ursache und Maßnahme.</p>
+      <pre><code>phoenix list</code></pre>
+    </article>
+    <article class="project chain-klammer">
+      <h3><a href="https://github.com/Arnold1307/Tidemark">Tidemark</a></h3>
+      <p class="tagline">Werden wir besser?</p>
+      <p>Berechnet DORA- und KI-Kennzahlen je Dienst, nie je Person.</p>
+      <pre><code>tidemark git . --from 2026-10-01 --to 2026-12-31</code></pre>
+    </article>
+    <article class="project chain-klammer">
+      <h3><a href="https://github.com/Arnold1307/Portcullis">Portcullis</a></h3>
+      <p class="tagline">Wo stehen noch Standardpasswörter?</p>
+      <p>Findet benötigte Geheimnisse und überfällige Rotationen, ohne Werte zu zeigen.</p>
+      <pre><code>portcullis scan .</code></pre>
+    </article>
+  </section>
 </div>
 
 <section class="glossary" id="begriffe" aria-labelledby="begriffe-titel">
@@ -227,7 +288,7 @@
 
 </main>
 <footer class="foot">
-  <p>Arnold Krieger. Stand Dezember 2026. Alle Projekte sind Open Source auf GitHub.</p>
+  <p>Arnold Krieger. Stand Dezember 2026. Der Code steht unter MIT-Lizenz auf GitHub; zwei Projekte sind noch nicht öffentlich.</p>
 </footer>
 </body>
 </html>

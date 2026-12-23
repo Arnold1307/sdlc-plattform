@@ -325,17 +325,16 @@ projekte:
     rolle_in_kette: "liefern"
     stack:
       - "Python"
-      - "Structurizr DSL"
     # Phase 2: Architektur und Design, ADR-Register, Bedrohungsmodell (ex WS-20).
     repo_remote: "https://github.com/Arnold1307/Keystone.git"
     vertraege:
       - "sdlc-event/v1"
-    # geplant produziert: design.approved, risk.accepted
-    produziert_ereignisse: []
-    # geplant konsumiert: spec.approved
+    produziert_ereignisse:
+      - "design.approved"
+      - "risk.accepted"
     konsumiert_ereignisse: []
     owner: "zu benennen"
-    status: "entwurf"
+    status: "aktiv"
     slo: ""
     runbook: ""
     dashboard: ""
@@ -351,12 +350,11 @@ projekte:
     repo_remote: "https://github.com/Arnold1307/Foundry.git"
     vertraege:
       - "sdlc-event/v1"
-    # geplant produziert: build.completed
-    produziert_ereignisse: []
-    # geplant konsumiert: merge.approved
+    produziert_ereignisse:
+      - "build.completed"
     konsumiert_ereignisse: []
     owner: "zu benennen"
-    status: "entwurf"
+    status: "aktiv"
     slo: ""
     runbook: ""
     dashboard: ""
@@ -367,17 +365,16 @@ projekte:
     rolle_in_kette: "liefern"
     stack:
       - "Python"
-      - "FastAPI"
     # Phase 6: Testausfuehrung, Testdaten, Testumgebungen (ex WS-21); uebernimmt test.completed von sdlc-plattform.
     repo_remote: "https://github.com/Arnold1307/Crucible.git"
     vertraege:
       - "sdlc-event/v1"
-    # geplant produziert: test.completed, test.flaky_detected
-    produziert_ereignisse: []
-    # geplant konsumiert: build.completed
+    produziert_ereignisse:
+      - "test.completed"
+      - "test.flaky_detected"
     konsumiert_ereignisse: []
     owner: "zu benennen"
-    status: "entwurf"
+    status: "aktiv"
     slo: ""
     runbook: ""
     dashboard: ""
@@ -388,18 +385,15 @@ projekte:
     rolle_in_kette: "liefern"
     stack:
       - "Python"
-      - "FastAPI"
-      - "Dependency-Track"
     # Phase 7: Sicherheit und Lieferkette (ex WS-12 Scans).
     repo_remote: "https://github.com/Arnold1307/Aegis.git"
     vertraege:
       - "sdlc-event/v1"
-    # geplant produziert: security.gate_evaluated, security.exception_granted, vulnerability.detected
-    produziert_ereignisse: []
-    # geplant konsumiert: build.completed, release.deployed
+    produziert_ereignisse:
+      - "security.gate_evaluated"
     konsumiert_ereignisse: []
     owner: "zu benennen"
-    status: "entwurf"
+    status: "aktiv"
     slo: ""
     runbook: ""
     dashboard: ""
@@ -411,17 +405,22 @@ projekte:
     stack:
       - "Python"
       - "Compose"
-      - "flagd"
     # Phase 8: Auslieferung und Umgebungen (ex WS-22); uebernimmt release.* von sdlc-plattform.
     repo_remote: "https://github.com/Arnold1307/Slipway.git"
     vertraege:
       - "sdlc-event/v1"
-    # geplant produziert: release.deployed, release.rolled_back, release.blocked
-    produziert_ereignisse: []
-    # geplant konsumiert: build.completed, slo.budget_exhausted, vulnerability.detected
-    konsumiert_ereignisse: []
+    produziert_ereignisse:
+      - "release.deployed"
+      - "release.rolled_back"
+      - "release.blocked"
+    # liest eine Datei mit JSON-Zeilen, noch keinen Feed
+    konsumiert_ereignisse:
+      - "build.completed"
+      - "test.completed"
+      - "security.gate_evaluated"
+      - "release.deployed"
     owner: "zu benennen"
-    status: "entwurf"
+    status: "aktiv"
     slo: ""
     runbook: ""
     dashboard: ""
@@ -431,20 +430,17 @@ projekte:
     ordner: "Sentinel"
     rolle_in_kette: "liefern"
     stack:
-      - "Prometheus"
-      - "Grafana"
-      - "Alertmanager"
       - "Python"
+      - "Prometheus"
     # Phase 10: Betrieb, SLO, Alarmierung, Bereitschaft (ex WS-23); uebernimmt observability/ von sdlc-plattform.
     repo_remote: "https://github.com/Arnold1307/Sentinel.git"
     vertraege:
       - "sdlc-event/v1"
-    # geplant produziert: alert.firing, alert.resolved, slo.budget_exhausted
-    produziert_ereignisse: []
-    # geplant konsumiert: release.deployed, release.rolled_back, incident.opened, incident.resolved
+    produziert_ereignisse:
+      - "slo.budget_exhausted"
     konsumiert_ereignisse: []
     owner: "zu benennen"
-    status: "entwurf"
+    status: "aktiv"
     slo: ""
     runbook: ""
     dashboard: ""
@@ -454,20 +450,21 @@ projekte:
     ordner: "Phoenix"
     rolle_in_kette: "liefern"
     stack:
-      - "Java 25"
-      - "Spring Boot 4.2"
-      - "Modulith"
-      - "React 19"
+      - "Python"
     # Phase 11: Incident und Nachbetrachtung (ex WS-10); Quelle fuer den vorhandenen company-mcp-Empfaenger /api/v1/incidents/closed.
     repo_remote: "https://github.com/Arnold1307/Phoenix.git"
     vertraege:
       - "sdlc-event/v1"
-    # geplant produziert: incident.opened, incident.resolved, postmortem.published (incident.closed entsteht in company-mcp)
-    produziert_ereignisse: []
-    # geplant konsumiert: release.deployed, release.rolled_back, alert.firing, alert.resolved, slo.budget_exhausted, vulnerability.detected, task.done
-    konsumiert_ereignisse: []
+    produziert_ereignisse:
+      - "incident.opened"
+      - "incident.resolved"
+      - "incident.closed"
+      - "postmortem.published"
+    # liest eine Datei mit JSON-Zeilen, noch keinen Feed
+    konsumiert_ereignisse:
+      - "release.deployed"
     owner: "zu benennen"
-    status: "entwurf"
+    status: "aktiv"
     slo: ""
     runbook: ""
     dashboard: ""
@@ -478,18 +475,23 @@ projekte:
     rolle_in_kette: "klammer"
     stack:
       - "Python"
-      - "PostgreSQL"
-      - "Grafana"
     # Phase 12: Wirkung messen, DORA und K-1..K-12 (ex WS-07).
     repo_remote: "https://github.com/Arnold1307/Tidemark.git"
     vertraege:
       - "sdlc-event/v1"
-    # geplant produziert: keine
     produziert_ereignisse: []
-    # geplant konsumiert: alle ueber den Ereignis-Feed (WS-24)
-    konsumiert_ereignisse: []
+    # liest eine Datei mit JSON-Zeilen, noch keinen Feed
+    konsumiert_ereignisse:
+      - "release.deployed"
+      - "release.rolled_back"
+      - "incident.resolved"
+      - "incident.closed"
+      - "spec.approved"
+      - "llm.run"
+      - "review.feedback"
+      - "test.completed"
     owner: "zu benennen"
-    status: "entwurf"
+    status: "aktiv"
     slo: ""
     runbook: ""
     dashboard: ""
@@ -499,20 +501,15 @@ projekte:
     ordner: "Portcullis"
     rolle_in_kette: "klammer"
     stack:
-      - "Java 25"
-      - "Spring Boot 4.2"
       - "Python"
-      - "OpenTofu"
     # Querschnitt: Identitaet, Zugang, Geheimnisse (ex WS-04).
     repo_remote: "https://github.com/Arnold1307/Portcullis.git"
     vertraege:
       - "sdlc-event/v1"
-    # geplant produziert: access.review_completed
     produziert_ereignisse: []
-    # geplant konsumiert: keine
     konsumiert_ereignisse: []
     owner: "zu benennen"
-    status: "entwurf"
+    status: "aktiv"
     slo: ""
     runbook: ""
     dashboard: ""

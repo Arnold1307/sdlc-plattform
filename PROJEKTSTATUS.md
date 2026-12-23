@@ -1,5 +1,14 @@
 # Projektstatus SDLC-Workspace
 
+## Arbeitsstand 23.12.2026 (lokal, nicht committet, nicht in der CI gelaufen)
+
+- **Neun Phasenwerkzeuge haben Code** (Keystone, Foundry, Crucible, Aegis, Slipway, Sentinel, Phoenix, Portcullis, Tidemark): Kommandozeile, GitHub Action, Demo, zusammen 243 Tests lokal grün. Das löst die Zurückstellung vom 13.12. ab, siehe Nachtrag in [ADR-005](adr/ADR-005-phasenprojekte.md). Noch kein Nutzer außerhalb des Workspace.
+- **Kettenlauf** `chain-demo/run.py`: eine erfundene Änderung durch alle neun Werkzeuge, 26 Ereignisse, 0 Vertragsverstöße.
+- **sdlc-contracts:** zehn neue Payload-Schemas mit Fixtures und `sdlc-events check|send`; Python-Tests 420 grün, unveröffentlicht.
+- **CI-Härtung:** Actions in den Repos auf Commit-SHAs gepinnt, fehlende Token-Rechte ergänzt, nicht vorhandener Tag `trivy-action@0.33.1` ersetzt.
+- **Golden Path:** aufgeteilt; das Secret `GH_MULTI_REPO_TOKEN` braucht nur noch Lesezugriff auf ACTOR, die übrigen Repos sind öffentlich.
+- **Plan:** [VERBESSERUNGSPLAN-2026-12.md](VERBESSERUNGSPLAN-2026-12.md)
+
 ## Stand 22.12.2026 (Security-Härtung, Open-Source-Grundlagen, VPS-Go-Live-Stack & Public-CIs)
 
 - **Open Source & GitHub-Sicherheit:** Alle 19 SDLC-Repos tragen jetzt eine MIT-`LICENSE` (Arnold Krieger, 2026) und eine `SECURITY.md` mit privatem Meldeweg. Nach Historienprüfung (keine `.env`- oder Private-Key-Dateien in der Historie) wurden **17 Repos öffentlich geschaltet** und **GitHub Private Vulnerability Reporting (`PVR=ON`)** aktiviert (`SpecLab`, `company-brain`, `company-mcp`, `Lodestar`, `Pruefstand`, `ReleaseProof`, `sdlc-contracts`, `sdlc-plattform`, `Aegis`, `Crucible`, `Foundry`, `Keystone`, `Phoenix`, `Portcullis`, `Sentinel`, `Slipway`, `Tidemark`).
@@ -41,7 +50,7 @@
 - **`ACTOR` (`9a8de2f`):** `POST /api/v1/tasks` ordnet `sprintId` zu und prüft Teammitgliedschaft (`TeamSecurity.canAccessSprint`); GitHub Actions CI (`49233271974`) komplett grün (Frontend, Backend inkl. Testcontainers-ITs, Docker Build).
 - **`company-brain` (`d782f3a`):** OS-Upgrade im Runtime-Dockerfile schließt `CVE-2026-136270` (`glibc`); GitHub Actions CI (`49233304947`) komplett grün (`image-scan` 0 HIGH/CRITICAL).
 - **ReleaseProof** (damaliger Repository-Name `nachweis`, privat, `2ec8575`): Eigenständiges Python-CLI & Composite GitHub Action für Lückenbericht und `sdlc-evidence/v1`-Release-Nachweis; GitHub Actions CI (`49233734069`) grün (`test` 42/42 + Demo, `action-smoke`).
-- **ADR-005 (10 Phasenprojekte):** Weiterhin zurückgestellt.
+- **ADR-005 (10 Phasenprojekte):** Damals zurückgestellt; seit 22.12. abgelöst, siehe oben.
 - **Offen in CI:** `sdlc-plattform` `golden-path.yml` braucht ein feingranulares Read-Only-PAT im Repo-Secret `GH_MULTI_REPO_TOKEN`.
 
 ## Stand 12.12.2026 (Portfolio-Bereinigung)
