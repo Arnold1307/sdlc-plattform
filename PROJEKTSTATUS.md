@@ -1,6 +1,15 @@
 # Projektstatus SDLC-Workspace
 
-## Arbeitsstand 23.12.2026 (lokal, nicht committet, nicht in der CI gelaufen)
+## Arbeitsstand 25.12.2026 (Git-Prüfung, Korrektur zum 23.12.)
+
+- **Committet:** Der Stand vom 23.12. liegt als `2efc55c` auf `origin/main`. Die Angabe "lokal, nicht committet" im Abschnitt 23.12. war zum Zeitpunkt der Prüfung veraltet.
+- **sdlc-contracts:** Der Commit `2b24e52` (Ereignis-Prüfung und Zustellung, Phasenwerkzeug-Schemas) liegt auf `origin/main`. Die Angabe "unveröffentlicht" aus dem Abschnitt 23.12. ist damit überholt. Am 24.12. kam `7716d75` dazu: `commons-compress` in `java-outbox` auf 1.28.0 gepinnt.
+- **Arbeitsbäume:** Alle 20 Git-Repos im Workspace hatten am 25.12. keine uncommitteten Änderungen.
+- **Letzter Stand einzelner Anwendungen:** `ai-learning` auf `3638209` (25.12., Doku nach P0 und Landingpage). `ai-learning-demo` ist ein Git-Worktree auf Branch `feature/demo` mit demselben Commit.
+- **Remote-Namen:** Der Ordner `Pipeline` zeigt auf das GitHub-Repo `Arnold1307/Pruefstand`. Ob das bewusst ist, ist nicht geklärt.
+- **Nicht neu geprüft:** Die Testzahlen (243 Phasen-Tests, 420 Contracts-Tests) und der Kettenlauf stammen aus dem Stand vom 23.12. und wurden am 25.12. nicht erneut ausgeführt.
+
+## Arbeitsstand 23.12.2026 (Stand bei Erstellung "lokal, nicht committet"; committet als `2efc55c`, siehe 25.12.)
 
 - **Neun Phasenwerkzeuge haben Code** (Keystone, Foundry, Crucible, Aegis, Slipway, Sentinel, Phoenix, Portcullis, Tidemark): Kommandozeile, GitHub Action, Demo, zusammen 243 Tests lokal grün. Das löst die Zurückstellung vom 13.12. ab, siehe Nachtrag in [ADR-005](adr/ADR-005-phasenprojekte.md). Noch kein Nutzer außerhalb des Workspace.
 - **Kettenlauf** `chain-demo/run.py`: eine erfundene Änderung durch alle neun Werkzeuge, 26 Ereignisse, 0 Vertragsverstöße.
