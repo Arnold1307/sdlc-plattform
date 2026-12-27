@@ -26,8 +26,8 @@
 
 - **Committet:** Der Stand vom 23.12. liegt als `2efc55c` auf `origin/main`. Die Angabe "lokal, nicht committet" im Abschnitt 23.12. war zum Zeitpunkt der Prüfung veraltet.
 - **sdlc-contracts:** Der Commit `2b24e52` (Ereignis-Prüfung und Zustellung, Phasenwerkzeug-Schemas) liegt auf `origin/main`. Die Angabe "unveröffentlicht" aus dem Abschnitt 23.12. ist damit überholt. Am 24.12. kam `7716d75` dazu: `commons-compress` in `java-outbox` auf 1.28.0 gepinnt.
-- **Arbeitsbäume:** Alle 20 Git-Repos im Workspace hatten am 25.12. keine uncommitteten Änderungen.
-- **Letzter Stand einzelner Anwendungen:** `ai-learning` auf `3638209` (25.12., Doku nach P0 und Landingpage). `ai-learning-demo` ist ein Git-Worktree auf Branch `feature/demo` mit demselben Commit.
+- **Arbeitsbäume:** Alle 20 Arbeitsverzeichnisse im Workspace hatten am 25.12. keine uncommitteten Änderungen.
+- **Letzter Stand einzelner Anwendungen:** `ai-learning` auf `3638209` (25.12., Doku nach P0 und Landingpage). `ai-learning-demo` ist ein Git-Worktree auf Branch `feature/demo`; die damalige Annahme, beide stünden auf demselben Commit, wurde am 26.12. widerlegt.
 - **Remote-Namen:** Der Ordner `Pipeline` zeigt auf das GitHub-Repo `Arnold1307/Pruefstand`. Ob das bewusst ist, ist nicht geklärt.
 - **Nicht neu geprüft:** Die Testzahlen (243 Phasen-Tests, 420 Contracts-Tests) und der Kettenlauf stammen aus dem Stand vom 23.12. und wurden am 25.12. nicht erneut ausgeführt.
 

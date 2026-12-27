@@ -53,6 +53,10 @@ on:
         description: "Lizenz für gitleaks-action bei Organisationskonten (optional)"
         required: false
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

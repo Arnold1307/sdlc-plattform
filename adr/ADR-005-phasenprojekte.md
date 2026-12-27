@@ -10,7 +10,7 @@ Der Betreiber hat am 22.12.2026 beauftragt, dass jedes Projekt Code und einen ei
 - **Kein Server.** Neun Projekte (alle außer Lodestar) sind Kommandozeilen-Werkzeuge mit Dateien im Repo. Webanwendungen, Datenbanken und Dienste aus den Specs sind nicht gebaut, auch nicht für Phoenix, Crucible und Aegis.
 - **Am eigenen Repo nützlich.** Jedes Werkzeug muss ohne die übrigen Projekte etwas zeigen.
 
-Weiterhin gilt: Für keines der neun ist ein Nutzer außerhalb dieses Workspace belegt. Ausbau deshalb nur einzeln und mit belegtem Bedarf. Vorschlag: Werkzeuge ohne Nutzer am 31.03.2027 archivieren. **Diese Frist ist noch nicht entschieden.** Stand je Projekt: [Verbesserungsplan 2026-12](../VERBESSERUNGSPLAN-2026-12.md).
+Weiterhin gilt: Für keines der neun ist ein Nutzer außerhalb dieses Workspace belegt. Ausbau deshalb nur einzeln und mit belegtem Bedarf. Der Betreiber hat am 26.12.2026 den 31.03.2027 als Prüftermin für Werkzeuge ohne externen Nutzer bestätigt. Das ist ein Entscheidungstermin, keine automatische Archivierung; die tatsächliche Archivierung braucht dann eine eigene Prüfung und Umsetzung. Stand je Projekt: [Verbesserungsplan 2026-12](../VERBESSERUNGSPLAN-2026-12.md).
 
 ## Nachtrag 13.12.2026: zurückgestellt
 
