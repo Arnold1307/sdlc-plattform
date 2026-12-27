@@ -1,25 +1,24 @@
-# Produktiver VPS-Stack für die öffentlichen SDLC-Anwendungen hinter Caddy (Auto-TLS).
+# Produktiver VPS-Stack für die öffentlichen SDLC-Anwendungen hinter Caddy (IP-TLS).
 #
 # Dienste:
-#   - SpecLab       (https://${SPECLAB_DOMAIN})
-#   - company-brain (https://${BRAIN_DOMAIN})
-#   - company-mcp   (https://${MCP_DOMAIN})
-#   - Lodestar      (https://${LODESTAR_DOMAIN})
+#   - SpecLab       (https://${PUBLIC_IP})
+#   - company-brain (https://${PUBLIC_IP}:8444)
+#   - company-mcp   (https://${PUBLIC_IP}:8445)
+#   - Lodestar      (https://${PUBLIC_IP}:8446)
 #
 # Sicherheit:
-#   - Nur Caddy exponiert Ports (80/443). Keine Datenbank- oder Backend-Host-Ports.
+#   - Nur Caddy exponiert Ports (80/443, 8444-8446). Keine Datenbank- oder Backend-Host-Ports.
 #   - Alle Passwörter und Secrets sind Pflicht (:?).
 #   - Alle Apps laufen im Profil `prod` (Demo-Seeds aus, Swagger aus, Secure-Cookies an).
 #   - company-mcp-Frontend wird mit NG_CONFIGURATION=production (ohne Demo-Konten) gebaut.
 #
-# Start:
-#   cp .env.prod.example .env && chmod 600 .env   # Domains & Secrets eintragen
-#   docker compose -f compose.prod.yml up -d --build
+# Deployment must be initiated by the approved Slipway release path. Do not run
+# `docker compose up --build` on production: it bypasses artifact and release gates.
 
 services:
   # ---- Reverse Proxy & Auto-TLS ---------------------------------------------
   caddy:
-    image: caddy:2-alpine
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     restart: unless-stopped
     depends_on:
       speclab-frontend:
@@ -32,14 +31,14 @@ services:
         condition: service_healthy
     environment:
       ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL fuer Lets Encrypt setzen}
-      SPECLAB_DOMAIN: ${SPECLAB_DOMAIN:?SPECLAB_DOMAIN setzen}
-      BRAIN_DOMAIN: ${BRAIN_DOMAIN:?BRAIN_DOMAIN setzen}
-      MCP_DOMAIN: ${MCP_DOMAIN:?MCP_DOMAIN setzen}
-      LODESTAR_DOMAIN: ${LODESTAR_DOMAIN:?LODESTAR_DOMAIN setzen}
+      PUBLIC_IP: ${PUBLIC_IP:?PUBLIC_IP setzen}
     ports:
       - "80:80"
       - "443:443"
       - "443:443/udp"
+      - "8444:8444"
+      - "8445:8445"
+      - "8446:8446"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -140,7 +139,7 @@ services:
       OPEN_BRAIN_DB_USER: openbrain
       DB_PASSWORD: ${BRAIN_DB_PASSWORD:?BRAIN_DB_PASSWORD setzen}
       ENCRYPTION_KEY: ${BRAIN_ENCRYPTION_KEY:?BRAIN_ENCRYPTION_KEY setzen (Base64 von 32 Byte)}
-      PUBLIC_URL: https://${BRAIN_DOMAIN}
+      PUBLIC_URL: https://${PUBLIC_IP}:8444
       OPEN_BRAIN_DATA_DIR: /app/data
       COMPANY_BRAIN_SERVICE_TOKEN: ${COMPANY_BRAIN_SERVICE_TOKEN:-}
       COMPANY_MCP_EVENTS_URL: http://mcp-backend:8080/api/v1/events
