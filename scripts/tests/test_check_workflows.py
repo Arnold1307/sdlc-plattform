@@ -189,6 +189,18 @@ class CheckWorkflowsTest(unittest.TestCase):
         self.assertIn("Vollständige 40-stellige SHA-1 in Kleinbuchstaben", text)
         self.assertIn('if [[ ! "$COMMIT_FROM" =~ ^[0-9a-f]{40}$ ]]; then', text)
 
+    def test_prod_gate3_uses_spec_lab_reference_separate_from_semver(self):
+        workflow = self.mod.parse_yaml((WORKFLOWS / "deploy.yml").read_text(encoding="utf-8"))
+        inputs = workflow["on"]["workflow_call"]["inputs"]
+        self.assertEqual(inputs["gate3-ref"]["default"], "")
+        gate_step = next(step for step in workflow["jobs"]["deploy"]["steps"]
+                         if step.get("name") == "Gate 3 - Freigabe in SpecLab (nur prod)")
+        self.assertEqual(gate_step["env"]["GATE3_REF"], "${{ inputs.gate3-ref }}")
+        self.assertIn("/releases/${encoded_ref}/gates/3", gate_step["run"])
+        self.assertNotIn("/releases/${VERSION}/gates/3", gate_step["run"])
+        self.assertIn(".version // empty", gate_step["run"])
+        self.assertIn(".gate // empty", gate_step["run"])
+
     def test_missing_event_is_reported(self):
         self.write(
             "deploy.yml",

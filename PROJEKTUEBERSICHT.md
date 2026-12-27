@@ -1,6 +1,8 @@
 # Projektübersicht SDLC-Workspace
 
-> **Arbeitsstand 23.12.2026 (führend, lokal, nicht committet):** Keystone, Foundry, Crucible, Aegis, Slipway, Sentinel, Phoenix, Portcullis und Tidemark haben jetzt Code (Kommandozeile, GitHub Action, Demo). Wo unten „Entwurf“, „kein Code“ oder „zurückgestellt“ steht, gilt der [Nachtrag in ADR-005](adr/ADR-005-phasenprojekte.md) und der [Verbesserungsplan 2026-12](VERBESSERUNGSPLAN-2026-12.md). Die geplanten Dienste und Oberflächen aus den Tabellen sind nicht gebaut.
+> **Aktualisierung 26.12.2026:** Die neun Phasenwerkzeuge haben inzwischen Code (Kommandozeile, GitHub Action, Demo); der lokale Stand ist committet. Für Tests und Abnahmen gilt der datierte [Projektstatus](PROJEKTSTATUS.md), nicht der historische Snapshot darunter. Der Workspace hat 19 eigenständige Repos und den zusätzlichen Worktree `ai-learning-demo`; dessen `feature/demo`-Branch weicht von `ai-learning/main` ab.
+
+> **Historischer Arbeitsstand 23.12.2026:** Wo unten „Entwurf“, „kein Code“ oder „zurückgestellt“ steht, gilt der [Nachtrag in ADR-005](adr/ADR-005-phasenprojekte.md) und der [Verbesserungsplan 2026-12](VERBESSERUNGSPLAN-2026-12.md). Geplante Dienste und Oberflächen aus den Tabellen sind nicht gebaut.
 
 > **Arbeitsstand 18.12.2026 (lokale Prüfung, nicht live gegen GitHub abgeglichen):**
 > - Die vorherigen Lodestar-, SpecLab-, Contracts- und Statusänderungen sind lokal committed; neue CI-Snapshots/-Prüfungen in Lodestar und SpecLab sind uncommittet. `sdlc-plattform/harnesses/` bleibt ungetrackt und unangetastet. Nichts wurde gepusht. Die CI-Angaben darunter sind der letzte dokumentierte Stand vom 16.12., keine am 18.12. neu abgefragten GitHub-Runs.

@@ -66,6 +66,10 @@ on:
         description: "Dienst-Token für POST /api/v1/events (test.completed); nur nötig, wenn COMPANY_MCP_EVENTS_URL gesetzt ist"
         required: false
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

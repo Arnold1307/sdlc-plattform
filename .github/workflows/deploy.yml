@@ -15,7 +15,7 @@
 # Ereignisse (WS-22 T4, A-4): release.deployed nach grünem Health-Check, release.rolled_back nach erfolgreichem Rollback.
 #   Nur mit Variable COMPANY_MCP_EVENTS_URL; ohne sie Hinweis und Überspringen. Dann Pflicht: Variable COMPANY_MCP_TENANT_ID,
 #   Secret COMPANY_MCP_SERVICE_TOKEN und Eingabe commit-from.
-# Offen (eigene Tasks, nicht hier): SpecLab-API-Vertrag (WS-22 T3), Environment-Schutzregeln in GitHub (Repo-Einstellung).
+# Offen: Aufrufer in den Service-Repos und GitHub-Environment-Schutzregeln (Repo-Einstellungen).
 
 name: deploy
 
@@ -30,6 +30,11 @@ on:
         description: "Release-Kennung, z. B. v1.4.0"
         required: true
         type: string
+      gate3-ref:
+        description: "SpecLab-Referenz für Gate 3 (WorkItem-Key, Release-/WorkItem-UUID oder Merge-Commit-SHA); Pflicht für prod"
+        required: false
+        type: string
+        default: ""
       image:
         description: "Image-Name ohne Tag, z. B. ghcr.io/<owner>/<repo>"
         required: true
@@ -119,40 +124,66 @@ jobs:
     steps:
       - name: Umgebung prüfen
         shell: bash
+        env:
+          REF_PROTECTED: ${{ github.ref_protected }}
         run: |
           case "$ENVIRONMENT" in
-            dev|staging|prod) echo "Umgebung: $ENVIRONMENT" ;;
+            dev|staging) echo "Umgebung: $ENVIRONMENT" ;;
+            prod)
+              if [[ "$REF_PROTECTED" != "true" ]]; then
+                echo "::error::Deploy nach prod ist nur von einem durch Branch-Protection oder Ruleset geschützten Ref erlaubt."
+                exit 1
+              fi
+              echo "Umgebung: prod (geschützter Ref)"
+              ;;
             *) echo "::error::Unbekannte Umgebung '$ENVIRONMENT' (erlaubt: dev, staging, prod)"; exit 1 ;;
           esac
 
       # Gate 3 (WS-22 A-3, T3, AK-1): prod verlangt die Freigabe in SpecLab. Ohne SPECLAB_RELEASE_API
       # bricht der Schritt für prod ab. dev und staging brauchen keine Gate-3-Freigabe.
-      # Vertrag (SpecLab ReleaseGateController): GET <SPECLAB_RELEASE_API>/releases/<version>/gates/3
-      # (mit SPECLAB_RELEASE_API=https://<speclab>/api) liefert JSON mit "status": "approved" | "pending".
+      # Vertrag (SpecLab ReleaseGateController): Der Pfadparameter ist ein WorkItem-Key,
+      # eine Release-/WorkItem-UUID oder Merge-Commit-SHA, nicht die semantische Release-Version.
+      # GET <SPECLAB_RELEASE_API>/releases/<gate3-ref>/gates/3 liefert status und gate.
       - name: Gate 3 - Freigabe in SpecLab (nur prod)
         if: ${{ inputs.environment == 'prod' }}
         shell: bash
         env:
           SPECLAB_RELEASE_API: ${{ vars.SPECLAB_RELEASE_API }}
           SPECLAB_TOKEN: ${{ secrets.SPECLAB_TOKEN }}
+          GATE3_REF: ${{ inputs.gate3-ref }}
         run: |
           if [ -z "${SPECLAB_RELEASE_API:-}" ]; then
             echo "::error::SPECLAB_RELEASE_API ist nicht gesetzt. Ohne Gate-3-Abfrage kein Deploy nach prod."
             exit 1
           fi
+          case "$SPECLAB_RELEASE_API" in
+            https://*) ;;
+            *) echo "::error::SPECLAB_RELEASE_API muss eine HTTPS-Basis-URL sein."; exit 1 ;;
+          esac
           if [ -z "${SPECLAB_TOKEN:-}" ]; then
             echo "::error::Secret SPECLAB_TOKEN fehlt. Gate-3-Abfrage nicht möglich."
             exit 1
           fi
-          url="${SPECLAB_RELEASE_API%/}/releases/${VERSION}/gates/3"
-          body="$(curl --fail --silent --show-error -H "Authorization: Bearer ${SPECLAB_TOKEN}" "$url")" \
-            || { echo "::error::Gate-3-Abfrage fehlgeschlagen (${url})."; exit 1; }
-          status="$(printf '%s' "$body" | jq -r '.status // empty')"
-          if [ "$status" != "approved" ]; then
-            echo "::error::Gate 3 für ${VERSION} ist '${status:-unbekannt}', nicht 'approved'. Deploy nach prod abgebrochen."
+          if [ -z "${GATE3_REF:-}" ]; then
+            echo "::error::gate3-ref fehlt. Gate 3 kann nicht eindeutig einem SpecLab-Release zugeordnet werden."
             exit 1
           fi
-          echo "Gate 3 freigegeben für ${VERSION}."
+          encoded_ref="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.stdin.read().strip(), safe=""))' <<< "$GATE3_REF")"
+          url="${SPECLAB_RELEASE_API%/}/releases/${encoded_ref}/gates/3"
+          body="$(curl --fail --silent --show-error -H "Authorization: Bearer ${SPECLAB_TOKEN}" "$url")" \
+            || { echo "::error::Gate-3-Abfrage fehlgeschlagen (${url})."; exit 1; }
+          response_ref="$(printf '%s' "$body" | jq -r '.version // empty')"
+          gate="$(printf '%s' "$body" | jq -r '.gate // empty')"
+          status="$(printf '%s' "$body" | jq -r '.status // empty')"
+          if [ "$response_ref" != "$GATE3_REF" ] || [ "$gate" != "3" ]; then
+            echo "::error::SpecLab lieferte keinen passenden Gate-3-Beleg für '${GATE3_REF}'."
+            exit 1
+          fi
+          if [ "$status" != "approved" ]; then
+            echo "::error::Gate 3 für '${GATE3_REF}' ist '${status:-unbekannt}', nicht 'approved'. Deploy nach prod abgebrochen."
+            exit 1
+          fi
+          echo "Gate 3 freigegeben für '${GATE3_REF}'."
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -36,9 +36,9 @@ Stand 23.12.2026. Alle 19 Repos unter `C:\Develop\SDLC`. „Umgesetzt“ heißt:
 | Zehn Ereignisse im Kettendokument ohne Schema | Ereignisregister: „fehlt“ | behoben |
 | Kein gemeinsamer Weg zum Zustellen | jeder Sender mit eigenem Code | `sdlc-events` in sdlc-contracts |
 | Übersichtsseite verlinkte private Repos | ACTOR und ai-learning ergaben 404 | behoben |
-| Standardwerte für Geheimnisse in der Konfiguration | 37 Zeilen (`portcullis scan`), 21 davon im lokalen Golden Path | geprüft: Produktivprofile von ACTOR, company-mcp und ai-learning lehnen sie ab. Offen: begründete Ausnahmen eintragen |
-| Migrationen, nach denen ein Rollback bricht | SpecLab 5, ai-learning 4, company-mcp 1; ACTOR, company-brain und Lodestar 0 (`slipway migrations`) | historisch, nicht änderbar. Offen: Prüfung für neue Migrationen in die CI |
-| Toolchain-Versionen nicht festgelegt | `foundry doctor`: `.java-version` und `.python-version` fehlen in den meisten Repos | offen |
+| Standardwerte für Geheimnisse in der Konfiguration | 37 Zeilen (`portcullis scan`), 21 davon im lokalen Golden Path | lokale Entwicklungs-/Demo-Ausnahmen begründet; keine unzulässigen Standardwerte in den sechs Apps und `ai-learning-demo` |
+| Migrationen, nach denen ein Rollback bricht | SpecLab 5, ai-learning 4, company-mcp 1; ACTOR, company-brain und Lodestar 0 (`slipway migrations`) | historische Funde bleiben bestehen; `slipway migrations --since` prüft neue Änderungen in sechs Apps und `ai-learning-demo` |
+| Toolchain-Versionen nicht festgelegt | `.java-version`, `.python-version` und unterprojektbezogene Node-Versionen | Pins und CI abgeglichen; `foundry doctor` ohne Befunde in 20 Arbeitsverzeichnissen |
 
 ## 3. Die Projekte
 
@@ -57,7 +57,7 @@ Hier wurde in dieser Runde nur die CI geändert. Fachliche Arbeit an SpecLab, Pr
 | **ai-learning** | Lernstoff aus echten Specs und Incidents | öffentlich erst nach Schlüsselwechsel | Lehren aus `postmortem.published` |
 | **Lodestar** | Begründet, warum etwas gebaut wird | Oberfläche | Erst ausbauen, wenn ein Team den Eingang braucht |
 | **sdlc-contracts** | Ein Format für alle Werkzeuge | Version 2.3.0 veröffentlichen | Release nach dem nächsten grünen Lauf |
-| **sdlc-plattform** | Belegt das Zusammenspiel | grüner Golden Path | Lesezugriff auf ACTOR als Secret `GH_MULTI_REPO_TOKEN` |
+| **sdlc-plattform** | Belegt das Zusammenspiel | grüner Golden Path | CI nach Commit und Push grün, einschließlich `chain-demo` |
 
 ### Neun neue Werkzeuge
 
@@ -83,7 +83,7 @@ Zusammenspiel: `python chain-demo/run.py` führt eine erfundene Änderung durch 
 |---|---|---|
 | Sofort | Änderungen sichten, committen, CI grün: erst `sdlc-contracts` und die neun Werkzeuge, dann `sdlc-plattform` | alle Läufe grün, auch `chain-demo` |
 | Sofort | Alte Schlüssel wechseln (ACTOR, ai-learning) | beide Repos öffentlich |
-| Januar | `foundry lint-ci`, `portcullis scan` und `slipway migrations --since` in die CI der Anwendungen | neue Verstöße machen den Pull Request rot |
+| Lokal umgesetzt (26.12.) | `foundry lint-ci`, `portcullis scan` und `slipway migrations --since` als gepinnte Governance-Workflows in ACTOR, SpecLab, company-brain, company-mcp, ai-learning und Lodestar (plus `ai-learning-demo`) | alle drei lokalen Gates grün; GitHub-CI erst nach Commit und Push |
 | Januar | Eigene Änderungen mit `Spec-Ref:` führen | 80 % der neuen Änderungen haben einen Bezug |
 | Januar | Eine Anwendung auf den VPS, ausgeliefert mit Slipway | erstes echtes `release.deployed` |
 | Februar | ReleaseProof und ein Werkzeug bei einem fremden Team | gemessene Zeit für eine Auditfrage, vorher und nachher |
@@ -98,6 +98,5 @@ Zusammenspiel: `python chain-demo/run.py` führt eine erfundene Änderung durch 
 
 ## 6. Offen für den Betreiber
 
-1. **ADR-005:** Das Bauen der neun Werkzeuge hebt die Zurückstellung vom 13.12. auf. Soll die Frist 31.03.2027 gelten?
-2. **Zugänge:** Schlüssel wechseln, `GH_MULTI_REPO_TOKEN` mit Lesezugriff auf ACTOR anlegen, VPS und Domain nennen.
-3. **Rollenkatalog** in `Portcullis/catalog/roles.yaml` prüfen und freigeben.
+1. **Zugänge:** `GH_MULTI_REPO_TOKEN` ist in `sdlc-plattform` gesetzt; Lesezugriff auf ACTOR wurde geprüft. Offen: Provider-Schlüsselwechsel sowie VPS-Verknüpfung und Produktionsdomain.
+2. **Rollenkatalog** in `Portcullis/catalog/roles.yaml` prüfen und freigeben.
