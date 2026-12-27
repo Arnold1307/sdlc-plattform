@@ -11,7 +11,7 @@
 - **Branches und PRs (GitHub-Abfrage 27.12.2026, 15:30 CET):**
   - `sdlc-plattform`-PR [#21](https://github.com/Arnold1307/sdlc-plattform/pull/21) ist offen auf `copilot/foundry-attestation-gate` (Abfrage-HEAD `7cc05011f206010bcf0ac9b764dd026f47fd757c`), erfordert Review und ist noch nicht in `main`. Der neue Workflow-Check war erfolgreich ([Run 52121565985](https://github.com/Arnold1307/sdlc-plattform/actions/runs/52121565985)); er belegt keinen Live-Deploy.
   - In `ai-learning` sind PR [#29](https://github.com/Arnold1307/ai-learning/pull/29) und PR [#30](https://github.com/Arnold1307/ai-learning/pull/30) gemergt; lokales `main` und `origin/main` stehen auf Merge-Commit `b837fb9c8f11e002530c82f9efd5a77f8a1a96cb`. Für PR #30 bestanden Backend, Compose, Frontend, Governance und E2E ([Backend-Run 52121279179](https://github.com/Arnold1307/ai-learning/actions/runs/52121279179), [Frontend-/E2E-Run 52121279243](https://github.com/Arnold1307/ai-learning/actions/runs/52121279243)).
-  - `ai-learning`-`origin/prod` ist ein Vorfahr von `origin/main` und liegt 15 Commits zurück; es wurde kein Produktionsrollout ausgeführt. Lokale Änderungen in den separaten `ai-learning-demo`- und `company-brain`-Arbeitsverzeichnissen sind nicht Teil dieser PRs und wurden nicht verändert.
+  - Die entfernten `ai-learning`-Branches `feature/demo` und `prod` waren in `main` enthalten und wurden am 27.12.2026 gelöscht; es wurde kein Produktionsrollout ausgeführt. Lokale Änderungen in den separaten `ai-learning-demo`- und `company-brain`-Arbeitsverzeichnissen sind nicht Teil dieser PRs und wurden nicht verändert; die dort ausgecheckten lokalen Branches bleiben erhalten.
 
 ## Arbeitsstand 26.12.2026 (lokale Prüfungen)
 
