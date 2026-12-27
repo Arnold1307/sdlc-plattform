@@ -63,6 +63,13 @@ class CheckWorkflowsTest(unittest.TestCase):
     def test_main_exits_zero_on_real_workflows(self):
         self.assertEqual(self.mod.main(["--dir", str(WORKFLOWS)]), 0)
 
+    def test_workflow_checks_run_for_workflow_pull_requests(self):
+        doc = self.mod.parse_yaml((WORKFLOWS / "workflow-checks.yml").read_text(encoding="utf-8"))
+        self.assertIn(".github/workflows/**", doc["on"]["pull_request"]["paths"])
+        commands = "\n".join(step.get("run", "") for step in doc["jobs"]["check"]["steps"])
+        self.assertIn("python scripts/check-workflows.py", commands)
+        self.assertIn("test_check_workflows.py", commands)
+
     # Synthetische Fälle
 
     def test_reusable_file_without_workflow_call_is_reported(self):
