@@ -1,6 +1,6 @@
 # WS-22 T2 (A-2, A-3, AK-1, AK-3): gemeinsamer Deploy-Ablauf als wiederverwendbarer Workflow.
 #
-# Ablauf: Umgebung prüfen -> Gate 3 (nur prod) -> Build -> Signatur (cosign) -> Smoke-Test
+# Ablauf: Umgebung prüfen -> Gate 3 (nur prod) -> attestiertes Image prüfen -> Signatur (cosign) -> Smoke-Test
 #         -> Server-Wartung (alte Images entfernen, apt update/upgrade) -> Deploy -> Health-Check -> bei Fehler nach Deploy-Start: Rollback auf previous-version.
 #
 # PLATZHALTER - Zielplattform offen (WS-22, Nicht-Ziel und Risiko "Zielplattform fehlt"):
@@ -39,6 +39,11 @@ on:
         description: "Image-Name ohne Tag, z. B. ghcr.io/<owner>/<repo>"
         required: true
         type: string
+      artifact-digest:
+        description: "SHA-256-Digest eines von Foundry gebauten und attestierten Images; Pflicht für prod"
+        required: false
+        type: string
+        default: ""
       registry:
         description: "Container-Registry für docker/login-action"
         required: false
@@ -107,6 +112,7 @@ on:
 permissions:
   contents: read
   packages: write
+  attestations: read
 
 concurrency:
   group: deploy-${{ inputs.environment }}-${{ inputs.image }}
@@ -138,6 +144,32 @@ jobs:
               ;;
             *) echo "::error::Unbekannte Umgebung '$ENVIRONMENT' (erlaubt: dev, staging, prod)"; exit 1 ;;
           esac
+
+      - name: Image und Artefakt-Digest prüfen
+        shell: bash
+        env:
+          IMAGE_NAME: ${{ inputs.image }}
+          REGISTRY: ${{ inputs.registry }}
+          ARTIFACT_DIGEST: ${{ inputs.artifact-digest }}
+        run: |
+          if [ -n "$ARTIFACT_DIGEST" ] && [[ ! "$ARTIFACT_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::artifact-digest muss sha256:<64 kleingeschriebene Hex-Zeichen> sein."
+            exit 1
+          fi
+          if [ "$ENVIRONMENT" = "prod" ] && [ -z "$ARTIFACT_DIGEST" ]; then
+            echo "::error::prod verlangt einen attestierten Foundry-Digest; ein lokaler Workflow-Build ist nicht zulässig."
+            exit 1
+          fi
+          if [ -n "$ARTIFACT_DIGEST" ]; then
+            if [[ ! "$IMAGE_NAME" =~ ^ghcr\.io/[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._/-]*$ ]]; then
+              echo "::error::Attestierte Images müssen kleingeschriebene GHCR-Namen ohne Tag sein."
+              exit 1
+            fi
+            if [ "$REGISTRY" != "ghcr.io" ]; then
+              echo "::error::Attestierte Artefakte müssen über ghcr.io bezogen werden."
+              exit 1
+            fi
+          fi
 
       # Gate 3 (WS-22 A-3, T3, AK-1): prod verlangt die Freigabe in SpecLab. Ohne SPECLAB_RELEASE_API
       # bricht der Schritt für prod ab. dev und staging brauchen keine Gate-3-Freigabe.
@@ -197,12 +229,53 @@ jobs:
 
       - name: Build (Image bauen und pushen)
         id: build
+        if: ${{ inputs.artifact-digest == '' }}
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{ inputs.context }}
           file: ${{ inputs.dockerfile }}
           push: true
           tags: ${{ inputs.image }}:${{ inputs.version }}
+
+      - name: Image-Digest bestimmen
+        id: artifact
+        shell: bash
+        env:
+          PROVIDED_DIGEST: ${{ inputs.artifact-digest }}
+          BUILT_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          digest="${PROVIDED_DIGEST:-$BUILT_DIGEST}"
+          if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Kein gültiger Image-Digest verfügbar."
+            exit 1
+          fi
+          echo "digest=${digest}" >> "$GITHUB_OUTPUT"
+
+      - name: Foundry-Provenance und SBOM verifizieren
+        if: ${{ inputs.artifact-digest != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_URI: oci://${{ inputs.image }}@${{ steps.artifact.outputs.digest }}
+          SOURCE_REPOSITORY: ${{ github.repository }}
+          SOURCE_REF: ${{ github.ref }}
+          SOURCE_DIGEST: ${{ github.sha }}
+        run: |
+          gh attestation verify "$IMAGE_URI" \
+            --repo "$SOURCE_REPOSITORY" \
+            --signer-workflow Arnold1307/Foundry/.github/workflows/build-attest.yml \
+            --signer-digest 4daf377823b2491154482db8442fee47e1884b9b \
+            --source-ref "$SOURCE_REF" \
+            --source-digest "$SOURCE_DIGEST" \
+            --predicate-type https://slsa.dev/provenance/v1
+          gh attestation verify "$IMAGE_URI" \
+            --repo "$SOURCE_REPOSITORY" \
+            --signer-workflow Arnold1307/Foundry/.github/workflows/build-attest.yml \
+            --signer-digest 4daf377823b2491154482db8442fee47e1884b9b \
+            --source-ref "$SOURCE_REF" \
+            --source-digest "$SOURCE_DIGEST" \
+            --predicate-type https://cyclonedx.org/bom
+          echo "Foundry-Provenance und CycloneDX-SBOM für ${IMAGE_URI} verifiziert."
 
       - name: Release-Kennung ermitteln
         id: release
@@ -231,7 +304,7 @@ jobs:
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
-          IMAGE_REF: ${{ inputs.image }}@${{ steps.build.outputs.digest }}
+          IMAGE_REF: ${{ inputs.image }}@${{ steps.artifact.outputs.digest }}
         run: |
           if [ -z "${COSIGN_PRIVATE_KEY:-}" ]; then
             echo "::error::Secret COSIGN_PRIVATE_KEY fehlt. Ohne Signatur kein Deploy."
@@ -242,7 +315,7 @@ jobs:
       - name: Smoke-Test
         shell: bash
         env:
-          SMOKE_IMAGE: ${{ inputs.image }}@${{ steps.build.outputs.digest }}
+          SMOKE_IMAGE: ${{ inputs.image }}@${{ steps.artifact.outputs.digest }}
           SMOKE_COMMAND: ${{ inputs.smoke-command }}
         run: bash -c "$SMOKE_COMMAND"
 
@@ -313,7 +386,7 @@ jobs:
         if: ${{ inputs.deploy-command != '' }}
         shell: bash
         env:
-          DEPLOY_IMAGE: ${{ inputs.image }}@${{ steps.build.outputs.digest }}
+          DEPLOY_IMAGE: ${{ inputs.image }}@${{ steps.artifact.outputs.digest }}
           DEPLOY_COMMAND: ${{ inputs.deploy-command }}
         run: bash -c "$DEPLOY_COMMAND"
 
@@ -344,7 +417,7 @@ jobs:
           TENANT_ID: ${{ vars.COMPANY_MCP_TENANT_ID }}
           COMMIT_FROM: ${{ inputs.commit-from }}
           COMMIT_TO: ${{ github.sha }}
-          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+          IMAGE_DIGEST: ${{ steps.artifact.outputs.digest }}
           MERGED_TASKS: ${{ inputs.merged-tasks }}
           SERVICE_NAME: ${{ steps.release.outputs.service }}
           RELEASE_ID: ${{ steps.release.outputs.release_id }}
