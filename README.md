@@ -148,5 +148,6 @@ Phase 3 (Ausbau)
 ## Engineering-Leitfaden und Agenten
 
 - [Engineering- und Spezifikationsleitfaden](docs/engineering-guide.md)
+- [Entwicklungsablauf, Skills und Agenten](docs/agent-development.md)
 - [Agent-Anweisungen](AGENTS.md)
 - [Skills](.agents/skills/) und [Agents](.agents/agents/)
