@@ -16,6 +16,19 @@ import run
 
 
 class RunnerTests(unittest.TestCase):
+    def test_golden_path_pins_complete_cross_repo_build_contexts(self):
+        workflow = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "golden-path.yml").read_text(
+            encoding="utf-8"
+        )
+        expected = {
+            "Arnold1307/ACTOR": "0852c9df97d9cfde5b3f8e38dadbea9aabfcb026",
+            "Arnold1307/company-brain": "ed219ce50bba0e6d128639addba0006df6f17c17",
+            "Arnold1307/sdlc-contracts": "ca41a607cc50684fb99f66f55a3f1495927945c9",
+        }
+        for repository, commit in expected.items():
+            self.assertIn(f"repository: {repository}", workflow)
+            self.assertIn(f"ref: {commit}", workflow)
+
     def test_speclab_compose_enables_otlp_traces_for_golden_path(self):
         compose = (Path(__file__).resolve().parents[1] / "compose.yml").read_text(encoding="utf-8")
         speclab = re.search(r"(?ms)^  speclab:\s*\n(.*?)(?=^  [a-z0-9_-]+:\s*$|\Z)", compose)
