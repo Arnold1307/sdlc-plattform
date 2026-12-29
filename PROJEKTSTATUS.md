@@ -1,5 +1,11 @@
 # Projektstatus SDLC-Workspace
 
+## Arbeitsstand 29.12.2026 (Branch-Integration)
+
+- **`company-brain`:** PR [#15](https://github.com/Arnold1307/company-brain/pull/15) wurde nach sechs erfolgreichen Checks per Ruleset-Bypass gemergt; Merge-Commit `d85820a85ab796f982fe39b7cc007ccbd5023bef`. Der Feature-Branch wurde lokal und auf GitHub gelöscht.
+- **`sdlc-plattform`:** PR [#21](https://github.com/Arnold1307/sdlc-plattform/pull/21) wurde nach erfolgreichem Workflow-Check per Ruleset-Bypass gemergt; Merge-Commit `1d1be7f2edc3a2d02eda6c919d15a42b20376886`. Der Feature-Branch wurde lokal und auf GitHub gelöscht.
+- Diese Merges belegen keinen Produktionsrollout; die offenen Go-live-Grenzen unten bleiben bestehen.
+
 ## Arbeitsstand 27.12.2026 (Go-live-Vorbereitung; kein Produktionsbetrieb)
 
 - **Domainlose TLS-Route:** Der VPS-Stack ist lokal auf Caddy 2.11.9 mit Let's-Encrypt-IP-Zertifikaten (ACME-Profil `shortlived`, 160 Stunden) und getrennten Ports 443/8444-8446 umgestellt. Caddy- und Compose-Konfiguration validieren; echte Zertifikatsausstellung, Erneuerung und Erreichbarkeit am VPS sind nicht geprüft. Der Runbook untersagt den direkten `docker compose up --build`-Start, weil er Release-Gates umgehen würde.
