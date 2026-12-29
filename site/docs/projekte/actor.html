@@ -124,7 +124,7 @@
       </div>
       <div>
         <h3>Schnellstart</h3>
-        <pre><code>cp .env.example .env   # JWT_SECRET, ENCRYPTION_KEY, ANTHROPIC_API_KEY, OPENROUTER_API_KEY, DB_PASSWORD
+        <pre><code>cp .env.example .env   # JWT_SECRET, ENCRYPTION_KEY, DB_PASSWORD (optional: ACTOR_AI_GATEWAY_*)
 docker compose up -d postgres
 cd backend &amp;&amp; ./mvnw spring-boot:run
 cd frontend &amp;&amp; npm install &amp;&amp; npm run dev</code></pre>

@@ -1,6 +1,6 @@
 # WS-25 Anschluss der Bestandsprojekte – Aufgaben
 
-Spec: `specs/25-anschluss-bestandsprojekte.md` · Status (13.12.2026): Commits zu T1 bis T9 liegen in den Repos; die Aufgaben unten sind damit nicht einzeln abgenommen. Sendertests in SpecLab, ACTOR, company-brain und Prüfstand sowie die Vertragstests am 13.12. grün nachgeprüft. AK-1 gegen einen echten company-mcp ist nicht geprüft. Teil B (T10 bis T14) ruht mit ADR-005.
+Spec: `specs/25-anschluss-bestandsprojekte.md` · Status (29.12.2026): Commits zu T1 bis T9 liegen auf `main` in den jeweiligen Repos (inkl. `company-brain#15` / `V26` und `ACTOR` `V9`); `sdlc-contracts` ist öffentlich (`v2.2.0`). Sendertests und lokale Suites sind am 29.12. erneut verifiziert (Details in [PROJEKTSTATUS.md](../PROJEKTSTATUS.md)). AK-1 gegen einen echten laufenden `company-mcp`-Stack und Teil B (T10–T14) bleiben offen.
 
 | # | Aufgabe | Repo / Dateien | Nachweis | Deckt |
 |---|---|---|---|---|

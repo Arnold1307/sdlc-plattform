@@ -4,6 +4,7 @@ Geprüft wird: wiederverwendbare Workflows deklarieren `on: workflow_call`,
 jede Action ist auf eine feste Version gepinnt (kein @main), keine Klartext-Geheimnisse.
 """
 import importlib.util
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -30,6 +31,7 @@ jobs:
 def load():
     spec = importlib.util.spec_from_file_location("check_workflows", SCRIPT)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -62,6 +64,13 @@ class CheckWorkflowsTest(unittest.TestCase):
 
     def test_main_exits_zero_on_real_workflows(self):
         self.assertEqual(self.mod.main(["--dir", str(WORKFLOWS)]), 0)
+
+    def test_workflow_checks_run_for_workflow_pull_requests(self):
+        doc = self.mod.parse_yaml((WORKFLOWS / "workflow-checks.yml").read_text(encoding="utf-8"))
+        self.assertIn(".github/workflows/**", doc["on"]["pull_request"]["paths"])
+        commands = "\n".join(step.get("run", "") for step in doc["jobs"]["check"]["steps"])
+        self.assertIn("python scripts/check-workflows.py", commands)
+        self.assertIn("test_check_workflows.py", commands)
 
     # Synthetische Fälle
 
@@ -200,6 +209,42 @@ class CheckWorkflowsTest(unittest.TestCase):
         self.assertNotIn("/releases/${VERSION}/gates/3", gate_step["run"])
         self.assertIn(".version // empty", gate_step["run"])
         self.assertIn(".gate // empty", gate_step["run"])
+
+    def test_prod_requires_pinned_foundry_attestations_before_release_steps(self):
+        workflow = self.mod.parse_yaml((WORKFLOWS / "deploy.yml").read_text(encoding="utf-8"))
+        inputs = workflow["on"]["workflow_call"]["inputs"]
+        self.assertFalse(inputs["artifact-digest"]["required"])
+        self.assertEqual(inputs["artifact-digest"]["default"], "")
+        self.assertEqual(workflow["permissions"]["attestations"], "read")
+
+        steps = workflow["jobs"]["deploy"]["steps"]
+        build = next(step for step in steps if step.get("id") == "build")
+        self.assertEqual(build["if"], "${{ inputs.artifact-digest == '' }}")
+        artifact = next(step for step in steps if step.get("id") == "artifact")
+        self.assertEqual(artifact["env"]["BUILT_DIGEST"], "${{ steps.build.outputs.digest }}")
+
+        validate = next(step for step in steps if step.get("name") == "Image und Artefakt-Digest prüfen")
+        self.assertIn('"$ENVIRONMENT" = "prod"', validate["run"])
+        self.assertIn('sha256:[0-9a-f]{64}', validate["run"])
+
+        verify = next(step for step in steps if step.get("name") == "Foundry-Provenance und SBOM verifizieren")
+        self.assertEqual(verify["if"], "${{ inputs.artifact-digest != '' }}")
+        for policy in (
+            "--repo \"$SOURCE_REPOSITORY\"",
+            "--signer-workflow Arnold1307/Foundry/.github/workflows/build-attest.yml",
+            "--signer-digest 4daf377823b2491154482db8442fee47e1884b9b",
+            '--source-ref "$SOURCE_REF"',
+            '--source-digest "$SOURCE_DIGEST"',
+            "--predicate-type https://slsa.dev/provenance/v1",
+            "--predicate-type https://cyclonedx.org/bom",
+        ):
+            self.assertIn(policy, verify["run"])
+
+        names = [step.get("name") for step in steps]
+        self.assertLess(names.index("Image-Digest bestimmen"), names.index(verify["name"]))
+        self.assertLess(names.index(verify["name"]), names.index("Signatur (cosign, Schlüssel aus Secret)"))
+        self.assertLess(names.index(verify["name"]), names.index("Smoke-Test"))
+        self.assertLess(names.index(verify["name"]), names.index("Deploy"))
 
     def test_missing_event_is_reported(self):
         self.write(

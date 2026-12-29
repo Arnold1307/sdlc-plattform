@@ -1,5 +1,6 @@
 """Tests für scripts/adr-register.py (WS-20 T6, A-4)."""
 import importlib.util
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,6 +12,7 @@ REAL_ADR_DIR = Path(__file__).resolve().parents[2] / "adr"
 def load():
     spec = importlib.util.spec_from_file_location("adr_register", SCRIPT)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
