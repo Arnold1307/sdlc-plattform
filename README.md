@@ -11,7 +11,7 @@ lokale Pruefungen laufen ueber die vorhandenen Skripte und CI-Fixtures.
 
 > Die folgende Arbeitsbereichstabelle ist ein historischer Arbeitsstand. Für neuere lokale Befunde und offene Abnahmen gilt der datierte [Projektstatus](PROJEKTSTATUS.md); Zielbilder sind keine Zusage eines produktiven Betriebs.
 
-Stand: 13.11.2026. Dieser Ordner enthält die Specs (was und warum) und Aufgabenlisten (wie, in welcher Reihenfolge) für alle Arbeitsbereiche aus der Portfolio-Analyse. Er ersetzt keine Projekt-Doku, sondern beschreibt die Arbeit **über** die Repos hinweg.
+Stand: 29.12.2026 (Tabelle der Arbeitsbereiche ist historischer Einstiegsstand; aktueller Status in [PROJEKTSTATUS.md](PROJEKTSTATUS.md)). Dieser Ordner enthält die Specs (was und warum) und Aufgabenlisten (wie, in welcher Reihenfolge) für alle Arbeitsbereiche aus der Portfolio-Analyse. Er ersetzt keine Projekt-Doku, sondern beschreibt die Arbeit **über** die Repos hinweg.
 
 ## Die Projekte auf einen Blick
 
@@ -101,7 +101,7 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 
 **Durchgehende Kette und Phasenprojekte (ADR-005, seit 22.12.2026 als schlanke Werkzeuge umgesetzt):** [docs/sdlc-kette.md](docs/sdlc-kette.md) beschreibt Kennungen, Gates, Ereignisse, Zustellregel und Vertragsänderungen. Für die fehlenden SDLC-Phasen gibt es zehn eigene Projekte mit README und Specs, je ein Ordner neben diesem Repo: Lodestar (Idee), Keystone (Architektur), Foundry (Build/CI), Crucible (Test), Aegis (Sicherheit), Slipway (Auslieferung), Sentinel (Betrieb), Phoenix (Incident), Tidemark (Wirkung), Portcullis (Identität). WS-04, 07, 10, 12 und 20–23 sind dorthin überführt.
 
-**Aktuelle Prüfung, 12.11.2026:** [Produkt-, Technik- und UX-Bericht](docs/reviews/2026-11-12-produkt-technologie-ux.md). Vorhandene „erledigt“-Angaben sind keine vollständige Abnahme: der Trace-Nachweis bleibt rot, der aktuelle Gateway-Testkontext startet nicht, und SpecLab hat einen belegten responsiven Layoutfehler. [Prüfergebnisse](docs/reviews/2026-11-12-pruefergebnisse.txt) und WS-19 dokumentieren Umfang, Grenzen und nächste Aufgaben.
+**Historische Prüfung, 12.11.2026:** [Produkt-, Technik- und UX-Bericht](docs/reviews/2026-11-12-produkt-technologie-ux.md). Damalige Befunde (roter Trace-Nachweis, nicht startender Gateway-Testkontext, responsives Layout) sind eine Momentaufnahme vom 12.11.2026; der aktuelle Verifikationsstand steht in [PROJEKTSTATUS.md](PROJEKTSTATUS.md). [Prüfergebnisse](docs/reviews/2026-11-12-pruefergebnisse.txt) und WS-19 dokumentieren den historischen Umfang.
 
 ## Reihenfolge
 

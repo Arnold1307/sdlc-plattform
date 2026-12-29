@@ -1,6 +1,6 @@
 # Verbesserungsplan Dezember 2026
 
-Stand 23.12.2026. Alle 19 Repos unter `C:\Develop\SDLC`. „Umgesetzt“ heißt: lokal im Code, mit Tests; noch nicht committet und nicht in der CI gelaufen.
+Stand 29.12.2026. Alle 19 Repos unter `C:\Develop\SDLC`. Die Änderungen aus der Dezember-Runde sind committet und auf GitHub gepusht; die 17 öffentlichen Repos sind in GitHub Actions grün (Ausnahme: private Repos `ACTOR` und `ai-learning` blockiert durch GitHub-Billing, offene Dependabot-PRs `company-mcp#25` und `sdlc-plattform#22`). Aktuelle Messwerte und offene Punkte führt [PROJEKTSTATUS.md](PROJEKTSTATUS.md).
 
 ## 1. Worum es geht
 
@@ -37,7 +37,7 @@ Stand 23.12.2026. Alle 19 Repos unter `C:\Develop\SDLC`. „Umgesetzt“ heißt:
 | Kein gemeinsamer Weg zum Zustellen | jeder Sender mit eigenem Code | `sdlc-events` in sdlc-contracts |
 | Übersichtsseite verlinkte private Repos | ACTOR und ai-learning ergaben 404 | behoben |
 | Standardwerte für Geheimnisse in der Konfiguration | 37 Zeilen (`portcullis scan`), 21 davon im lokalen Golden Path | lokale Entwicklungs-/Demo-Ausnahmen begründet; keine unzulässigen Standardwerte in den sechs Apps und `ai-learning-demo` |
-| Migrationen, nach denen ein Rollback bricht | SpecLab 5, ai-learning 4, company-mcp 1; ACTOR, company-brain und Lodestar 0 (`slipway migrations`) | historische Funde bleiben bestehen; `slipway migrations --since` prüft neue Änderungen in sechs Apps und `ai-learning-demo` |
+| Migrationen, nach denen ein Rollback bricht | SpecLab 5, ai-learning 6 (inkl. V52/V59), company-mcp 1; ACTOR, company-brain und Lodestar 0 (`slipway migrations`) | historische Funde bleiben bestehen; `slipway migrations --since` prüft neue Änderungen in allen sechs Apps |
 | Toolchain-Versionen nicht festgelegt | `.java-version`, `.python-version` und unterprojektbezogene Node-Versionen | Pins und CI abgeglichen; `foundry doctor` ohne Befunde in 20 Arbeitsverzeichnissen |
 
 ## 3. Die Projekte
@@ -57,11 +57,11 @@ Hier wurde in dieser Runde nur die CI geändert. Fachliche Arbeit an SpecLab, Pr
 | **ai-learning** | Lernstoff aus echten Specs und Incidents | öffentlich erst nach Schlüsselwechsel | Lehren aus `postmortem.published` |
 | **Lodestar** | Begründet, warum etwas gebaut wird | Oberfläche | Erst ausbauen, wenn ein Team den Eingang braucht |
 | **sdlc-contracts** | Ein Format für alle Werkzeuge | Version 2.3.0 veröffentlichen | Release nach dem nächsten grünen Lauf |
-| **sdlc-plattform** | Belegt das Zusammenspiel | grüner Golden Path | CI nach Commit und Push grün, einschließlich `chain-demo` |
+| **sdlc-plattform** | Belegt das Zusammenspiel | grüner Golden Path in CI | `SPECLAB_SECURE_COOKIES=false` & `SPECLAB_DEMO_SEED=true` im Golden-Path-Compose ergänzt (29.12.); `chain-demo` an Slipway `gate3_ref` angepasst |
 
 ### Neun neue Werkzeuge
 
-Alle: Python 3.12, Kommandozeile und GitHub Action, Demo, zusammen 243 Tests. Grenzen und Abweichungen von den Specs stehen im jeweiligen README.
+Alle: Python 3.12, Kommandozeile (`python -m <tool>.cli` und Console-Skript) sowie GitHub Action, Demo, zusammen **258 Tests** (gemessen 29.12.2026). Grenzen und Abweichungen von den Specs stehen im jeweiligen README.
 
 | Projekt | USP | Am eigenen Repo gezeigt | Nächste Verbesserung, wenn jemand es braucht |
 |---|---|---|---|
@@ -81,9 +81,9 @@ Zusammenspiel: `python chain-demo/run.py` führt eine erfundene Änderung durch 
 
 | Wann | Was | Fertig, wenn |
 |---|---|---|
-| Sofort | Änderungen sichten, committen, CI grün: erst `sdlc-contracts` und die neun Werkzeuge, dann `sdlc-plattform` | alle Läufe grün, auch `chain-demo` |
-| Sofort | Alte Schlüssel wechseln (ACTOR, ai-learning) | beide Repos öffentlich |
-| Lokal umgesetzt (26.12.) | `foundry lint-ci`, `portcullis scan` und `slipway migrations --since` als gepinnte Governance-Workflows in ACTOR, SpecLab, company-brain, company-mcp, ai-learning und Lodestar (plus `ai-learning-demo`) | alle drei lokalen Gates grün; GitHub-CI erst nach Commit und Push |
+| Erledigt (27.–29.12.) | Änderungen committet/gepusht, `sdlc-contracts` und alle 9 Werkzeuge in CI grün, Feature-PRs (`company-brain#15`, `sdlc-plattform#21`, `#23`) gemergt | 17/19 Repos auf `main` CI-grün (`ACTOR`/`ai-learning`: Billing-Blocker) |
+| Behoben (29.12.) | `golden-path` HTTP-403-Cookie-Fix, `chain-demo` `gate3_ref`-Fix, `scripts/tests` Python-3.12-Fix (82/82 inkl. SemVer-Test), `check-fixtures.py` SemVer-Fix, `cli.py` `__main__`-Guard in 9 Werkzeugen, `CONTRACTS_READ_TOKEN`-Fallback für Dependabot-PRs | per PR auf `main` gemergt; CI-Läufe separat prüfen |
+| Sofort | GitHub-Billing freischalten + alte Schlüssel wechseln (ACTOR, ai-learning) | beide Repos CI-grün und öffentlich |
 | Januar | Eigene Änderungen mit `Spec-Ref:` führen | 80 % der neuen Änderungen haben einen Bezug |
 | Januar | Eine Anwendung auf den VPS, ausgeliefert mit Slipway | erstes echtes `release.deployed` |
 | Februar | ReleaseProof und ein Werkzeug bei einem fremden Team | gemessene Zeit für eine Auditfrage, vorher und nachher |

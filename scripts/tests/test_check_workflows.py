@@ -4,6 +4,7 @@ Geprüft wird: wiederverwendbare Workflows deklarieren `on: workflow_call`,
 jede Action ist auf eine feste Version gepinnt (kein @main), keine Klartext-Geheimnisse.
 """
 import importlib.util
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -30,6 +31,7 @@ jobs:
 def load():
     spec = importlib.util.spec_from_file_location("check_workflows", SCRIPT)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 

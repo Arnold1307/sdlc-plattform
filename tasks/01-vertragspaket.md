@@ -1,5 +1,7 @@
 # WS-01 Vertragspaket – Implementierungsplan
 
+> **Abschlussstatus (Stand 29.12.2026):** WS-01 ist **abgeschlossen**. `sdlc-contracts` liegt aktuell in Version **2.2.0** (`v2.2.0`, 32 Payload-Schemas, 559 Python-Tests, 59 Java-Tests, 22 Java-Outbox-Tests) vor; Pontix wurde am 12.12.2026 archiviert (ADR-002 revidiert). Die offenen Checkboxen unten sind der unveränderte ursprüngliche Implementierungsplan vom November 2026 (historisches Dokument).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Ein Repo `sdlc-contracts` mit Formatbeschreibung, Schemas, Konformitätsdateien sowie Java- und Python-Parser für `factory-spec/v1`; danach stellen SpecLab, ACTOR, ai-learning, Pontix und Pipeline darauf um.

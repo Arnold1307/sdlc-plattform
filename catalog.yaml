@@ -277,7 +277,7 @@ projekte:
     ordner: "ai-learning"
     rolle_in_kette: "befaehigung"
     stack:
-      - "Java 25"
+      - "Java 27"
       - "Spring Boot 4.2"
       - "Angular 22"
     # Benutzerangabe aus der lokalen Remote-URL entfernt; die Adresse ist sonst unveraendert.
@@ -292,9 +292,9 @@ projekte:
     runbook: ""
     dashboard: ""
 
-  # --- Phasenprojekte (ADR-005, 12.12.2026) ---
-  # Nur Specs, kein Code und kein Remote. Geplante Ereignisse stehen als Kommentar, weil die
-  # Fixtures in sdlc-contracts noch fehlen (Katalogregel). Kette: docs/sdlc-kette.md.
+  # --- Phasenprojekte (ADR-005, 12.12.2026; Nachtrag 23.12.2026) ---
+  # Code und GitHub-Repos sind vorhanden; kein externer Pilotbetrieb.
+  # Geplante Ereignisse ohne Fixture stehen weiter als Kommentar (Katalogregel). Kette: docs/sdlc-kette.md.
 
   lodestar:
     name: "Lodestar"
@@ -304,8 +304,7 @@ projekte:
       - "Java 25"
       - "Spring Boot 4.2"
       - "Modulith"
-      - "React 19"
-    # Phase 0: Idee, Bedarf, Priorisierung (Gate G0).
+    # Phase 0: Idee, Bedarf, Priorisierung (Gate G0). API umgesetzt, noch ohne Oberfläche.
     repo_remote: "https://github.com/Arnold1307/Lodestar.git"
     vertraege:
       - "sdlc-event/v1"
@@ -314,7 +313,7 @@ projekte:
     # geplant konsumiert: incident.closed, spec.approved
     konsumiert_ereignisse: []
     owner: "zu benennen"
-    status: "entwurf"
+    status: "aktiv"
     slo: ""
     runbook: ""
     dashboard: ""

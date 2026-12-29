@@ -117,6 +117,9 @@ services:
       ACTOR_HANDOFF_TOKEN: ${ACTOR_HANDOFF_TOKEN:-}
       # Submit: draft → proposal; Freigaben kommen von Demo-Konten tom/paul
       SPECLAB_WORKFLOW_AUTO_APPROVE: "true"
+      # Lokaler HTTP-Golden-Path ohne TLS: Secure-Cookies ausschalten und Demo-Konten (tom/paul) anlegen.
+      SPECLAB_SECURE_COOKIES: "false"
+      SPECLAB_DEMO_SEED: "true"
       # Mit Profil golden-path greifen vorbereitete Antworten; kein echter API-Schlüssel nötig.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       COMPANY_MCP_EVENTS_URL: ${COMPANY_MCP_EVENTS_URL:-http://company-mcp:8080/api/v1/events}

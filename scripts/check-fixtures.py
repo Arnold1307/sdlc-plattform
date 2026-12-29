@@ -46,7 +46,10 @@ def scan(roots: list[Path]) -> list[Finding]:
                 continue
             for number, line in enumerate(text.splitlines(), start=1):
                 for match in EMAIL.finditer(line):
-                    if not is_allowed(match.group(1)):
+                    domain = match.group(1)
+                    if domain.rsplit(".", 1)[-1].isdigit():
+                        continue
+                    if not is_allowed(domain):
                         findings.append(Finding(path, number, match.group(0)))
     return findings
 
