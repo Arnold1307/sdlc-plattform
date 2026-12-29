@@ -1,0 +1,43 @@
+name: workflow-checks
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - "scripts/check-workflows.py"
+      - "scripts/tests/test_check_workflows.py"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/**"
+      - "scripts/check-workflows.py"
+      - "scripts/tests/test_check_workflows.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workflow-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: YAML-Parser installieren
+        run: npm install --prefix "$RUNNER_TEMP/workflow-check" --no-save --ignore-scripts js-yaml@4.3.3
+      - name: Workflows und Regressionstests prüfen
+        env:
+          SDLC_JS_YAML: ${{ runner.temp }}/workflow-check/node_modules/js-yaml
+        run: |
+          python scripts/check-workflows.py
+          python -m unittest discover -s scripts/tests -p test_check_workflows.py -v
