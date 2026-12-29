@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -15,6 +16,15 @@ import run
 
 
 class RunnerTests(unittest.TestCase):
+    def test_speclab_compose_enables_otlp_traces_for_golden_path(self):
+        compose = (Path(__file__).resolve().parents[1] / "compose.yml").read_text(encoding="utf-8")
+        speclab = re.search(r"(?ms)^  speclab:\s*\n(.*?)(?=^  [a-z0-9_-]+:\s*$|\Z)", compose)
+        self.assertIsNotNone(speclab, "Compose must define the speclab service")
+        self.assertRegex(
+            speclab.group(1),
+            r'(?m)^\s+SPECLAB_OTLP_TRACES_ENABLED:\s*"true"\s*$',
+        )
+
     def test_environment_file_values_are_overridden_by_process_environment(self):
         with tempfile.TemporaryDirectory() as directory:
             Path(directory, ".env").write_text(
