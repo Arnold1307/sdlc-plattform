@@ -21,6 +21,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve()
 TOOLS = ("Keystone", "Foundry", "Crucible", "Aegis", "Slipway", "Sentinel", "Phoenix", "Portcullis", "Tidemark")
@@ -171,15 +172,20 @@ def release(out: Path, log: Path, version: str, digest: str, budget_file: Path) 
 
     write(out / "provenance.json", [{"verificationResult": {"statement": {
         "subject": [{"digest": {"sha256": digest.removeprefix("sha256:")}}]}}}])
-    write(out / "gate3.json", {"version": version, "approved": True, "approved_by": "rita@example.org"})
     for name in ("staging", "production"):
+        gate3_line = f"gate3_ref: SHOP-DEMO-{version}\n" if name == "production" else ""
         path = write(out / f"environments/{name}/shop-backend.yaml",
                      f"service: shop-backend\nversion: {version}\nimage: ghcr.io/example/shop-backend\n"
-                     f"artifact_digest: {digest}\n")
+                     f"artifact_digest: {digest}\n{gate3_line}")
         call = ["check", path, "--events", log, "--provenance", out / "provenance.json", "--budget", budget_file]
         if name == "production":
             tool("slipway", 1, *call)
-        tool("slipway", 0, *call, "--gate3", out / "gate3.json", "--json", out / "decision.json")
+            with patch("slipway.cli._gate3_from_api", return_value={
+                "version": f"SHOP-DEMO-{version}", "gate": 3, "status": "approved"
+            }):
+                tool("slipway", 0, *call, "--gate3-api", "https://speclab.example/api", "--json", out / "decision.json")
+        else:
+            tool("slipway", 0, *call, "--json", out / "decision.json")
         ok, items, _ = deploy.run(environment.load(path), events.read(log), json.loads(
             (out / "decision.json").read_text("utf-8")), up=lambda *_: True, probe=lambda: True,
             specs=["shop/storno@3"])

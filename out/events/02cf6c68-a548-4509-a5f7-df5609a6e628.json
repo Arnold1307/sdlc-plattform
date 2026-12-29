@@ -1,0 +1,26 @@
+{
+  "event_id": "02cf6c68-a548-4509-a5f7-df5609a6e628",
+  "event_type": "review.completed",
+  "occurred_at": "2026-12-29T13:53:17.867+00:00",
+  "trace_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "source": {
+    "system": "pruefstand",
+    "instance": "pruefstand-cli"
+  },
+  "payload": {
+    "run_id": "f574a024-735f-4358-bd9a-26a2f8db4ee0",
+    "project": "demo/passwd",
+    "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "rule_version": "test",
+    "findings_total": 0,
+    "findings_by_severity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 0
+    },
+    "report_sha256": "fa5db3dc7bb1b7a0e400b8cf27d1f328af4c35dc4af32f24029d8669162a6bfa",
+    "task_ref": "test-task"
+  }
+}

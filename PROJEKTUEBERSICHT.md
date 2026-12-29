@@ -1,5 +1,7 @@
 # Projektübersicht SDLC-Workspace
 
+> **Aktualisierung 29.12.2026:** Alle 19 eigenständigen Repositories stehen auf `main` (inkl. `company-brain#15` `file-presumptions`, `sdlc-plattform#21` Provenienz-/SBOM-Gate und `sdlc-plattform#23` Agenten-/Skill-Doku; `ai-learning#30` ist gemergt, der frühere Worktree `ai-learning-demo` existiert nicht mehr im Workspace). Führende Statusquelle mit den aktuellen lokalen Prüfergebnissen, GitHub-CI-Ständen und Bugfixes (u. a. `golden-path` HTTP-403-Cookie-Fix, `chain-demo` `gate3_ref`-Fix, `scripts/tests` Python-3.12-Fix, `CONTRACTS_READ_TOKEN`-Fallback) ist [PROJEKTSTATUS.md](PROJEKTSTATUS.md). Historische Stichtagsblöcke darunter bleiben unverändert erhalten.
+
 > **Aktualisierung 26.12.2026:** Die neun Phasenwerkzeuge haben inzwischen Code (Kommandozeile, GitHub Action, Demo); der lokale Stand ist committet. Für Tests und Abnahmen gilt der datierte [Projektstatus](PROJEKTSTATUS.md), nicht der historische Snapshot darunter. Der Workspace hat 19 eigenständige Repos und den zusätzlichen Worktree `ai-learning-demo`; dessen `feature/demo`-Branch weicht von `ai-learning/main` ab.
 
 > **Historischer Arbeitsstand 23.12.2026:** Wo unten „Entwurf“, „kein Code“ oder „zurückgestellt“ steht, gilt der [Nachtrag in ADR-005](adr/ADR-005-phasenprojekte.md) und der [Verbesserungsplan 2026-12](VERBESSERUNGSPLAN-2026-12.md). Geplante Dienste und Oberflächen aus den Tabellen sind nicht gebaut.
