@@ -1,23 +1,24 @@
-# Python-Caches und Testläufe
+# Python-Caches und TestlÃ¤ufe
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
 venv/
 
-# Ausgaben lokaler Läufe (nie einchecken)
+# Ausgaben lokaler LÃ¤ufe (nie einchecken)
 golden-path/out/
 chain-demo/out/
+out/
 eval/replay/out/
 
 # Runtime credentials and local tenant configuration for the Alertmanager overlay
 observability/alertmanager/secrets/
 
-# Ausgefüllte Umgebungsdateien (Vorlagen: env-dev.example, env-prod.example)
+# AusgefÃ¼llte Umgebungsdateien (Vorlagen: env-dev.example, env-prod.example)
 env-dev
 env-prod
 
-# Geheimnisse gehören nie ins Repo
+# Geheimnisse gehÃ¶ren nie ins Repo
 .env
 .env.*
 !.env.example
