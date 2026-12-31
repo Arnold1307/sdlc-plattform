@@ -61,6 +61,13 @@ def check_content() -> None:
 
 # ---------------------------------------------------------------- Bausteine
 
+def private_count_label() -> str:
+    n = len(C.PRIVATE)
+    words = {0: "kein Projekt ist", 1: "ein Projekt ist", 2: "zwei Projekte sind",
+             3: "drei Projekte sind", 4: "vier Projekte sind", 5: "fünf Projekte sind"}
+    return words.get(n, f"{n} Projekte sind")
+
+
 def page(title: str, description: str, body: str, depth: int, help_key: str) -> str:
     up = "../" * depth
     help_title, help_text = C.PAGE_HELP[help_key]
@@ -97,7 +104,7 @@ def page(title: str, description: str, body: str, depth: int, help_key: str) -> 
 {body}
 </main>
 <footer class="foot">
-  <p>{esc(C.SITE['author'])}. Stand {esc(C.SITE['stand'])}. Der Code steht unter MIT-Lizenz auf GitHub; zwei Projekte sind noch nicht öffentlich.</p>
+  <p>{esc(C.SITE['author'])}. Stand {esc(C.SITE['stand'])}. Der Code steht unter MIT-Lizenz auf GitHub; {private_count_label()} noch nicht öffentlich.</p>
 </footer>
 </body>
 </html>

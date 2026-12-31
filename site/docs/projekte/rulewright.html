@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rulewright: SDLC-Werkzeugkette</title>
+<meta name="description" content="Der Mensch schreibt die Regeln, die KI den Code, und der Build lehnt Verstöße ab.">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="masthead">
+  <a class="brand" href="../index.html">SDLC-Werkzeugkette</a>
+  <div class="masthead-actions">
+    <nav aria-label="Hauptnavigation">
+      <a href="../index.html#weg">Der Weg</a>
+      <a href="../index.html#projekte">Projekte</a>
+      <a href="../index.html#begriffe">Begriffe</a>
+    </nav>
+    <details class="page-help">
+      <summary aria-label="Hilfe zu Rulewright öffnen oder schließen" aria-controls="seitenhilfe">?</summary>
+      <div class="page-help-panel" id="seitenhilfe" aria-labelledby="seitenhilfe-titel">
+        <h2 id="seitenhilfe-titel">Hilfe zu Rulewright</h2>
+        <p>Rulewright prüft Spring-Code gegen Regeln, die ein Mensch am Interface festlegt. Die Seite erklärt, was die Bibliothek prüft und wie sie in ein bestehendes Projekt kommt. Sie testet gründlich, beweist aber nichts mathematisch.</p>
+      </div>
+    </details>
+  </div>
+</header>
+<main id="inhalt">
+
+<article class="detail chain-klammer">
+  <header class="detail-head">
+    <p class="crumbs"><a href="../index.html#projekte">Alle Projekte</a> <span aria-hidden="true">/</span> <a href="../index.html#kette-klammer">Klammer</a></p>
+    <h1>Rulewright</h1>
+    <p class="lead">Der Mensch schreibt die Regeln, die KI den Code, und der Build lehnt Verstöße ab.</p>
+    <p class="head-actions">
+      <span class="muted">Code noch nicht öffentlich</span>
+      <span class="status status-prototyp">Technikprototyp</span>
+    </p>
+  </header>
+
+  <nav class="mini-route" aria-label="Wo das Projekt im Ablauf steht">
+    <ol class="route" aria-label="Der Weg einer Anforderung">
+    <li class="station">
+      <span class="station-no" aria-hidden="true">1</span>
+      <span class="station-step">Anforderung klären</span>
+      <a class="station-name" href="../projekte/speclab.html">SpecLab</a>
+      
+      <p class="station-text">Aus einem Wunsch wird eine geprüfte, freigegebene Spezifikation.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">2</span>
+      <span class="station-step">Umsetzen</span>
+      <a class="station-name" href="../projekte/actor.html">ACTOR</a>
+      
+      <p class="station-text">KI-Agenten und Menschen setzen die Spec in Aufgaben und Code um.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">3</span>
+      <span class="station-step">Prüfen</span>
+      <a class="station-name" href="../projekte/pruefstand.html">Prüfstand</a>
+      
+      <p class="station-text">Jede Code-Änderung wird gegen Spec, Regeln und Geheimnisse geprüft.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">4</span>
+      <span class="station-step">Wissen festhalten</span>
+      <a class="station-name" href="../projekte/company-brain.html">company-brain</a>
+      
+      <p class="station-text">Was sich geändert hat, landet im Projektwissen, mit Verweis auf die Spec.</p>
+    </li>
+    <li class="station">
+      <span class="station-no" aria-hidden="true">5</span>
+      <span class="station-step">Belegen</span>
+      <a class="station-name" href="../projekte/company-mcp.html">company-mcp</a>
+      
+      <p class="station-text">Am Ende steht ein Nachweis: welche Spec, welches Modell, welche Kosten, wer freigegeben hat.</p>
+    </li>
+  </ol>
+    <p class="support">Daneben: <a class="chip chain-lernen" href="../projekte/ai-learning.html">ai-learning</a> macht aus Specs Lerneinheiten. <a class="chip chain-klammer" href="../projekte/sdlc-contracts.html">sdlc-contracts</a> und <a class="chip chain-klammer" href="../projekte/sdlc-plattform.html">sdlc-plattform</a> halten alles zusammen.</p>
+  </nav>
+
+  <section class="layer layer-plain" aria-labelledby="einfach">
+    <h2 id="einfach">In einfachen Worten</h2>
+    <div class="plain-grid">
+      <div>
+        <h3>Was ist das?</h3>
+        <p>Rulewright ist eine Maven-Bibliothek für Spring-Projekte. Regeln stehen als Annotationen am Java-Interface. Ein Test erzeugt daraus viele Eingaben, prüft die Klasse dahinter und nennt bei einem Verstoß das kleinste Gegenbeispiel.</p>
+        <h3>Welches Problem löst es?</h3>
+        <p>KI-generierter Code sieht oft richtig aus und verletzt trotzdem eine fachliche Regel. Von derselben KI geschriebene Tests finden das selten. Rulewright trennt beides: Die Regel kommt vom Menschen, geprüft wird automatisch.</p>
+      </div>
+      <aside>
+        <h3>Für wen?</h3>
+        <ul class="audience"><li>Entwicklungsteams mit Spring Boot</li><li>Reviewer von KI-generiertem Code</li><li>Teams, die bestehenden Code vor einem Umbau absichern wollen</li></ul>
+      </aside>
+    </div>
+    <figure class="example">
+      <figcaption>Ein Beispiel</figcaption>
+      <p>Am Interface steht: Eine Abbuchung darf den Kontostand nie unter null bringen. Die KI schreibt die Klasse und vergisst den Fall. Der Build schlägt fehl und nennt den Betrag, bei dem die Regel bricht.</p>
+    </figure>
+  </section>
+
+  <section class="layer" aria-labelledby="kann">
+    <h2 id="kann">Was es kann</h2>
+    <ul class="caps"><li><strong>Regeln am Interface</strong> <code>@Rule</code> und <code>@ThrowsWhen</code> beschreiben Ergebnis und Fehlerfälle, <code>@Modifies</code> die Tabellen, die sich ändern dürfen.</li><li><strong>Erzeugte Testfälle</strong> <code>@ContractTest</code> prüft mit vielen Eingaben und verkleinert ein Gegenbeispiel.</li><li><strong>Freigabe von Verträgen</strong> Geänderte Regeln fallen im Build auf, bis ein Mensch sie freigibt.</li><li><strong>Schwache Verträge</strong> Absichtlich falsche Ergebnisse zeigen, welche Verträge zu wenig prüfen.</li><li><strong>Vergleich alt gegen neu</strong> <code>@ComparisonTest</code> hält eine neue Klasse gegen die bisherige.</li><li><strong>Kriterien-Belege</strong> Ab 0.6.0 nennen <code>@Rule</code> und <code>@ThrowsWhen</code> über <code>criteria</code> das Akzeptanzkriterium aus der Spec; <code>@ContractTest</code> schreibt JUnit-XML nach <code>target/contracts</code> für Crucible.</li><li><strong>Protokoll im Betrieb</strong> Der optionale Starter schreibt Verstöße im laufenden Dienst ins Log.</li></ul>
+  </section>
+
+  <section class="layer" aria-labelledby="zusammen">
+    <h2 id="zusammen">Wie es mit den anderen zusammenspielt</h2>
+    <div class="io">
+      <div><h3>Bekommt von</h3><p class="muted">Steht am Anfang, bekommt nichts von den anderen Projekten.</p></div>
+      <div><h3>Gibt weiter an</h3><p class="muted">Liefert an Menschen, nicht an andere Projekte der Kette.</p></div>
+    </div>
+  </section>
+
+  <section class="layer layer-tech" aria-labelledby="technik">
+    <h2 id="technik">Für Entwicklerinnen und Entwickler</h2>
+    <p>Drei Module: <code>rulewright-annotations</code> für den Produktivcode, <code>rulewright-test</code> für die Prüfung im Build und <code>rulewright-starter</code> für die optionale Prüfung zur Laufzeit. Kein eigener Dienst.</p>
+    <div class="tech-grid">
+      <div>
+        <h3>Technik</h3>
+        <ul class="stack"><li>Java 17+</li><li>Spring Boot 4.2 und 3.5</li><li>JUnit</li><li>Maven</li></ul>
+      </div>
+      <div>
+        <h3>Schnellstart</h3>
+        <pre><code>mvn clean install
+cd example
+mvn test</code></pre>
+        <p class="muted">Voraussetzungen: Java 17 oder neuer und Maven. Ohne beides: <code>docker compose --env-file .env.local run --rm rulewright-check</code> im Superprojekt.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="layer" aria-labelledby="stand">
+    <h2 id="stand">Stand und Grenzen</h2>
+    <p><span class="status status-prototyp">Technikprototyp</span> Version 0.6.0 mit grüner lokaler Testsuite und zwei Beispielprojekten; in Lodestar, SpecLab, company-mcp, ACTOR und ai-learning aktuell als vendoriertes 0.5.0 eingebunden (Wechsel auf 0.6.0, sobald Verträge Spec-Kriterien nennen).</p>
+    <ul class="limits"><li>Gründliches Testen, kein mathematischer Beweis.</li><li>Reaktive Typen wie Mono und Flux werden nicht geprüft.</li><li>Liest die Spezifikation nicht selbst: Kriterien ohne Regel meldet Crucible.</li><li>Noch kein veröffentlichtes Paket und noch nicht in company-brain eingebunden (<code>main</code> aktuell ohne <code>backend/src/</code>).</li></ul>
+  </section>
+
+  <section class="repo-box" aria-labelledby="mitmachen">
+    <h2 id="mitmachen">Quellcode</h2>
+    <p>Dieses Repo ist noch nicht öffentlich.</p>
+  </section>
+
+  <nav class="pager" aria-label="Weitere Projekte">
+    <a href="releaseproof.html"><span>Vorheriges Projekt</span> ReleaseProof</a>
+    <a href="sdlc-plattform.html"><span>Nächstes Projekt</span> sdlc-plattform</a>
+  </nav>
+</article>
+
+</main>
+<footer class="foot">
+  <p>Arnold Krieger. Stand Dezember 2026. Der Code steht unter MIT-Lizenz auf GitHub; drei Projekte sind noch nicht öffentlich.</p>
+</footer>
+</body>
+</html>

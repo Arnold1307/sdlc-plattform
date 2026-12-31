@@ -4,7 +4,7 @@
 
 [README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](overview.svg)
 
-Stand: 19.12.2026 · Status: **Entwurf zur Freigabe** · Entscheidung: [ADR-005](../adr/ADR-005-phasenprojekte.md) · Übersicht: [PROJEKTUEBERSICHT.md](../PROJEKTUEBERSICHT.md)
+Stand: 31.12.2026 · Status: **Entwurf zur Freigabe** · Entscheidung: [ADR-005](../adr/ADR-005-phasenprojekte.md) · Übersicht: [PROJEKTUEBERSICHT.md](../PROJEKTUEBERSICHT.md)
 
 Dieses Dokument legt fest, wie eine Anforderung von der Idee bis zum Betrieb und zurück durch die Projekte läuft: welche Kennung sie trägt, welches Projekt an welcher Stelle führt, welches Ereignis eine Übergabe belegt und welches Gate wer entscheidet. Die zehn Phasenprojekte vom 12.12.2026 (Lodestar, Keystone, Foundry, Crucible, Aegis, Slipway, Sentinel, Phoenix, Tidemark, Portcullis) schließen die Lücken aus Abschnitt 4 der Projektübersicht. Ihre Specs verweisen auf dieses Dokument und dürfen ihm nicht widersprechen.
 
@@ -45,6 +45,9 @@ flowchart LR
   PE[Tidemark<br/>Wirkung, DORA] -. liest Ereignisse .-> MCP
   PF[Portcullis<br/>Identität & Zugang] -. Tokens für alle .-> RA & SL & BP & AC & RP & EI
   CB[company-brain<br/>Wissen] -. Kontext .-> BP & AC & PR & EI
+  RW[Rulewright<br/>Vertragsprüfung im Build] -- Vertragstests --> RA & SL & AC & MCP & AL
+  RW -. offen (main ohne src) .-> CB
+  RW -- JUnit je Kriterium ab 0.6.0 --> TF
 ```
 
 Alle Projekte senden ihre Ereignisse als `sdlc-event/v1` an den Ereignisspeicher von company-mcp. Daraus entstehen der Nachweis pro Release (company-mcp) und die Kennzahlen (Tidemark).
@@ -70,7 +73,23 @@ Alle Projekte senden ihre Ereignisse als `sdlc-event/v1` an den Ereignisspeicher
 | Q | Wissen | company-brain | Code-Wiki, Fachwissen, Drift, `/mcp` | – |
 | Q | Regeln, Skills, KI-Gateway | company-mcp | Skills, Gateway, Budget | – |
 | Q | Befähigung | ai-learning | Lerneinheiten aus Specs und Incidents | – |
+| Q | Vertragsprüfung im Code | Rulewright | Regeln am Java-Interface, erzeugte Testfälle, Freigabe geänderter Verträge; läuft im Maven-Build von Lodestar, SpecLab, company-mcp, ACTOR und ai-learning (`company-brain` offen, da `main` ohne `backend/src`) | Kein Review (Prüfstand), keine Teststufen; ob ein Kriterium belegt ist, entscheidet Crucible; keine eigenen Ereignisse |
 | Q | Formate, Plan | sdlc-contracts, sdlc-plattform | Verträge; übergreifende Specs, Golden Path, Katalog, Übersicht | sdlc-plattform gibt Workflows und Observability an die Phasenprojekte ab (Abschnitt 7) |
+
+### 3.1 Rulewright in der Kette
+
+Rulewright ist keine eigene Phase. Es verbindet die Akzeptanzkriterien aus SpecLab mit den Testbelegen in Crucible, für Regeln in Spring-Diensten:
+
+1. SpecLab liefert Kriterien wie `SPEC-7#AK-3` in `factory-spec/v1`.
+2. Ein Mensch schreibt oder prüft die Regel am Interface und nennt das Kriterium: `@Rule(id = …, criteria = "SPEC-7#AK-3", …)`.
+3. Die KI schreibt die Klasse dahinter (ACTOR). `mvn test` lehnt Verstöße mit Gegenbeispiel ab.
+4. `@ContractTest` schreibt ab Rulewright 0.6.0 je verknüpfter Regel ein JUnit-Ergebnis nach `target/contracts`.
+5. Crucible liest den Ordner (`results = "backend/target/contracts"`, Stufe `contract`) und meldet die Belege in `test.completed`. company-mcp übernimmt sie in den Release-Nachweis.
+6. Geänderte Regeln fallen im Diff von `src/test/contracts` auf. Die Freigabe ist der Review an G2, nicht der Schalter `rulewright.approve`.
+
+Rulewright sendet selbst keine Ereignisse. Es liest die Spec nicht: Ein Kriterium ohne Regel meldet Crucible (`ohne_test`), eine geänderte Kriterienformulierung meldet derzeit niemand.
+
+Stand 31.12.2026: Die Schritte 4 und 5 sind mit dem Beispielprojekt und Crucible (Branch `claude/project-thread-dbom05`, `main` ist unvollständig) lokal geprüft, das Ereignis ist schemagültig. Die Übernahme durch company-mcp ist nur am Code gelesen. Die fünf Backends nutzen 0.5.0 und nennen noch keine Kriterien.
 
 ## 4 Kennungen (Korrelation über die Kette)
 

@@ -1,5 +1,7 @@
 # Projektübersicht SDLC-Workspace
 
+> **Ergänzung 31.12.2026:** Neu im Workspace ist **Rulewright** (`Rulewright`, Version `0.6.0`), eine Maven-Bibliothek, mit der Spring-Projekte neuen und bestehenden Code gegen Verträge prüfen (ab `0.6.0` mit `criteria`-Verknüpfung zu JUnit-XML für Crucible). Sie liegt nur lokal, hat noch kein GitHub-Repository (Lizenz, `SECURITY.md`, `AGENTS.md`, `CODEOWNERS` und CI sind vorbereitet) und zählt deshalb nicht zu den 19 Repositories unten. Eingebunden und unter `backend/libs/maven-repo` vendoriert (vorerst `0.5.0`) ist sie in **Lodestar**, **SpecLab**, **company-mcp**, **ACTOR** und **ai-learning**; **company-brain** ist offen (`main` aktuell ohne `backend/src/`).
+
 > **Aktualisierung 29.12.2026:** Alle 19 eigenständigen Repositories stehen auf `main` (inkl. `company-brain#15` `file-presumptions`, `sdlc-plattform#21` Provenienz-/SBOM-Gate und `sdlc-plattform#23` Agenten-/Skill-Doku; `ai-learning#30` ist gemergt, der frühere Worktree `ai-learning-demo` existiert nicht mehr im Workspace). Führende Statusquelle mit den aktuellen lokalen Prüfergebnissen, GitHub-CI-Ständen und Bugfixes (u. a. `golden-path` HTTP-403-Cookie-Fix, `chain-demo` `gate3_ref`-Fix, `scripts/tests` Python-3.12-Fix, `CONTRACTS_READ_TOKEN`-Fallback) ist [PROJEKTSTATUS.md](PROJEKTSTATUS.md). Historische Stichtagsblöcke darunter bleiben unverändert erhalten.
 
 > **Aktualisierung 26.12.2026:** Die neun Phasenwerkzeuge haben inzwischen Code (Kommandozeile, GitHub Action, Demo); der lokale Stand ist committet. Für Tests und Abnahmen gilt der datierte [Projektstatus](PROJEKTSTATUS.md), nicht der historische Snapshot darunter. Der Workspace hat 19 eigenständige Repos und den zusätzlichen Worktree `ai-learning-demo`; dessen `feature/demo`-Branch weicht von `ai-learning/main` ab.
@@ -208,7 +210,7 @@ Die Portfolio-Struktur bildet **drei Ketten und eine Klammer**:
 | **Wissens-Kette** | **company-brain** *(konsolidiert aus Alt-Wiki, company-brain, contextchat)* | Wissen aus Code (`wiki`, `docgen`) und Fachdoku (Vault) wird unter `AccessScope` lesbar für Menschen, Agenten (`POST /mcp`) und Prüfung; Abweichungen (`drift`), Merge-Request-Prüfung (`POST /api/reviews/merge-request`), Wissens-Chat (Context-Ring, Zirkel, Uploads) und Agenten in einer Plattform. |
 | **Regel- und Modell-Kette** | **company-mcp** *(konsolidiert mit `company-skill-path` und `KANON`)* | Regeln werden vorgeschlagen, als Skill freigegeben und über MCP ausgeliefert; Modelle laufen über ein Gateway mit Budget und Ledger. |
 | **Befähigung** | ai-learning | Freigegebene Specs und Incident-Lehren werden Lerneinheiten. |
-| **Klammer** | sdlc-contracts, sdlc-plattform, ReleaseProof, Portcullis *(Entwurf)*, Tidemark *(Entwurf)* | Gemeinsame Formate und Ereignisse; Specs, Golden Path, Kettendokument, Katalog und Übersichtsseite (`site/`) für alle; Release-Nachweis ohne Plattform (ReleaseProof); Identität und Zugang (Portcullis); Wirkungsmessung (Tidemark). Observability, Deploy und Sicherheits-Workflows wandern an Sentinel, Slipway und Aegis. |
+| **Klammer** | sdlc-contracts, sdlc-plattform, ReleaseProof, Rulewright *(lokal)*, Portcullis *(Entwurf)*, Tidemark *(Entwurf)* | Gemeinsame Formate und Ereignisse; Specs, Golden Path, Kettendokument, Katalog und Übersichtsseite (`site/`) für alle; Release-Nachweis ohne Plattform (ReleaseProof); Vertragsprüfung im Spring-Code (Rulewright); Identität und Zugang (Portcullis); Wirkungsmessung (Tidemark). Observability, Deploy und Sicherheits-Workflows wandern an Sentinel, Slipway und Aegis. |
 
 Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprechen die Projekte keine gemeinsame Sprache, ohne `sdlc-plattform` gibt es keinen geprüften Ende-zu-Ende-Lauf.
 
@@ -232,6 +234,7 @@ Die Klammer ist neu gegenüber dem Stand vom 05.11.: Ohne `sdlc-contracts` sprec
 | **company-mcp** | `company-mcp` | Auslieferung (MCP), KI-Gateway `/llm/v1`, Ledger, Budget, Ereignisspeicher, Nachweis (Builder, JSON/HTML/PDF, Revisionen) und Alertmanager-Webhook | MCP-Server mit Katalog für Tools, Prompts, Resources pro Mandant/Projekt/Person | Java 25, Spring Boot 4.2, Angular 22 | Backend 599 (13.12., 0 Fehler) |
 | **ai-learning** | `ai-learning` | Freigegebene Specs und Lehren → Lerneinheiten | Microlearning aus einer Quelle (Video, Text, Fragenbank) | Java 25, Spring Boot 4.2, Angular 22 | Backend 1302 (13.12., 20 übersprungen) |
 | **ReleaseProof** | `ReleaseProof` | Eigenständiger Release-Nachweis (`sdlc-evidence/v1`) und Lückenbericht: Anforderung, Freigabe, KI-Herkunft und Kosten je Release | CLI, GitHub Action und GitLab-Job für fremde Repos, ohne die übrige Plattform | Python 3.11+, ohne Laufzeitabhängigkeiten | 43 (19.12., lokal) |
+| **Rulewright** | `Rulewright` | Vertragsprüfung im Code: Regeln am Java-Interface, von der KI geschriebene Klasse, Annahme oder Ablehnung im Build | Maven-Bibliothek für bestehende Spring-Projekte, ohne die übrige Plattform | Java 17+, Spring Boot 4.2 und 3.5, JUnit | 56 (31.12., lokal: 38 Bibliothek, 18 Beispiele) |
 
 **Namen der Phasenprojekte (umbenannt 12.12.2026).** Englische Bildnamen statt deutscher Arbeitstitel; die GitHub-Repos und Ordner sind umbenannt (GitHub leitet alte Adressen weiter).
 
@@ -276,6 +279,7 @@ flowchart LR
   subgraph Klammer
     C[sdlc-contracts<br/>Formate & Ereignisse]
     P[sdlc-plattform<br/>Specs, Golden Path, Observability]
+    RW[Rulewright<br/>Vertragsprüfung im Build]
   end
   subgraph Liefer-Kette
     SL[SpecLab<br/>Spec & Gates]
@@ -306,6 +310,8 @@ flowchart LR
   AC --> DEP --> OPS
   OPS -. incident.closed WS-10 .-> MCP & AL & SL
   C -.-> SL & AC & PR & AL & MCP
+  RW -- Vertragstests --> LO[Lodestar] & SL & MCP & AC & AL
+  RW -. offen (main ohne src) .-> CB
 ```
 
 Durchgezogen: umgesetzt (mindestens lokal belegt). Gestrichelt: vorbereitet oder geplant. Doppelte Linien sind gewollt: Ein Projekt kann Zulieferer mehrerer Ketten sein.
@@ -489,6 +495,13 @@ Jeder Steckbrief beantwortet zwei Fragen: *Was leistet das Projekt allein?* und 
 - **Im Verbund:** Erzeugt `sdlc-evidence/v1` auch für Repos ohne company-mcp; liest unter anderem `factory-spec/v1` aus SpecLab. Sendet und empfängt keine Ereignisse.
 - **Stand:** Früher Prototyp (Version 0.1.0), privates Repo `Arnold1307/ReleaseProof` (zuvor `nachweis`), 43 lokale Tests (19.12.); CI-Lauf auf dem umbenannten Repository steht noch aus.
 - **Offen:** Kein externer Pilot; Owner im Katalog nicht benannt.
+
+### Rulewright
+- **Allein:** Maven-Bibliothek nach dem Vorbild von Anthropics Sprache Rattle. Ein Mensch schreibt das Interface mit Regeln (`@Rule`, `@ThrowsWhen`, `@Modifies`, `@Invariant`), die KI schreibt die Klasse. `@ContractTest` prüft sie mit erzeugten Eingaben (inkl. `@TestValueSource`) und nennt das kleinste Gegenbeispiel. Ab `0.6.0` nennen `@Rule` und `@ThrowsWhen` per `criteria` die belegten Akzeptanzkriterien und schreiben JUnit-XML nach `target/contracts`. Geänderte Verträge brauchen eine Freigabe, zu schwache Verträge werden gemeldet.
+- **Im Verbund:** Ergänzt ACTOR (Umsetzung) und Prüfstand (Review) um eine Prüfung im Build und liefert ab `0.6.0` je verknüpfter Regel JUnit-XML für Crucible (`test.completed`, siehe [docs/sdlc-kette.md](docs/sdlc-kette.md), Abschnitt 3.1). Sendet und empfängt selbst keine Ereignisse. Docker Compose im Superprojekt enthält dafür den Prüflauf `rulewright-check`, keinen Dienst.
+- **Stand:** Version 0.6.0, noch ohne GitHub-Repository (MIT-`LICENSE`, `SECURITY.md`, `AGENTS.md`, `.github/CODEOWNERS` und SHA-gepinnter CI-Workflow lokal vorbereitet), 56 Tests (31.12., lokal auf diesem Rechner: 38 Bibliothek, 12 `example`, 6 `existing-project`), geprüft mit Spring Boot 4.2.1 und 3.5.16. Die fünf Backends nutzen vorerst vendoriertes `0.5.0` unter `backend/libs/maven-repo`, bis ihre Verträge Spec-Kriterien nennen: **Lodestar** (Bewertung, Gate G0), **SpecLab** (`StageRules`, `ApprovalPolicy`), **company-mcp** (`QualityScoreCalculator`, `ApprovalPolicyEvaluator`), **ACTOR** (`SprintService`, `TimeTrackingService`) und **ai-learning** (`LlmKostenRechner`, `VideoBudget`).
+- **Grenze:** Gründliches Testen, kein mathematischer Beweis. Prüft keine Formate zwischen Diensten; das bleibt bei sdlc-contracts. Liest die Spezifikation nicht selbst: Kriterien ohne Regel meldet Crucible.
+- **Offen:** GitHub-Repository veröffentlichen und als Submodul aufnehmen, Anbindung in **company-brain** (sobald `backend/src/` auf `main` liegt), Owner.
 
 
 ### Phasenprojekte (Entwurf, ADR-005, 12.12.2026)

@@ -9,7 +9,7 @@ Repo-Links stehen nur hier (Feld "repo"). Werden Repos umbenannt, reicht eine Ä
 SITE = {
     "title": "SDLC-Werkzeugkette",
     "lead": (
-        "Neun Open-Source-Projekte, die zusammen eine Frage beantworten: "
+        "Zehn Kernprojekte und neun Werkzeuge, die zusammen eine Frage beantworten: "
         "Wie lässt sich Software, an der KI mitschreibt, so bauen, dass man jede Änderung "
         "bis zur ursprünglichen Anforderung zurückverfolgen kann?"
     ),
@@ -72,6 +72,12 @@ PAGE_HELP = {
         "ReleaseProof erstellt eigenständige Release-Belege und Lückenberichte aus vorhandenen Repository-Daten. "
         "Die Seite erklärt, welche Quellen und Freigaben einfließen und was Signaturen tatsächlich belegen. "
         "Ein Bericht ist kein Qualitäts- oder Sicherheitsurteil.",
+    ),
+    "rulewright": (
+        "Hilfe zu Rulewright",
+        "Rulewright prüft Spring-Code gegen Regeln, die ein Mensch am Interface festlegt. "
+        "Die Seite erklärt, was die Bibliothek prüft und wie sie in ein bestehendes Projekt kommt. "
+        "Sie testet gründlich, beweist aber nichts mathematisch.",
     ),
     "sdlc-plattform": (
         "Hilfe zu sdlc-plattform",
@@ -163,7 +169,7 @@ STATUS_LEVELS = {
 }
 
 # Noch nicht öffentliche Repos: Die Seite verlinkt sie nicht, sonst landen Besucher auf 404.
-PRIVATE = {"actor", "ai-learning"}
+PRIVATE = {"actor", "ai-learning", "rulewright"}
 
 # Einzeln nutzbare Kommandozeilen-Werkzeuge: Name, Frage, Antwort, erster Befehl.
 TOOLS = [
@@ -479,6 +485,37 @@ PROJECTS = [
         "status": "prototyp",
         "status_text": "Früher Prototyp mit grüner lokaler Testsuite und synthetischer Demo; noch kein externer Pilot.",
         "limits": ["Fehlende KI-Herkunft bleibt unbekannt.", "Kosten aus lokalen Claude-Code-Protokollen sind Listenpreise, keine Abrechnung.", "Ein signiertes Paket belegt Herkunft nur relativ zu einem vertrauten Schlüssel."],
+    },
+    # ------------------------------------------------------------------ Rulewright
+    {
+        "slug": "rulewright",
+        "name": "Rulewright",
+        "folder": "Rulewright",
+        "repo": "https://github.com/Arnold1307/Rulewright",
+        "chain": "klammer",
+        "tagline": "Der Mensch schreibt die Regeln, die KI den Code, und der Build lehnt Verstöße ab.",
+        "intro": "Rulewright ist eine Maven-Bibliothek für Spring-Projekte. Regeln stehen als Annotationen am Java-Interface. Ein Test erzeugt daraus viele Eingaben, prüft die Klasse dahinter und nennt bei einem Verstoß das kleinste Gegenbeispiel.",
+        "problem": "KI-generierter Code sieht oft richtig aus und verletzt trotzdem eine fachliche Regel. Von derselben KI geschriebene Tests finden das selten. Rulewright trennt beides: Die Regel kommt vom Menschen, geprüft wird automatisch.",
+        "audience": ["Entwicklungsteams mit Spring Boot", "Reviewer von KI-generiertem Code", "Teams, die bestehenden Code vor einem Umbau absichern wollen"],
+        "example": "Am Interface steht: Eine Abbuchung darf den Kontostand nie unter null bringen. Die KI schreibt die Klasse und vergisst den Fall. Der Build schlägt fehl und nennt den Betrag, bei dem die Regel bricht.",
+        "capabilities": [
+            ("Regeln am Interface", "`@Rule` und `@ThrowsWhen` beschreiben Ergebnis und Fehlerfälle, `@Modifies` die Tabellen, die sich ändern dürfen."),
+            ("Erzeugte Testfälle", "`@ContractTest` prüft mit vielen Eingaben und verkleinert ein Gegenbeispiel."),
+            ("Freigabe von Verträgen", "Geänderte Regeln fallen im Build auf, bis ein Mensch sie freigibt."),
+            ("Schwache Verträge", "Absichtlich falsche Ergebnisse zeigen, welche Verträge zu wenig prüfen."),
+            ("Vergleich alt gegen neu", "`@ComparisonTest` hält eine neue Klasse gegen die bisherige."),
+            ("Kriterien-Belege", "Ab 0.6.0 nennen `@Rule` und `@ThrowsWhen` über `criteria` das Akzeptanzkriterium aus der Spec; `@ContractTest` schreibt JUnit-XML nach `target/contracts` für Crucible."),
+            ("Protokoll im Betrieb", "Der optionale Starter schreibt Verstöße im laufenden Dienst ins Log."),
+        ],
+        "inputs": [],
+        "outputs": [],
+        "stack": ["Java 17+", "Spring Boot 4.2 und 3.5", "JUnit", "Maven"],
+        "architecture": "Drei Module: `rulewright-annotations` für den Produktivcode, `rulewright-test` für die Prüfung im Build und `rulewright-starter` für die optionale Prüfung zur Laufzeit. Kein eigener Dienst.",
+        "quickstart": "mvn clean install\ncd example\nmvn test",
+        "quickstart_note": "Voraussetzungen: Java 17 oder neuer und Maven. Ohne beides: `docker compose --env-file .env.local run --rm rulewright-check` im Superprojekt.",
+        "status": "prototyp",
+        "status_text": "Version 0.6.0 mit grüner lokaler Testsuite und zwei Beispielprojekten; in Lodestar, SpecLab, company-mcp, ACTOR und ai-learning aktuell als vendoriertes 0.5.0 eingebunden (Wechsel auf 0.6.0, sobald Verträge Spec-Kriterien nennen).",
+        "limits": ["Gründliches Testen, kein mathematischer Beweis.", "Reaktive Typen wie Mono und Flux werden nicht geprüft.", "Liest die Spezifikation nicht selbst: Kriterien ohne Regel meldet Crucible.", "Noch kein veröffentlichtes Paket und noch nicht in company-brain eingebunden (`main` aktuell ohne `backend/src/`)."],
     },
     # ------------------------------------------------------------------ sdlc-plattform
     {

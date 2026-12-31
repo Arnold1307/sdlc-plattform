@@ -47,8 +47,8 @@ children.push(
   new Paragraph({ spacing: { before: 2400, after: 200 }, children: [new TextRun({ text: 'Projektübersicht', font: FONT, size: 64, bold: true, color: ACCENT })] }),
   new Paragraph({ spacing: { after: 400 }, children: [new TextRun({ text: 'Der rote Faden durch den KI-gestützten SDLC', font: FONT, size: 32, color: MUTED })] }),
   new Paragraph({ border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: ACCENT, space: 4 } }, spacing: { after: 300 }, children: [] }),
-  para('9 aktive Projekte, 10 Phasenprojekte im Entwurf und die archivierten Vorgänger im SDLC-Workspace: was jedes für sich leistet, wie sie zusammenhängen, was in der SDLC-Kette fehlt und was verbessert werden sollte.', { run: { size: 24 } }),
-  para('Stand: 16. Dezember 2026 · Quelle: sdlc-plattform/PROJEKTUEBERSICHT.md (versioniert) · Ersetzt die Fassung vom 13. Dezember 2026', { run: { size: 20, color: MUTED } }),
+  para('19 eigenständige Repositories, die Bibliothek Rulewright und die archivierten Vorgänger im SDLC-Workspace: was jedes für sich leistet, wie sie zusammenhängen, was in der SDLC-Kette fehlt und was verbessert werden sollte.', { run: { size: 24 } }),
+  para('Stand: 31. Dezember 2026 · Quelle: sdlc-plattform/PROJEKTUEBERSICHT.md (versioniert) · Ersetzt die Fassung vom 16. Dezember 2026', { run: { size: 20, color: MUTED } }),
   new Paragraph({ children: [new PageBreak()] }),
   new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: 'Inhalt', font: FONT })] }),
   new TableOfContents('Inhalt', { hyperlink: true, headingStyleRange: '1-2' }),
@@ -161,7 +161,7 @@ while (i < lines.length) {
 const doc = new Document({
   creator: 'SDLC-Workspace',
   title: 'Projektübersicht SDLC-Workspace',
-  description: 'Stand 15.11.2026',
+  description: 'Stand 31.12.2026',
   features: { updateFields: true },
   styles: {
     default: { document: { run: { font: FONT, size: 20 } } },
@@ -185,7 +185,7 @@ const doc = new Document({
   sections: [{
     properties: { page: { size: { width: PAGE_W, height: 16838 }, margin: { top: 1000, bottom: 1000, left: MARGIN, right: MARGIN } } },
     footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [
-      new TextRun({ text: 'Projektübersicht SDLC · Stand 15.11.2026 · Seite', font: FONT, size: 16, color: MUTED }),
+      new TextRun({ text: 'Projektübersicht SDLC · Stand 31.12.2026 · Seite', font: FONT, size: 16, color: MUTED }),
       new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 16, color: MUTED }),
     ] })] }) },
     children,

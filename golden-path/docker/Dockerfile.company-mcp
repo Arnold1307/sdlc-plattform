@@ -6,6 +6,7 @@ RUN mvn -q -DskipTests install
 
 WORKDIR /app
 COPY --from=mcp_src pom.xml ./
+COPY --from=mcp_src libs ./libs
 # checkstyle.xml liegt neben der pom; der Checkstyle-Schritt im Build braucht es (WS-25, company-mcp CI).
 COPY --from=mcp_src checkstyle.xml ./
 COPY --from=mcp_src src ./src
