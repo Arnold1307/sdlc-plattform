@@ -1,5 +1,29 @@
 # Projektstatus SDLC-Workspace
 
+## Nachtrag 31.12.2026 (Rulewright 0.6.0: Regeln belegen Akzeptanzkriterien)
+
+- **Bibliothek:** `Rulewright/` steht lokal auf **0.6.0** (nicht committet). `@Rule` und `@ThrowsWhen` nennen mit `criteria` das Akzeptanzkriterium, `@ContractTest` schreibt dazu JUnit-XML nach `target/contracts`. Verträge ohne `criteria` und ihre Freigabedateien bleiben gültig.
+- **Backends:** bleiben auf der mitgelieferten 0.5.0. Ein Wechsel lohnt sich erst, wenn ein Vertrag Kriterien aus einer Spec nennt.
+- **Prüfung (nicht auf diesem Rechner):** Bibliothek 38, `example` 12, `existing-project` 6 Tests grün mit Java 21. Mit Crucible: drei Kriterien belegt, eines ohne Test erkannt; nach eingebautem Fehler `fehlgeschlagen`. `test.completed` gültig gegen `sdlc-contracts`.
+- **Lokale Prüfung auf diesem Rechner (31.12.2026, JDK 25):** `mvn clean install` + `scripts/test-all.ps1 -Project Rulewright` **3/3 Suiten**, **56/56 Tests** (`testing` 38, `example` 12, `existing-project` 6); `example/target/contracts/` erzeugt JUnit-XML (`RoomContract.room.xml`) mit den 3 verknüpften Kriterien (`SPEC-7#AK-1..3`, `tests="3" failures="0" errors="0" skipped="0"`); `Foundry lint-ci` Exit 0 (0 Fehler, 0 Warnungen). Restliche Doku, Übersichtsseite, `Projektuebersicht.docx` und Präsentation auf `0.6.0` (Bibliothek) / `0.5.0` (fünf Backends) abgeglichen.
+- **Rolle:** [docs/sdlc-kette.md](docs/sdlc-kette.md), Abschnitt 3.1.
+
+## Arbeitsstand 31.12.2026 (Rulewright 0.5.0 & Vertragsprüfung in SDLC-Backends)
+
+- **Umfang:** Lokale Einbindung von **Rulewright 0.5.0** (ohne Commits, Pushes oder Submodul-Anlage). Die Repo-Grundlagen (`LICENSE` MIT, `SECURITY.md`, `AGENTS.md`, `.github/CODEOWNERS`, SHA-gepinnter CI-Workflow) liegen lokal in `Rulewright/` bereit; ein GitHub-Repository existiert noch nicht.
+- **Vendoring:** Rulewright `0.5.0` (`rulewright`, `rulewright-annotations`, `rulewright-starter`, `rulewright-test` inkl. `.sha1`) ist in **Lodestar**, **SpecLab**, **company-mcp**, **ACTOR** und **ai-learning** unter `backend/libs/maven-repo/io/github/arnold1307/` hinterlegt (Dockerfiles inkl. `sdlc-plattform/golden-path/docker/Dockerfile.company-mcp` angepasst).
+- **Offene Grenze `company-brain`:** `company-brain` steht auf `main` (`c71d4e7a`) ohne `backend/src/` (der vollständige Quellstand liegt ungemergt auf `origin/claude/project-thread-dbom05`). Keine Dummy-Sourcen und kein Branch-Wechsel; die Einbindung bleibt offen.
+- **Superprojekt & Dokumentation:** `tests/test_superproject.py` wiederhergestellt und um Rulewright-Assertions erweitert; `README.md`, `SUPERPROJEKT.md`, `PORTFOLIO-PLAN-2026-12-22.md`, `MASSNAHMEN-JE-PROJEKT-2026-12-22.md`, `sdlc-plattform/{PRODUKTKARTE.md,PROJEKTUEBERSICHT.md,README.md,docs/sdlc-kette.md,scripts/build-projektuebersicht.js,site/content.py,site/build.py,site/docs/}` (11 Seiten, dynamischer Footer für 3 nicht öffentliche Projekte), `Projektuebersicht.docx` (81.609 Bytes) sowie `praesentation/SDLC-Plattform-USP.{html,pptx}` (15 Folien) aktualisiert.
+- **Lokale Verifikation (gemessen am 31.12.2026, strikt ohne `-Drulewright.approve=true`):**
+  - `Rulewright` (`0.5.0`): `mvn clean install` + `scripts/test-all.ps1 -Project Rulewright` **3/3 Suiten** (**50/50 Tests**: Bibliothek 32, `example` 12, `existing-project` 6); `Foundry lint-ci` Exit 0 (0 Fehler, 0 Warnungen).
+  - `Lodestar`: `mvn test` **28/28** (`ScoringContractTest` 3, `DecisionContractTest` 3, `ReceiptParserTest` 4, `RestClientOutboxTransportTest` 2, `SubmissionControllerIntegrationTest` 16; Testcontainers PostgreSQL 17; 4 Berichte in `backend/target/contracts/`).
+  - `SpecLab`: gezielte Suite **17/17** (`StageRulesContractTest` 3, `ApprovalPolicyContractTest` 3, `StageRulesTest` 8, `ApprovalPolicyTest` 2, `ModularityTest` 1; 4 Berichte in `backend/target/contracts/`).
+  - `company-mcp`: gezielte Suite **6/6** (`QualityScoreContractTest` 3, `ApprovalPolicyContractTest` 3; Checkstyle 0 Befunde; 4 Berichte in `backend/target/contracts/`).
+  - `ACTOR`: gezielte Suite **34/34** (`SprintContractTest` 3, `TimeTrackingContractTest` 3, `SprintServiceTest` 25, `TimeTrackingServiceTest` 3; In-Memory-Rollback ohne Docker-Tag; 4 Berichte in `backend/target/contracts/`).
+  - `ai-learning` (JDK 27.0.1.1+4): gezielte Suite **21/21** (`LlmKostenContractTest` 3, `VideoBudgetContractTest` 3, `LlmKostenRechnerTest` 8, `VideoBudgetTest` 7; 3 Berichte in `backend/target/contracts/`).
+  - Superprojekt & Plattform: `tests/test_superproject.py` **5/5**, `docker compose --env-file .env.local config --quiet` Exit 0, `catalog-check.py` OK (24 Einträge, 0 Fehler, 2 offene Hinweise), `event-registry-check.py` OK (35 Typen), `check-workflows.py` OK, `sdlc-plattform/scripts/tests` **82/82**.
+  - **Hinweis (unverändert vorbestehend):** Drei Tests in `sdlc-plattform/golden-path/tests/test_review_runtime.py` scheitern, weil `sdlc-contracts/python/src` im aktuellen Checkout fehlt.
+
 ## Arbeitsstand 29.12.2026 (Vollanalyse, Bugfixes & Dokumentationsabgleich)
 
 - **Umfang:** Vollständige Prüfung aller 19 SDLC-Repositories (Tests, Builds, Governance-Gates, Compose-Dateien, GitHub-CI-Status, README/TODO/Doku und relative Markdown-Links). Die Änderungen dieser Runde werden je Repository über eigene PRs per Ruleset-Bypass in `main` übernommen; die CI-Prüfung auf GitHub erfolgt im Anschluss an den Merge.

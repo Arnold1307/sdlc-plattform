@@ -530,3 +530,23 @@ projekte:
     slo: ""
     runbook: ""
     dashboard: ""
+
+  rulewright:
+    name: "Rulewright"
+    ordner: "Rulewright"
+    rolle_in_kette: "klammer"
+    stack:
+      - "Java 17+"
+      - "Spring Boot 4.2 und 3.5"
+      - "Maven"
+    # Bibliothek fuer Vertragspruefungen im Code (Annotationen, JUnit). Kein Dienst, keine Ereignisse.
+    # Noch kein GitHub-Repo, deshalb "unbekannt".
+    repo_remote: "unbekannt"
+    vertraege: []
+    produziert_ereignisse: []
+    konsumiert_ereignisse: []
+    owner: "zu benennen"
+    status: "lokal"
+    slo: ""
+    runbook: ""
+    dashboard: ""

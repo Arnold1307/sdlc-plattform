@@ -1,6 +1,6 @@
 # Produktkarte SDLC
 
-Stand: 29.12.2026 · Grundlage: ADR-001…005 (ADR-001, ADR-002 und ADR-003 revidiert; ADR-005-Nachtrag 23.12.2026: Phasenwerkzeuge lokal als CLI/Action umgesetzt, noch ohne externen Piloten; Kette: [docs/sdlc-kette.md](docs/sdlc-kette.md)) · Spec WS-08 A-2 · Gesamtbild: [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md) · Führender Status: [PROJEKTSTATUS.md](PROJEKTSTATUS.md)
+Stand: 31.12.2026 · Grundlage: ADR-001…005 (ADR-001, ADR-002 und ADR-003 revidiert; ADR-005-Nachtrag 23.12.2026: Phasenwerkzeuge lokal als CLI/Action umgesetzt, noch ohne externen Piloten; Kette: [docs/sdlc-kette.md](docs/sdlc-kette.md)) · Spec WS-08 A-2 · Gesamtbild: [PROJEKTUEBERSICHT.md](PROJEKTUEBERSICHT.md) · Führender Status: [PROJEKTSTATUS.md](PROJEKTSTATUS.md)
 
 Pro Nutzeraufgabe ein führendes Produkt. Andere Systeme sind Zulieferer oder Sidecar.
 
@@ -18,6 +18,7 @@ Pro Nutzeraufgabe ein führendes Produkt. Andere Systeme sind Zulieferer oder Si
 | Ideen und Rückmeldungen annehmen, priorisieren (API umgesetzt, ohne UI) | **Lodestar** | Portfolioverantwortung, PO, alle Meldenden | Jede Anforderung hat eine angenommene Idee mit Belegen und begründeter Entscheidung. | `idea.accepted` → SpecLab (Empfänger lokal implementiert; Live-Zustellung offen) |
 | Design und Risiken festhalten (CLI/Action, ex WS-20) | **Keystone** | DEV-Lead, Architektur, Security | Design-Dossier, ADRs und Bedrohungsmodell im Produkt-Repo, freigegeben per Review, im Nachweis. | `design.approved`, `sdlc-design/v1`, `register.json` |
 | Bauen und Herkunft belegen (CLI/Action, ex WS-12) | **Foundry** | Entwicklung, Plattform | Ein Artefakt je Commit mit SBOM und SLSA-Provenance, lokal wie in CI. | `foundry run`, `foundry doctor`, `foundry lint-ci`, `build.completed` |
+| KI-generierten Spring-Code gegen Verträge prüfen (Maven-Bibliothek) | **Rulewright** | Entwicklung | Ein Mensch schreibt die Regeln am Interface, die KI die Klasse; der Build lehnt Verstöße mit Gegenbeispiel ab. | Maven-Test-Abhängigkeit, Annotationen, JUnit; Berichte in `target/contracts`. Im Einsatz in Lodestar, SpecLab, company-mcp, ACTOR und ai-learning; company-brain offen (`main` ohne `backend/src`). Ab 0.6.0 JUnit-Ergebnis je Akzeptanzkriterium für Crucible; keine eigenen Ereignisse. |
 | Tests ausführen und belegen (CLI/Action, ex WS-21) | **Crucible** | Entwicklung, QA | Vier Teststufen, synthetische Daten, Kriterien-Belege, Flaky-Quarantäne. | `test.completed`, Belege-API |
 | Sicherheit und Lieferkette prüfen (CLI/Action, ex WS-12) | **Aegis** | Security, Entwicklung | Richtlinie als Code, Ausnahmen per OpenVEX, Überwachung deployter Versionen. | `security.gate_evaluated`, `vulnerability.detected` |
 | Ausliefern (CLI/Action, ex WS-22) | **Slipway**, fachliche Freigabe in SpecLab | Release-Manager, Betrieb | Umgebungen als Code, Deploy-Richtlinie über alle Gates (Live-Gate-3 aus SpecLab), Rollback, `release.deployed`. | Gate-Abfragen, `release.*` |

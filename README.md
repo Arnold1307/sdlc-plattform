@@ -11,7 +11,7 @@ lokale Pruefungen laufen ueber die vorhandenen Skripte und CI-Fixtures.
 
 > Die folgende Arbeitsbereichstabelle ist ein historischer Arbeitsstand. Für neuere lokale Befunde und offene Abnahmen gilt der datierte [Projektstatus](PROJEKTSTATUS.md); Zielbilder sind keine Zusage eines produktiven Betriebs.
 
-Stand: 29.12.2026 (Tabelle der Arbeitsbereiche ist historischer Einstiegsstand; aktueller Status in [PROJEKTSTATUS.md](PROJEKTSTATUS.md)). Dieser Ordner enthält die Specs (was und warum) und Aufgabenlisten (wie, in welcher Reihenfolge) für alle Arbeitsbereiche aus der Portfolio-Analyse. Er ersetzt keine Projekt-Doku, sondern beschreibt die Arbeit **über** die Repos hinweg.
+Stand: 31.12.2026 (Tabelle der Arbeitsbereiche ist historischer Einstiegsstand; aktueller Status in [PROJEKTSTATUS.md](PROJEKTSTATUS.md)). Dieser Ordner enthält die Specs (was und warum) und Aufgabenlisten (wie, in welcher Reihenfolge) für alle Arbeitsbereiche aus der Portfolio-Analyse. Er ersetzt keine Projekt-Doku, sondern beschreibt die Arbeit **über** die Repos hinweg.
 
 ## Die Projekte auf einen Blick
 
@@ -37,6 +37,7 @@ Die Projekte bilden zusammen den Weg von der Idee bis zur Wirkung im Betrieb. Je
 | Querschnitt | [company-brain](https://github.com/Arnold1307/company-brain) | Findet Widersprüche zwischen Fachdoku und Code, immer mit Zitat | Web-Anwendung |
 | Querschnitt | ai-learning | Macht aus Dokumenten Lerneinheiten mit Video, Text und Quiz | Web-Anwendung, privat |
 | Grundlage | [sdlc-contracts](https://github.com/Arnold1307/sdlc-contracts) | Gemeinsame Formate für Specs, Ereignisse und Nachweise | Schemas, Java, Python |
+| Querschnitt | Rulewright | Prüft neuen und bestehenden Spring-Code gegen Verträge am Interface und nennt bei Verstößen ein Gegenbeispiel | Maven-Bibliothek, noch ohne Repository |
 | Grundlage | [sdlc-plattform](https://github.com/Arnold1307/sdlc-plattform) | Dieses Repo: Specs, Entscheidungen, Gesamtlauf und Übersicht | Dokumentation, Skripte |
 
 ### Der Gesamtlauf in einem Bild
@@ -91,7 +92,7 @@ Der USP ist Nachweisbarkeit statt Tempo. Sichtbares Ergebnis ist der **Nachweis 
 
 **Übersichten zu Skripten und Workflows:** [scripts/README.md](scripts/README.md) (Skripte, Aufruf, Tests) · [.github/workflows/README.md](.github/workflows/README.md) (Workflows und Gates) · [observability/README.md](observability/README.md) (Stack, Alerting, Prober) · [deploy/vps/README.md](deploy/vps/README.md) (VPS-Go-Live mit Caddy-Auto-TLS & Backups) · [docs/repo-schutz.md](docs/repo-schutz.md) (Schutz von `main` und Geheimnissen).
 
-**Übersichtsseite:** [site/README.md](site/README.md): statische Website, die neun Projekte erklärt (früher eigenes Repo `sdlc-overview`, seit 12.12.2026 hier). Bauen mit `python site/build.py`.
+**Übersichtsseite:** [site/README.md](site/README.md): statische Website, die zehn Kernprojekte und neun Werkzeuge erklärt (früher eigenes Repo `sdlc-overview`, seit 12.12.2026 hier). Bauen mit `python site/build.py`.
 
 **Aktueller Umsetzungs- und Nachweisstand:** [PROJEKTSTATUS.md](PROJEKTSTATUS.md) ist die führende Statusübersicht; [Status-Governance](docs/status-governance.md) definiert die Belegregeln. Der [Integrationsplan](docs/superpowers/plans/2026-11-14-sdlc-naechste-schritte.md) hält die nächsten überprüfbaren Schritte fest. Tabellen mit älteren Stichtagen in der Portfolio-Übersicht sind historische Snapshots, keine aktuellen Abnahmen.
 
