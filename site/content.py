@@ -9,7 +9,7 @@ Repo-Links stehen nur hier (Feld "repo"). Werden Repos umbenannt, reicht eine Ä
 SITE = {
     "title": "SDLC-Werkzeugkette",
     "lead": (
-        "Neun Open-Source-Projekte, die zusammen eine Frage beantworten: "
+        "Neun Projekte, die zusammen eine Frage beantworten: "
         "Wie lässt sich Software, an der KI mitschreibt, so bauen, dass man jede Änderung "
         "bis zur ursprünglichen Anforderung zurückverfolgen kann?"
     ),

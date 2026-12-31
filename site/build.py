@@ -97,7 +97,7 @@ def page(title: str, description: str, body: str, depth: int, help_key: str) -> 
 {body}
 </main>
 <footer class="foot">
-  <p>{esc(C.SITE['author'])}. Stand {esc(C.SITE['stand'])}. Der Code steht unter MIT-Lizenz auf GitHub; zwei Projekte sind noch nicht öffentlich.</p>
+  <p>{esc(C.SITE['author'])}. Stand {esc(C.SITE['stand'])}. Der Code liegt auf GitHub, alle Rechte vorbehalten; zwei Projekte sind noch nicht öffentlich.</p>
 </footer>
 </body>
 </html>
@@ -244,7 +244,7 @@ def build_index() -> str:
 """
     return page(
         f"{C.SITE['title']}",
-        "Überblick über Open-Source-Projekte für nachvollziehbare, KI-gestützte Softwareentwicklung.",
+        "Überblick über Projekte für nachvollziehbare, KI-gestützte Softwareentwicklung.",
         body,
         depth=0,
         help_key="index",
