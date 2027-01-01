@@ -22,7 +22,7 @@ Die Projekte bilden zusammen den Weg von der Idee bis zur Wirkung im Betrieb. Je
 | 0 Idee | [Lodestar](https://github.com/Arnold1307/Lodestar) | Sammelt Ideen und Beschwerden, bündelt Doppeltes, bewertet mit RICE und begründet jede Zu- oder Absage | API, keine Oberfläche |
 | 1 Anforderung | [SpecLab](https://github.com/Arnold1307/SpecLab) | Macht aus einem Wunsch mit KI-Rückfragen eine geprüfte, freigegebene Spezifikation | Web-Anwendung |
 | 2 Architektur | [Keystone](https://github.com/Arnold1307/Keystone) | Hält Entscheidungen und Risiken neben dem Code; akzeptierte Risiken laufen ab | Kommandozeile, Action |
-| 3 Umsetzung | ACTOR | Kanban-Board, in dem KI-Agenten Aufgaben bis zum Pull Request bearbeiten | Desktop-App, privat |
+| 3 Umsetzung | [ACTOR](https://github.com/Arnold1307/ACTOR) | Kanban-Board, in dem KI-Agenten Aufgaben bis zum Pull Request bearbeiten | Desktop-App |
 | 4 Review | [Prüfstand](https://github.com/Arnold1307/Pruefstand) | Prüft Änderungen vor dem Merge auf Geheimnisse und fehlende Tests zu Kriterien | Kommandozeile, Action |
 | 5 Build | [Foundry](https://github.com/Arnold1307/Foundry) | Derselbe Build lokal und in der CI; findet unsichere Workflows und pinnt Actions | Kommandozeile, Action |
 | 6 Test | [Crucible](https://github.com/Arnold1307/Crucible) | Zeigt, welche Akzeptanzkriterien ein stabiler Test wirklich belegt | Kommandozeile, Action |
@@ -37,7 +37,7 @@ Die Projekte bilden zusammen den Weg von der Idee bis zur Wirkung im Betrieb. Je
 | Querschnitt | [company-brain](https://github.com/Arnold1307/company-brain) | Findet Widersprüche zwischen Fachdoku und Code, immer mit Zitat | Web-Anwendung |
 | Querschnitt | ai-learning | Macht aus Dokumenten Lerneinheiten mit Video, Text und Quiz | Web-Anwendung, privat |
 | Grundlage | [sdlc-contracts](https://github.com/Arnold1307/sdlc-contracts) | Gemeinsame Formate für Specs, Ereignisse und Nachweise | Schemas, Java, Python |
-| Querschnitt | Rulewright | Prüft neuen und bestehenden Spring-Code gegen Verträge am Interface und nennt bei Verstößen ein Gegenbeispiel | Maven-Bibliothek, noch ohne Repository |
+| Querschnitt | [Rulewright](https://github.com/Arnold1307/Rulewright) | Prüft neuen und bestehenden Spring-Code gegen Verträge am Interface und nennt bei Verstößen ein Gegenbeispiel | Maven-Bibliothek |
 | Grundlage | [sdlc-plattform](https://github.com/Arnold1307/sdlc-plattform) | Dieses Repo: Specs, Entscheidungen, Gesamtlauf und Übersicht | Dokumentation, Skripte |
 
 ### Der Gesamtlauf in einem Bild

@@ -13,7 +13,7 @@ SITE = {
         "Wie lässt sich Software, an der KI mitschreibt, so bauen, dass man jede Änderung "
         "bis zur ursprünglichen Anforderung zurückverfolgen kann?"
     ),
-    "stand": "Dezember 2026",
+    "stand": "Januar 2027",
     "author": "Arnold Krieger",
 }
 
@@ -169,7 +169,7 @@ STATUS_LEVELS = {
 }
 
 # Noch nicht öffentliche Repos: Die Seite verlinkt sie nicht, sonst landen Besucher auf 404.
-PRIVATE = {"actor", "ai-learning", "rulewright"}
+PRIVATE = {"ai-learning"}
 
 # Einzeln nutzbare Kommandozeilen-Werkzeuge: Name, Frage, Antwort, erster Befehl.
 TOOLS = [
@@ -355,7 +355,7 @@ PROJECTS = [
         "capabilities": [
             ("MCP-Server", "Agenten wie Claude Code oder Cursor finden und laden Skills und Werkzeuge, jeweils nur den Satz, der für Firma, Projekt und Person gilt."),
             ("Skill-Werkstatt", "Eigene Skills entwerfen, mit KI verbessern, prüfen und im Eval Lab gegen mehrere Modelle testen."),
-            ("Freigabe mit vier Augen", "Eingereichte Skills durchlaufen eine automatische Prüfkette inklusive Lizenzcheck und brauchen die Freigabe einer zweiten Person."),
+            ("Freigabe mit vier Augen", "Neue Skills für Firma oder Projekt durchlaufen eine automatische Prüfkette inklusive Lizenzcheck und brauchen die Freigabe einer zweiten Person. Nur der eigene persönliche Bereich kommt ohne aus."),
             ("Notfall-Sperre", "Eine fehlerhafte Skill-Version lässt sich sofort sperren, mit Wirkungsanalyse und Protokolleintrag."),
             ("KI-Gateway", "Ein gemeinsamer, OpenAI-kompatibler Zugang zu Modellen mit Kostenbuch, Euro-Budget, Rate-Limit und Ausweichmodell."),
             ("Modell-Governance", "Modelle werden je Datenklasse freigegeben, von öffentlich bis vertraulich."),
@@ -379,7 +379,7 @@ PROJECTS = [
         "quickstart_note": "Demo-Konten mit den Rollen Admin, Editor und Viewer sind vorbereitet.",
         "status": "lokal",
         "status_text": "Umfangreich umgesetzt mit großer Backend-Testsuite: Skills, Gateway, Ereignisspeicher, Nachweise und Regressionsläufe.",
-        "limits": ["Ein Nachweis aus einem echten Staging-Deployment steht noch aus.", "Nicht alle Projekte leiten ihre KI-Aufrufe bereits über das Gateway."],
+        "limits": ["Ein Nachweis aus einem echten Staging-Deployment steht noch aus.", "In der technischen Registry für MCP-Einträge veröffentlichen Admins und Projekt-Editoren weiter ohne zweite Person.", "Nicht alle Projekte leiten ihre KI-Aufrufe bereits über das Gateway."],
     },
     # ------------------------------------------------------------------ ai-learning
     {
@@ -514,8 +514,8 @@ PROJECTS = [
         "quickstart": "mvn clean install\ncd example\nmvn test",
         "quickstart_note": "Voraussetzungen: Java 17 oder neuer und Maven. Ohne beides: `docker compose --env-file .env.local run --rm rulewright-check` im Superprojekt.",
         "status": "prototyp",
-        "status_text": "Version 0.6.0 mit grüner lokaler Testsuite und zwei Beispielprojekten; in Lodestar, SpecLab, company-mcp, ACTOR und ai-learning aktuell als vendoriertes 0.5.0 eingebunden (Wechsel auf 0.6.0, sobald Verträge Spec-Kriterien nennen).",
-        "limits": ["Gründliches Testen, kein mathematischer Beweis.", "Reaktive Typen wie Mono und Flux werden nicht geprüft.", "Liest die Spezifikation nicht selbst: Kriterien ohne Regel meldet Crucible.", "Noch kein veröffentlichtes Paket und noch nicht in company-brain eingebunden (`main` aktuell ohne `backend/src/`)."],
+        "status_text": "Version 0.6.0 mit grüner lokaler Testsuite und zwei Beispielprojekten; in Lodestar, company-mcp, ACTOR und ai-learning aktuell als vendoriertes 0.5.0 eingebunden (Wechsel auf 0.6.0, sobald Verträge Spec-Kriterien nennen).",
+        "limits": ["Gründliches Testen, kein mathematischer Beweis.", "Reaktive Typen wie Mono und Flux werden nicht geprüft.", "Liest die Spezifikation nicht selbst: Kriterien ohne Regel meldet Crucible.", "Noch kein veröffentlichtes Maven-Paket und noch nicht in SpecLab und company-brain eingebunden."],
     },
     # ------------------------------------------------------------------ sdlc-plattform
     {

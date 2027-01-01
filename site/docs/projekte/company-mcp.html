@@ -103,7 +103,7 @@
 
   <section class="layer" aria-labelledby="kann">
     <h2 id="kann">Was es kann</h2>
-    <ul class="caps"><li><strong>MCP-Server</strong> Agenten wie Claude Code oder Cursor finden und laden Skills und Werkzeuge, jeweils nur den Satz, der für Firma, Projekt und Person gilt.</li><li><strong>Skill-Werkstatt</strong> Eigene Skills entwerfen, mit KI verbessern, prüfen und im Eval Lab gegen mehrere Modelle testen.</li><li><strong>Freigabe mit vier Augen</strong> Eingereichte Skills durchlaufen eine automatische Prüfkette inklusive Lizenzcheck und brauchen die Freigabe einer zweiten Person.</li><li><strong>Notfall-Sperre</strong> Eine fehlerhafte Skill-Version lässt sich sofort sperren, mit Wirkungsanalyse und Protokolleintrag.</li><li><strong>KI-Gateway</strong> Ein gemeinsamer, OpenAI-kompatibler Zugang zu Modellen mit Kostenbuch, Euro-Budget, Rate-Limit und Ausweichmodell.</li><li><strong>Modell-Governance</strong> Modelle werden je Datenklasse freigegeben, von öffentlich bis vertraulich.</li><li><strong>Release-Nachweis</strong> Aus den Ereignissen aller Projekte entsteht pro Release ein Dokument mit Hash-Kette, als JSON, HTML oder PDF.</li><li><strong>Regressionsläufe</strong> Wechselt ein Modell oder kommt ein neuer Skill, prüft ein automatischer Lauf, ob die Qualität sinkt.</li></ul>
+    <ul class="caps"><li><strong>MCP-Server</strong> Agenten wie Claude Code oder Cursor finden und laden Skills und Werkzeuge, jeweils nur den Satz, der für Firma, Projekt und Person gilt.</li><li><strong>Skill-Werkstatt</strong> Eigene Skills entwerfen, mit KI verbessern, prüfen und im Eval Lab gegen mehrere Modelle testen.</li><li><strong>Freigabe mit vier Augen</strong> Neue Skills für Firma oder Projekt durchlaufen eine automatische Prüfkette inklusive Lizenzcheck und brauchen die Freigabe einer zweiten Person. Nur der eigene persönliche Bereich kommt ohne aus.</li><li><strong>Notfall-Sperre</strong> Eine fehlerhafte Skill-Version lässt sich sofort sperren, mit Wirkungsanalyse und Protokolleintrag.</li><li><strong>KI-Gateway</strong> Ein gemeinsamer, OpenAI-kompatibler Zugang zu Modellen mit Kostenbuch, Euro-Budget, Rate-Limit und Ausweichmodell.</li><li><strong>Modell-Governance</strong> Modelle werden je Datenklasse freigegeben, von öffentlich bis vertraulich.</li><li><strong>Release-Nachweis</strong> Aus den Ereignissen aller Projekte entsteht pro Release ein Dokument mit Hash-Kette, als JSON, HTML oder PDF.</li><li><strong>Regressionsläufe</strong> Wechselt ein Modell oder kommt ein neuer Skill, prüft ein automatischer Lauf, ob die Qualität sinkt.</li></ul>
   </section>
 
   <section class="layer" aria-labelledby="zusammen">
@@ -135,7 +135,7 @@ docker compose up -d --build
   <section class="layer" aria-labelledby="stand">
     <h2 id="stand">Stand und Grenzen</h2>
     <p><span class="status status-lokal">Funktionsfähig, lokal geprüft</span> Umfangreich umgesetzt mit großer Backend-Testsuite: Skills, Gateway, Ereignisspeicher, Nachweise und Regressionsläufe.</p>
-    <ul class="limits"><li>Ein Nachweis aus einem echten Staging-Deployment steht noch aus.</li><li>Nicht alle Projekte leiten ihre KI-Aufrufe bereits über das Gateway.</li></ul>
+    <ul class="limits"><li>Ein Nachweis aus einem echten Staging-Deployment steht noch aus.</li><li>In der technischen Registry für MCP-Einträge veröffentlichen Admins und Projekt-Editoren weiter ohne zweite Person.</li><li>Nicht alle Projekte leiten ihre KI-Aufrufe bereits über das Gateway.</li></ul>
   </section>
 
   <section class="repo-box" aria-labelledby="mitmachen">
@@ -151,7 +151,7 @@ docker compose up -d --build
 
 </main>
 <footer class="foot">
-  <p>Arnold Krieger. Stand Dezember 2026. Der Code liegt auf GitHub, alle Rechte vorbehalten; drei Projekte sind noch nicht öffentlich.</p>
+  <p>Arnold Krieger. Stand Januar 2027. Der Code liegt auf GitHub, alle Rechte vorbehalten (Rulewright: MIT-Lizenz); ein Projekt ist noch nicht öffentlich.</p>
 </footer>
 </body>
 </html>

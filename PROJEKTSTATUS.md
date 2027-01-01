@@ -1,5 +1,23 @@
 # Projektstatus SDLC-Workspace
 
+## Arbeitsstand 01.01.2027 (Zweitfreigabe, Sicherheitskorrekturen, Repositories)
+
+GitHub-CI abgefragt am 01.01.2027. Alle Aussagen gelten für `main`; offene Pull Requests sind nicht enthalten. Kein Produktionsnachweis.
+
+| Repository | Commit | CI-Lauf | Tests im Lauf |
+|---|---|---|---|
+| company-mcp | `81c0884` | [53168303702](https://github.com/Arnold1307/company-mcp/actions/runs/53168303702) grün | Backend 637 (3 übersprungen), `data-init` 3, Playwright 8 |
+| SpecLab | `2417bd5` | [53160482562](https://github.com/Arnold1307/SpecLab/actions/runs/53160482562) grün | Backend 860, Frontend 317, E2E 26 |
+| ACTOR | `ea1fdc4` | [53160757745](https://github.com/Arnold1307/ACTOR/actions/runs/53160757745) grün | Backend 355, Frontend 97 |
+
+- **company-mcp, Zweitfreigabe:** Neue Skills für gemeinsame Bereiche entstehen immer als Einreichung und brauchen die Freigabe einer zweiten Person. Das gilt für Anlegen, Import, Regelvorschlag und Team-Veröffentlichung. Die drei API-Endpunkte für Anlegen, Import und Annahme eines Regelvorschlags liefern jetzt `SkillPublicationDto` statt des fertigen Skills. Migrationen `V36` und `V37`.
+- **company-mcp, Grenze:** Die technische Registry (`/admin/items`) kennt keine zweite Person. Admins und Projekt-Editoren veröffentlichen dort allein.
+- **SpecLab:** SSO-Konten hängen an `iss` und `sub` (Migration `V39`). Bestehende lokale Konten können sich erst per SSO anmelden, wenn `SPECLAB_AUTH_LINK_SSO_BY_USERNAME=true` die Übernahme erlaubt. API-Tokens gesperrter Personen gelten nicht mehr. Nach einem Nachtest nehmen alle erneut ab.
+- **SpecLab, Grenze:** `docker-compose.yml` und `compose.prod.yml` reichen die SSO-Variablen nicht an das Backend weiter; dafür braucht es eine eigene Override-Datei.
+- **ACTOR:** Einladungen an bestehende Konten verlangen deren Passwort. Die Design-Freigabe gilt auf jedem Weg nach CODER. Abgeschlossene Sprints bleiben abgeschlossen. npm-Sicherheitsupdates sind mit [PR 3](https://github.com/Arnold1307/ACTOR/pull/3) gemergt.
+- **Sichtbarkeit:** ACTOR und Rulewright sind öffentlich, ai-learning ist privat.
+- **Rulewright:** `0.6.0` liegt unter [Arnold1307/Rulewright](https://github.com/Arnold1307/Rulewright) (Commit `bb51860`, MIT-Lizenz). Auf `main` eingebunden in Lodestar, company-mcp, ACTOR und ai-learning. SpecLab und company-brain nutzen es dort nicht; `backend/src/` liegt in company-brain wieder auf `main`. Die Angaben dazu in den Abschnitten vom 31.12. sind überholt.
+
 ## Nachtrag 31.12.2026 (Rulewright 0.6.0: Regeln belegen Akzeptanzkriterien)
 
 - **Bibliothek:** `Rulewright/` steht lokal auf **0.6.0** (nicht committet). `@Rule` und `@ThrowsWhen` nennen mit `criteria` das Akzeptanzkriterium, `@ContractTest` schreibt dazu JUnit-XML nach `target/contracts`. Verträge ohne `criteria` und ihre Freigabedateien bleiben gültig.

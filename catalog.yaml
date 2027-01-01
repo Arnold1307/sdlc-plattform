@@ -540,8 +540,7 @@ projekte:
       - "Spring Boot 4.2 und 3.5"
       - "Maven"
     # Bibliothek fuer Vertragspruefungen im Code (Annotationen, JUnit). Kein Dienst, keine Ereignisse.
-    # Noch kein GitHub-Repo, deshalb "unbekannt".
-    repo_remote: "unbekannt"
+    repo_remote: "https://github.com/Arnold1307/Rulewright.git"
     vertraege: []
     produziert_ereignisse: []
     konsumiert_ereignisse: []
