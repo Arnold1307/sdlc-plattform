@@ -45,7 +45,7 @@ flowchart LR
   PE[Tidemark<br/>Wirkung, DORA] -. liest Ereignisse .-> MCP
   PF[Portcullis<br/>Identität & Zugang] -. Tokens für alle .-> RA & SL & BP & AC & RP & EI
   CB[company-brain<br/>Wissen] -. Kontext .-> BP & AC & PR & EI
-  RW[Rulewright<br/>Vertragsprüfung im Build] -- Vertragstests --> RA & SL & AC & MCP & AL
+  RW[Rulewright<br/>Vertragsprüfung im Build] -- Vertragstests --> RA & AC & MCP & AL
   RW -. offen (main ohne src) .-> CB
   RW -- JUnit je Kriterium ab 0.6.0 --> TF
 ```
@@ -73,7 +73,7 @@ Alle Projekte senden ihre Ereignisse als `sdlc-event/v1` an den Ereignisspeicher
 | Q | Wissen | company-brain | Code-Wiki, Fachwissen, Drift, `/mcp` | – |
 | Q | Regeln, Skills, KI-Gateway | company-mcp | Skills, Gateway, Budget | – |
 | Q | Befähigung | ai-learning | Lerneinheiten aus Specs und Incidents | – |
-| Q | Vertragsprüfung im Code | Rulewright | Regeln am Java-Interface, erzeugte Testfälle, Freigabe geänderter Verträge; läuft im Maven-Build von Lodestar, SpecLab, company-mcp, ACTOR und ai-learning (`company-brain` offen, da `main` ohne `backend/src`) | Kein Review (Prüfstand), keine Teststufen; ob ein Kriterium belegt ist, entscheidet Crucible; keine eigenen Ereignisse |
+| Q | Vertragsprüfung im Code | Rulewright | Regeln am Java-Interface, erzeugte Testfälle, Freigabe geänderter Verträge; läuft im Maven-Build von Lodestar, company-mcp, ACTOR und ai-learning (SpecLab und company-brain auf `main` ohne Einbindung) | Kein Review (Prüfstand), keine Teststufen; ob ein Kriterium belegt ist, entscheidet Crucible; keine eigenen Ereignisse |
 | Q | Formate, Plan | sdlc-contracts, sdlc-plattform | Verträge; übergreifende Specs, Golden Path, Katalog, Übersicht | sdlc-plattform gibt Workflows und Observability an die Phasenprojekte ab (Abschnitt 7) |
 
 ### 3.1 Rulewright in der Kette
@@ -89,7 +89,7 @@ Rulewright ist keine eigene Phase. Es verbindet die Akzeptanzkriterien aus SpecL
 
 Rulewright sendet selbst keine Ereignisse. Es liest die Spec nicht: Ein Kriterium ohne Regel meldet Crucible (`ohne_test`), eine geänderte Kriterienformulierung meldet derzeit niemand.
 
-Stand 31.12.2026: Die Schritte 4 und 5 sind mit dem Beispielprojekt und Crucible (Branch `claude/project-thread-dbom05`, `main` ist unvollständig) lokal geprüft, das Ereignis ist schemagültig. Die Übernahme durch company-mcp ist nur am Code gelesen. Die fünf Backends nutzen 0.5.0 und nennen noch keine Kriterien.
+Stand 31.12.2026: Die Schritte 4 und 5 sind mit dem Beispielprojekt und Crucible (Branch `claude/project-thread-dbom05`, `main` ist unvollständig) lokal geprüft, das Ereignis ist schemagültig. Die Übernahme durch company-mcp ist nur am Code gelesen. Die vier eingebundenen Backends nutzen 0.5.0 und nennen noch keine Kriterien.
 
 ## 4 Kennungen (Korrelation über die Kette)
 

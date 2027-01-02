@@ -104,7 +104,7 @@ def page(title: str, description: str, body: str, depth: int, help_key: str) -> 
 {body}
 </main>
 <footer class="foot">
-  <p>{esc(C.SITE['author'])}. Stand {esc(C.SITE['stand'])}. Der Code liegt auf GitHub, alle Rechte vorbehalten; {private_count_label()} noch nicht öffentlich.</p>
+  <p>{esc(C.SITE['author'])}. Stand {esc(C.SITE['stand'])}. Der Code liegt auf GitHub, alle Rechte vorbehalten (Rulewright: MIT-Lizenz); {private_count_label()} noch nicht öffentlich.</p>
 </footer>
 </body>
 </html>
