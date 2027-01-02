@@ -45,8 +45,8 @@ flowchart LR
   PE[Tidemark<br/>Wirkung, DORA] -. liest Ereignisse .-> MCP
   PF[Portcullis<br/>Identität & Zugang] -. Tokens für alle .-> RA & SL & BP & AC & RP & EI
   CB[company-brain<br/>Wissen] -. Kontext .-> BP & AC & PR & EI
-  RW[Rulewright<br/>Vertragsprüfung im Build] -- Vertragstests --> RA & AC & MCP & AL
-  RW -. offen (main ohne src) .-> CB
+  RW[Rulewright<br/>Vertragsprüfung im Build] -- Vertragstests --> RA & SL & AC & MCP & AL
+  RW -. noch offen .-> CB
   RW -- JUnit je Kriterium ab 0.6.0 --> TF
 ```
 
@@ -73,7 +73,7 @@ Alle Projekte senden ihre Ereignisse als `sdlc-event/v1` an den Ereignisspeicher
 | Q | Wissen | company-brain | Code-Wiki, Fachwissen, Drift, `/mcp` | – |
 | Q | Regeln, Skills, KI-Gateway | company-mcp | Skills, Gateway, Budget | – |
 | Q | Befähigung | ai-learning | Lerneinheiten aus Specs und Incidents | – |
-| Q | Vertragsprüfung im Code | Rulewright | Regeln am Java-Interface, erzeugte Testfälle, Freigabe geänderter Verträge; läuft im Maven-Build von Lodestar, company-mcp, ACTOR und ai-learning (SpecLab und company-brain auf `main` ohne Einbindung) | Kein Review (Prüfstand), keine Teststufen; ob ein Kriterium belegt ist, entscheidet Crucible; keine eigenen Ereignisse |
+| Q | Vertragsprüfung im Code | Rulewright | Regeln am Java-Interface, erzeugte Testfälle, Freigabe geänderter Verträge; läuft im Maven-Build von Lodestar, company-mcp, ACTOR, ai-learning und SpecLab (company-brain auf `main` ohne Einbindung) | Kein Review (Prüfstand), keine Teststufen; ob ein Kriterium belegt ist, entscheidet Crucible; keine eigenen Ereignisse |
 | Q | Formate, Plan | sdlc-contracts, sdlc-plattform | Verträge; übergreifende Specs, Golden Path, Katalog, Übersicht | sdlc-plattform gibt Workflows und Observability an die Phasenprojekte ab (Abschnitt 7) |
 
 ### 3.1 Rulewright in der Kette

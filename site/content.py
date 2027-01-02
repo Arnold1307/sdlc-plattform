@@ -514,7 +514,7 @@ PROJECTS = [
         "quickstart": "mvn clean install\ncd example\nmvn test",
         "quickstart_note": "Voraussetzungen: Java 17 oder neuer und Maven. Ohne beides: `docker compose --env-file .env.local run --rm rulewright-check` im Superprojekt.",
         "status": "prototyp",
-        "status_text": "Version 0.6.0 mit grüner lokaler Testsuite und zwei Beispielprojekten; in Lodestar, company-mcp, ACTOR und ai-learning aktuell als vendoriertes 0.5.0 eingebunden (Wechsel auf 0.6.0, sobald Verträge Spec-Kriterien nennen).",
+        "status_text": "Version 0.6.0 mit grüner lokaler Testsuite und zwei Beispielprojekten; in Lodestar, company-mcp, ACTOR, ai-learning und SpecLab aktuell als vendoriertes 0.5.0 eingebunden (Wechsel auf 0.6.0, sobald Verträge Spec-Kriterien nennen).",
         "limits": ["Gründliches Testen, kein mathematischer Beweis.", "Reaktive Typen wie Mono und Flux werden nicht geprüft.", "Liest die Spezifikation nicht selbst: Kriterien ohne Regel meldet Crucible.", "Noch kein veröffentlichtes Maven-Paket und noch nicht in SpecLab und company-brain eingebunden."],
     },
     # ------------------------------------------------------------------ sdlc-plattform
